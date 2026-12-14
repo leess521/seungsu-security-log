@@ -39,8 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const writeDateEl = document.getElementById("write-date");
   const writeTitleEl = document.getElementById("write-title");
   const writeSummaryEl = document.getElementById("write-summary");
-  const writeImgSrcEl = document.getElementById("write-img-src");
+  const writeImgFileEl = document.getElementById("write-img-file");
   const writeImgCaptionEl = document.getElementById("write-img-caption");
+  const writeImgPreviewBox = document.getElementById("write-img-preview");
+  const writeImgPreviewEl = document.getElementById("write-img-preview-el");
+  const removeImgBtn = document.getElementById("remove-img-btn");
   const writeContentEl = document.getElementById("write-content");
   const copyCodeBtn = document.getElementById("copy-code-btn");
   const editorStatusEl = document.getElementById("editor-status");
@@ -65,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let lastFocusedEl = null;
   let currentReadingPost = null;
+  let selectedImageDataUrl = "";
 
   // 로컬 저장소 읽기/쓰기
   function loadLocalPosts() {
@@ -81,7 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(localPosts));
     } catch {
-      // 시크릿 모드 등 저장 제한 환경 대비
+      editorStatusEl.textContent =
+        "브라우저 저장 용량이 부족합니다. 이미지를 줄이거나 오래된 임시 글을 정리해 주세요.";
     }
   }
 
@@ -90,7 +95,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return [...locals, ...basePosts];
   }
 
-  // 뷰 전환 유틸리티
   function showView(viewName) {
     listViewEl.hidden = viewName !== "list";
     readerViewEl.hidden = viewName !== "reader";
@@ -240,6 +244,48 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  // PC 이미지 선택 시 자동 압축 및 미리보기
+  function clearSelectedImage() {
+    selectedImageDataUrl = "";
+    if (writeImgFileEl) writeImgFileEl.value = "";
+    if (writeImgPreviewEl) writeImgPreviewEl.removeAttribute("src");
+    if (writeImgPreviewBox) writeImgPreviewBox.hidden = true;
+  }
+
+  if (writeImgFileEl) {
+    writeImgFileEl.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        clearSelectedImage();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          selectedImageDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          writeImgPreviewEl.src = selectedImageDataUrl;
+          writeImgPreviewBox.hidden = false;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (removeImgBtn) {
+    removeImgBtn.addEventListener("click", clearSelectedImage);
+  }
+
   // 본문 읽기 화면 열기
   function openReader(post, triggerEl) {
     lastFocusedEl = triggerEl || document.activeElement;
@@ -302,7 +348,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function buildPostFromForm() {
-    const imgSrc = writeImgSrcEl.value.trim();
     const imgCaption = writeImgCaptionEl.value.trim();
     return {
       id: Date.now(),
@@ -310,7 +355,9 @@ document.addEventListener("DOMContentLoaded", () => {
       date: writeDateEl.value || new Date().toISOString().slice(0, 10),
       title: writeTitleEl.value.trim(),
       summary: writeSummaryEl.value.trim(),
-      images: imgSrc ? [{ src: imgSrc, caption: imgCaption }] : [],
+      images: selectedImageDataUrl
+        ? [{ src: selectedImageDataUrl, caption: imgCaption }]
+        : [],
       content: writeContentEl.value.trim(),
     };
   }
@@ -329,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
     saveLocalPosts(locals);
 
     postForm.reset();
+    clearSelectedImage();
     updateCategoryCounts();
     renderPosts();
     returnToList(false);
