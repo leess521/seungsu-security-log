@@ -81,9 +81,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* 본문 공통 */
 .content-area { min-width: 0; }
-.paper-box { background: var(--bg-paper); border: 1px solid var(--border); border-radius: 6px; padding: 26px 28px; margin-bottom: 20px; }
+.paper-box { background: var(--bg-paper); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; margin-bottom: 20px; }
 .pin-badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-dark); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
 .box-title { margin: 0; font-size: 20px; font-weight: 800; }
+
+/* 숫자 기반 학습 성취도 */
+.stats-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.stats-sub { font-size: 12.5px; color: var(--text-light); }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat-card { padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-page); display: flex; flex-direction: column; gap: 4px; }
+.stat-label { font-size: 12.5px; color: var(--text-sub); font-weight: 600; }
+.stat-value { font-size: 22px; font-weight: 800; color: var(--accent-dark); line-height: 1.25; }
 
 /* 프롤로그 2단 아코디언 */
 .prologue-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -122,6 +130,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .post-row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; font-size: 12.5px; color: var(--text-light); }
 .cat-badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-dark); background: var(--accent-soft); padding: 2px 7px; border-radius: 3px; }
 .subtopic-badge { display: inline-block; font-size: 12px; font-weight: 600; color: var(--text-sub); background: var(--bg-page); padding: 2px 7px; border-radius: 3px; }
+.score-badge { display: inline-block; font-size: 12px; font-weight: 700; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 2px 7px; border-radius: 3px; }
 .local-badge { display: inline-block; font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: #eff6ff; padding: 2px 7px; border-radius: 3px; }
 .post-row-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--text-main); }
 .post-row-summary { margin: 0; font-size: 14px; color: var(--text-sub); }
@@ -129,7 +138,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* 읽기 & 에디터 */
 .reader-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
-.reader-badges { display: flex; align-items: center; gap: 6px; }
+.reader-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .back-btn { padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 4px; background: #fff; color: var(--text-main); font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .back-btn:hover { background: var(--bg-page); }
 .reader-title { margin: 0 0 8px; font-size: 24px; font-weight: 800; line-height: 1.35; }
@@ -152,6 +161,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .editor-guide { margin: 10px 0 22px; padding: 12px 14px; background: var(--bg-page); border-radius: 6px; font-size: 13.5px; color: var(--text-sub); }
 .post-form { display: flex; flex-direction: column; gap: 16px; }
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; }
 .form-group label { font-size: 13.5px; font-weight: 700; }
 .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 4px; font-family: inherit; font-size: 14.5px; background: #fff; }
@@ -172,7 +182,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-toggle-link:hover { color: var(--text-main); }
 
 @media (max-width: 780px) {
-  .blog-layout, .form-row-2 { grid-template-columns: 1fr; }
+  .blog-layout, .form-row-2, .form-row-3, .stats-grid { grid-template-columns: 1fr; }
   .blog-layout { padding-top: 16px; }
   .banner-title { font-size: 22px; }
   .paper-box { padding: 20px 18px; }
