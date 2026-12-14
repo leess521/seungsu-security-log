@@ -3,155 +3,159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seung Su Lee | 보안 전환 &amp; 학습 아카이브</title>
+  <title>Seung Su Lee의 보안 학습 블로그</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top-bar">
-    <div class="container top-bar-inner">
-      <div>
-        <p class="eyebrow">01 PROFILE &amp; SECURITY TRANSITION</p>
-        <h1 class="site-title">Seung Su Lee</h1>
-        <p class="site-subtitle">11년 양식 섹션 리더 경력 기반 · 정보보안 엔지니어 학습 로그</p>
-      </div>
-      <nav class="top-nav" aria-label="주요 섹션 이동">
-        <a href="#strengths">핵심 장점 3가지</a>
-        <a href="#board">학습 게시판</a>
+  <header class="blog-header">
+    <div class="blog-wrap header-inner">
+      <a href="#top" id="blog-home-link" class="blog-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Seung Su Lee · 보안 학습 블로그</span>
+      </a>
+      <nav class="header-links" aria-label="바로가기">
+        <button type="button" class="text-nav-btn" id="nav-prologue">프롤로그</button>
+        <button type="button" class="text-nav-btn" id="nav-posts">학습 기록</button>
       </nav>
     </div>
   </header>
 
-  <main class="container main-content">
-    <section class="summary-grid" aria-label="핵심 요약 지표">
-      <article class="kpi-card">
-        <span class="kpi-label">현장 실무 경력</span>
-        <strong class="kpi-value">약 11년</strong>
-        <p class="kpi-desc">양식 주방 섹션 리더 · 현장 브리핑 및 오퍼레이션</p>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">보안 학습 영역</span>
-        <strong class="kpi-value">Linux · Net · Py</strong>
-        <p class="kpi-desc">TCP/IP, OSI 7계층, 리눅스 환경, 파이썬 기초</p>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">학습 기록 방식</span>
-        <strong class="kpi-value">일일 아카이빙</strong>
-        <p class="kpi-desc">정리 노트 및 오디오 스크립트 반복 복습</p>
-      </article>
-    </section>
+  <div id="top" class="blog-wrap blog-layout">
+    <!-- 좌측 사이드바 (네이버 블로그 스타일) -->
+    <aside class="sidebar" aria-label="프로필 및 카테고리">
+      <section class="side-box profile-box">
+        <div class="profile-avatar" aria-hidden="true">SL</div>
+        <h1 class="profile-name">Seung Su Lee</h1>
+        <p class="profile-bio">
+          11년 양식 주방 섹션 리더 경력을 바탕으로, 현재 정보보안 엔지니어로의 전환을 기록하고 있습니다.
+        </p>
+        <ul class="profile-tags" aria-label="주요 학습 분야">
+          <li>#Linux</li>
+          <li>#Network</li>
+          <li>#Python</li>
+          <li>#TCP_IP</li>
+        </ul>
+      </section>
 
-    <section id="strengths" class="section-block">
-      <div class="section-head">
-        <p class="eyebrow">02 CORE STRENGTHS</p>
-        <h2>근거로 보여주는 장점 3가지</h2>
-      </div>
+      <section class="side-box search-box">
+        <label for="search-input" class="side-title">블로그 내 검색</label>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="제목 또는 내용 검색..."
+          autocomplete="off"
+        />
+      </section>
 
-      <div class="strengths-list">
-        <article class="strength-card">
-          <div class="card-header">
-            <span class="badge">장점 01 · 현장 소통 및 위기 대응</span>
-            <h3>피크타임 병목 해소와 명확한 구두 전달</h3>
+      <section class="side-box category-box">
+        <h2 class="side-title">카테고리</h2>
+        <ul class="category-list" id="category-list">
+          <li>
+            <button type="button" class="cat-btn active" data-category="ALL">
+              <span>전체보기</span>
+              <span class="cat-count" data-count="ALL">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cat-btn" data-category="Network">
+              <span>Network</span>
+              <span class="cat-count" data-count="Network">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cat-btn" data-category="Linux">
+              <span>Linux</span>
+              <span class="cat-count" data-count="Linux">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cat-btn" data-category="Python">
+              <span>Python</span>
+              <span class="cat-count" data-count="Python">0</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- 우측 메인 영역 -->
+    <main class="content-area">
+      <!-- 목록 화면 (프롤로그 + 게시글 목록) -->
+      <div id="list-view">
+        <!-- 고정 공지 / 프롤로그 (자기소개 및 장점 3가지) -->
+        <section id="prologue-section" class="paper-box prologue-box">
+          <div class="box-top">
+            <span class="pin-badge">공지 · 프롤로그</span>
+            <h2 class="box-title">소개 및 근거로 보는 장점 3가지</h2>
           </div>
-          <dl class="star-list">
-            <div>
-              <dt>상황</dt>
-              <dd>다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 출고 지연이 발생했습니다.</dd>
-            </div>
-            <div>
-              <dt>행동</dt>
-              <dd>섹션 책임자로서 우선순위 기준을 세우고 파트 간 상태를 짧은 구두 브리핑으로 실시간 조율했습니다.</dd>
-            </div>
-            <div>
-              <dt>결과</dt>
-              <dd>조리 동선 정비가 이루어지며 출고 흐름이 안정되었고, 시즌 메뉴 기획안으로도 구조를 정리했습니다.</dd>
-            </div>
-          </dl>
-          <p class="evidence-note"><strong>근거:</strong> 11년 현장 섹션 리더 실무 경험 및 시즌 메뉴 구성·운영 개선 기록</p>
-        </article>
+          <p class="prologue-lead">
+            화려한 포장보다 매일 쌓이는 기록을 믿습니다. 11년의 현장 실무와 현재의 보안 학습 과정에서 확인된 저의 장점 세 가지를 상황·행동·결과 구조로 정리했습니다.
+          </p>
 
-        <article class="strength-card">
-          <div class="card-header">
-            <span class="badge">장점 02 · 자기주도 학습 및 기록화</span>
-            <h3>비전공 영역의 체계적 분할과 반복 복습</h3>
+          <div class="strength-items">
+            <article class="strength-item">
+              <h3>1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통 · 위기 대응)</h3>
+              <ul class="sar-list">
+                <li><strong>상황:</strong> 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 출고 지연이 발생했습니다.</li>
+                <li><strong>행동:</strong> 섹션 책임자로서 우선순위 기준을 세우고 파트 간 상태를 짧은 구두 브리핑으로 실시간 조율했습니다.</li>
+                <li><strong>결과:</strong> 조리 동선이 정비되어 출고 흐름이 안정되었고, 시즌 메뉴 기획안으로도 운영 구조를 정리했습니다.</li>
+                <li class="evidence"><strong>근거:</strong> 11년 양식 섹션 리더 실무 경력 및 시즌 메뉴 구성·운영 개선 기록</li>
+              </ul>
+            </article>
+
+            <article class="strength-item">
+              <h3>2. 비전공 영역의 체계적 분할과 반복 복습 (자기주도 학습 · 기록화)</h3>
+              <ul class="sar-list">
+                <li><strong>상황:</strong> IT 비전공 상태에서 네트워크, 리눅스, 파이썬 등 낯선 개념을 단기간에 누적해야 했습니다.</li>
+                <li><strong>행동:</strong> 수업 후 핵심 개념을 글로 요약하고, 이동·식사 시간에 들을 수 있는 오디오 스크립트로 변환해 반복 청취했습니다.</li>
+                <li><strong>결과:</strong> 학습 내용을 누락 없이 쌓아 가는 기록 루틴을 만들었고, 이 블로그의 학습 게시판으로 꾸준히 아카이빙하고 있습니다.</li>
+                <li class="evidence"><strong>근거:</strong> 일일 학습 정리 노트·오디오 스크립트 및 하단 학습 게시판 실제 게시글</li>
+              </ul>
+            </article>
+
+            <article class="strength-item">
+              <h3>3. 반복 훈련을 통한 기본기 축적 (장기 지속력 · 디테일)</h3>
+              <ul class="sar-list">
+                <li><strong>상황:</strong> 단기간에 눈에 띄는 성과가 나기 어려운 기술·기초 역량 훈련 과정이 이어졌습니다.</li>
+                <li><strong>행동:</strong> 중학교 시절 클래식 기악 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.</li>
+                <li><strong>결과:</strong> 흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.</li>
+                <li class="evidence"><strong>근거:</strong> 장기 수련 경험과 주간 단위 학습·복기 기록 지속</li>
+              </ul>
+            </article>
           </div>
-          <dl class="star-list">
-            <div>
-              <dt>상황</dt>
-              <dd>IT 비전공 상태에서 네트워크, 리눅스, 파이썬 등 낯선 개념을 단기간에 누적해야 했습니다.</dd>
-            </div>
-            <div>
-              <dt>행동</dt>
-              <dd>수업 후 핵심 개념을 글로 요약하고 이동·식사 시간에 들을 수 있는 오디오 스크립트로 변환해 반복 청취했습니다.</dd>
-            </div>
-            <div>
-              <dt>결과</dt>
-              <dd>학습 내용을 누락 없이 쌓아 가는 기록 루틴을 만들었고, 본 페이지의 학습 게시판으로 정리하고 있습니다.</dd>
-            </div>
-          </dl>
-          <p class="evidence-note"><strong>근거:</strong> 일일 학습 정리 노트·오디오 스크립트 및 하단 학습 게시판 아카이브</p>
-        </article>
+        </section>
 
-        <article class="strength-card">
-          <div class="card-header">
-            <span class="badge">장점 03 · 장기 지속력 및 디테일</span>
-            <h3>반복 훈련을 통한 기본기 축적</h3>
+        <!-- 학습 기록 목록 -->
+        <section id="board-section" class="paper-box board-box">
+          <div class="board-header">
+            <h2 id="current-category-title" class="box-title">전체보기</h2>
+            <span id="post-count-label" class="count-label">0개의 글</span>
           </div>
-          <dl class="star-list">
-            <div>
-              <dt>상황</dt>
-              <dd>단기간에 눈에 띄는 성과가 나기 어려운 기술·기초 역량 훈련 과정이 이어졌습니다.</dd>
-            </div>
-            <div>
-              <dt>행동</dt>
-              <dd>중학교 시절 클래식 기악 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 적용했습니다.</dd>
-            </div>
-            <div>
-              <dt>결과</dt>
-              <dd>흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.</dd>
-            </div>
-          </dl>
-          <p class="evidence-note"><strong>근거:</strong> 장기 수련 경험과 주간 단위 학습·복기 기록 지속</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="board" class="section-block">
-      <div class="section-head board-head">
-        <div>
-          <p class="eyebrow">03 STUDY LOG BOARD</p>
-          <h2>학습 내용 정리 게시판</h2>
-          <p class="section-desc">카테고리를 고르거나 게시글을 클릭/엔터(Enter)하여 상세 내용을 확인할 수 있습니다.</p>
-        </div>
-        <div class="filter-group" role="group" aria-label="학습 주제 필터">
-          <button type="button" class="filter-btn active" data-category="ALL">전체</button>
-          <button type="button" class="filter-btn" data-category="Network">Network</button>
-          <button type="button" class="filter-btn" data-category="Linux">Linux</button>
-          <button type="button" class="filter-btn" data-category="Python">Python</button>
-        </div>
+          <div id="post-list" class="post-list" aria-live="polite"></div>
+        </section>
       </div>
 
-      <div id="post-list" class="post-list" aria-live="polite"></div>
-    </section>
-  </main>
-
-  <div id="post-modal" class="modal-backdrop" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-header">
-        <div>
-          <span id="modal-category" class="badge"></span>
-          <span id="modal-date" class="post-date"></span>
+      <!-- 본문 읽기 화면 (글 클릭/Enter 시 전환) -->
+      <article id="reader-view" class="paper-box reader-box" hidden>
+        <div class="reader-top">
+          <button type="button" id="back-to-list" class="back-btn">← 목록으로 (Esc)</button>
+          <span id="reader-category" class="cat-badge"></span>
         </div>
-        <button type="button" id="modal-close" class="close-btn" aria-label="상세 보기 닫기">닫기 (Esc)</button>
-      </div>
-      <h3 id="modal-title" class="modal-title"></h3>
-      <div id="modal-body" class="modal-body"></div>
-    </div>
+        <h2 id="reader-title" class="reader-title"></h2>
+        <p id="reader-date" class="reader-date"></p>
+        <hr class="reader-divider" />
+        <div id="reader-body" class="reader-body"></div>
+        <div class="reader-footer">
+          <button type="button" id="back-to-list-bottom" class="back-btn">← 전체 목록으로 돌아가기</button>
+        </div>
+      </article>
+    </main>
   </div>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>Seung Su Lee · 공개 포트폴리오 및 학습 기록 (개인 연락처·상세 주소 비공개)</p>
-      <p>게시글 추가: <code>posts.js</code> 배열에 항목 추가 후 커밋</p>
+  <footer class="blog-footer">
+    <div class="blog-wrap">
+      <p>© Seung Su Lee · 공개 학습 아카이브 (개인 연락처 및 상세 주소 비공개)</p>
     </div>
   </footer>
 
