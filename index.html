@@ -239,8 +239,8 @@
 
           <div class="form-row-2">
             <div class="form-group">
-              <label for="write-img-src">첨부 이미지 경로 (선택)</label>
-              <input type="text" id="write-img-src" placeholder="예: images/lab-01.png" />
+              <label for="write-img-file">PC에서 이미지 선택 (선택)</label>
+              <input type="file" id="write-img-file" accept="image/*" />
             </div>
             <div class="form-group">
               <label for="write-img-caption">이미지 설명 (선택)</label>
@@ -248,9 +248,21 @@
             </div>
           </div>
 
+          <div id="write-img-preview" class="img-preview-box" hidden>
+            <img id="write-img-preview-el" alt="선택한 이미지 미리보기" />
+            <button type="button" id="remove-img-btn" class="small-btn danger-btn">이미지 제거</button>
+          </div>
+
           <div class="form-group">
             <label for="write-content">본문 내용 (보고서 · 자체 문제 풀이)</label>
-            <textarea id="write-content" rows="12" placeholder="[보고서 요약]&#10;- 학습 영역:&#10;&#10;1. 핵심 개념 정리&#10;- &#10;&#10;2. 자체 문제 풀이&#10;- Q1. " required></textarea>
+            <textarea id="write-content" rows="12" placeholder="[보고서 요약]
+- 학습 영역:
+
+1. 핵심 개념 정리
+- 
+
+2. 자체 문제 풀이
+- Q1. " required></textarea>
           </div>
 
           <p id="editor-status" class="editor-status" aria-live="polite"></p>
