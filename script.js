@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const STORAGE_KEY = "seungsu_archive_local_posts_v3";
+  const STORAGE_KEY = "seungsu_archive_local_posts_v4";
   const PROFILE_IMG_KEY = "seungsu_archive_profile_img_v1";
   const PROLOGUE_KEY = "seungsu_archive_prologue_items_v1";
   const ADMIN_KEY = "seungsu_archive_admin_mode_v1";
@@ -31,6 +31,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const readerViewEl = document.getElementById("reader-view");
   const editorViewEl = document.getElementById("editor-view");
 
+  const statAvgRateEl = document.getElementById("stat-avg-rate");
+  const statCorrectTotalEl = document.getElementById("stat-correct-total");
+  const statPostCountEl = document.getElementById("stat-post-count");
+
   const postListEl = document.getElementById("post-list");
   const categoryTitleEl = document.getElementById("current-category-title");
   const postCountLabelEl = document.getElementById("post-count-label");
@@ -48,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const readerCategoryEl = document.getElementById("reader-category");
   const readerSubtopicEl = document.getElementById("reader-subtopic");
+  const readerScoreEl = document.getElementById("reader-score");
   const readerTitleEl = document.getElementById("reader-title");
   const readerDateEl = document.getElementById("reader-date");
   const readerLocalActionsEl = document.getElementById("reader-local-actions");
@@ -62,6 +67,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const writeCategoryEl = document.getElementById("write-category");
   const writeSubtopicEl = document.getElementById("write-subtopic");
   const writeDateEl = document.getElementById("write-date");
+  const writeCorrectEl = document.getElementById("write-correct");
+  const writeTotalEl = document.getElementById("write-total");
   const writeTitleEl = document.getElementById("write-title");
   const writeSummaryEl = document.getElementById("write-summary");
   const writeImgFileEl = document.getElementById("write-img-file");
@@ -136,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reader.readAsDataURL(file);
   });
 
-  // 3. 프롤로그 2단 아코디언 및 수정
+  // 3. 프롤로그 2단 아코디언
   function loadPrologueItems() {
     try {
       const raw = localStorage.getItem(PROLOGUE_KEY);
@@ -151,7 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const items = loadPrologueItems();
     prologueAccordionEl.textContent = "";
 
-    items.forEach((item, idx) => {
+    items.forEach((item) => {
       const card = document.createElement("div");
       card.className = "acc-card";
 
@@ -241,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
     prologueAccordionEl.hidden = false;
   });
 
-  // 4. 게시글 데이터 관리
+  // 4. 게시글 & 숫자 성취도 집계
   function loadLocalPosts() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -262,6 +269,33 @@ document.addEventListener("DOMContentLoaded", () => {
     return [...loadLocalPosts().map((p) => ({ ...p, isLocal: true })), ...basePosts];
   }
 
+  function getPostScoreLabel(post) {
+    const c = Number(post.correctCount);
+    const t = Number(post.totalCount);
+    if (!Number.isFinite(c) || !Number.isFinite(t) || t <= 0 || c < 0) return "";
+    const pct = ((Math.min(c, t) / t) * 100).toFixed(1);
+    return `${c}/${t} (${pct}%)`;
+  }
+
+  function updateStats(allPosts) {
+    let sumCorrect = 0;
+    let sumTotal = 0;
+
+    allPosts.forEach((p) => {
+      const c = Number(p.correctCount);
+      const t = Number(p.totalCount);
+      if (Number.isFinite(c) && Number.isFinite(t) && t > 0 && c >= 0) {
+        sumCorrect += Math.min(c, t);
+        sumTotal += t;
+      }
+    });
+
+    const avgRate = sumTotal > 0 ? ((sumCorrect / sumTotal) * 100).toFixed(1) : "0.0";
+    statAvgRateEl.textContent = `${avgRate}%`;
+    statCorrectTotalEl.textContent = `${sumCorrect} / ${sumTotal}`;
+    statPostCountEl.textContent = `${allPosts.length}건`;
+  }
+
   function showView(name) {
     listViewEl.hidden = name !== "list";
     readerViewEl.hidden = name !== "reader";
@@ -270,9 +304,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateCategoryCounts() {
     const all = getAllPosts();
+    updateStats(all);
     document.querySelectorAll(".cat-count").forEach((el) => {
       const cat = el.dataset.count;
-      el.textContent = String(cat === "ALL" ? all.length : all.filter((p) => p.category === cat).length);
+      const count = cat === "ALL" ? all.length : all.filter((p) => p.category === cat).length;
+      el.textContent = String(count);
     });
   }
 
@@ -323,6 +359,14 @@ document.addEventListener("DOMContentLoaded", () => {
         meta.appendChild(sub);
       }
 
+      const scoreText = getPostScoreLabel(post);
+      if (scoreText) {
+        const sc = document.createElement("span");
+        sc.className = "score-badge";
+        sc.textContent = `성취도 ${scoreText}`;
+        meta.appendChild(sc);
+      }
+
       if (post.isLocal) {
         const loc = document.createElement("span");
         loc.className = "local-badge";
@@ -356,7 +400,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const imagesCode = Array.isArray(post.images) && post.images.length > 0
       ? `[\n      ${post.images.map((img) => `{ src: ${JSON.stringify(img.src)}, caption: ${JSON.stringify(img.caption || "")} }`).join(",\n      ")}\n    ]`
       : "[]";
-    return `  {\n    id: ${post.id},\n    category: ${JSON.stringify(post.category)},\n    subtopic: ${JSON.stringify(post.subtopic || "")},\n    date: ${JSON.stringify(post.date)},\n    title: ${JSON.stringify(post.title)},\n    summary: ${JSON.stringify(post.summary)},\n    images: ${imagesCode},\n    content: \`${safeContent}\`\n  },`;
+    const cVal = post.correctCount !== "" && post.correctCount != null ? Number(post.correctCount) : "null";
+    const tVal = post.totalCount !== "" && post.totalCount != null ? Number(post.totalCount) : "null";
+
+    return `  {\n    id: ${post.id},\n    category: ${JSON.stringify(post.category)},\n    subtopic: ${JSON.stringify(post.subtopic || "")},\n    date: ${JSON.stringify(post.date)},\n    correctCount: ${Number.isFinite(cVal) ? cVal : "null"},\n    totalCount: ${Number.isFinite(tVal) ? tVal : "null"},\n    title: ${JSON.stringify(post.title)},\n    summary: ${JSON.stringify(post.summary)},\n    images: ${imagesCode},\n    content: \`${safeContent}\`\n  },`;
   }
 
   async function copyText(text) {
@@ -414,6 +461,15 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       readerSubtopicEl.hidden = true;
     }
+
+    const scoreText = getPostScoreLabel(post);
+    if (scoreText) {
+      readerScoreEl.textContent = `성취도 ${scoreText}`;
+      readerScoreEl.hidden = false;
+    } else {
+      readerScoreEl.hidden = true;
+    }
+
     readerTitleEl.textContent = post.title;
     readerDateEl.textContent = post.date;
     readerBodyEl.textContent = post.content;
@@ -461,11 +517,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function buildPostFromForm() {
+    const cRaw = writeCorrectEl.value.trim();
+    const tRaw = writeTotalEl.value.trim();
     return {
       id: Date.now(),
       category: writeCategoryEl.value,
       subtopic: writeSubtopicEl.value.trim(),
       date: writeDateEl.value || new Date().toISOString().slice(0, 10),
+      correctCount: cRaw === "" ? null : Number(cRaw),
+      totalCount: tRaw === "" ? null : Number(tRaw),
       title: writeTitleEl.value.trim(),
       summary: writeSummaryEl.value.trim(),
       images: selectedImageDataUrl ? [{ src: selectedImageDataUrl, caption: writeImgCaptionEl.value.trim() }] : [],
@@ -566,7 +626,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
   });
 
-  // 초기 실행
   let adminSaved = false;
   try { adminSaved = localStorage.getItem(ADMIN_KEY) === "1"; } catch {}
   applyAdminMode(adminSaved);
