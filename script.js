@@ -89,7 +89,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const navWriteBtn = document.getElementById("nav-write");
   const openWriteBtn = document.getElementById("open-write-btn");
 
-  // 상단 관리자 전용 [자동저장 토큰] 버튼 추가
+  const editorHeadingEl = editorViewEl ? editorViewEl.querySelector("h2") : null;
+  const editorSubmitBtn = postForm ? postForm.querySelector('button[type="submit"]') : null;
+  const defaultEditorHeadingText = editorHeadingEl ? editorHeadingEl.textContent : "새 학습 기록 작성";
+  const defaultEditorSubmitText = editorSubmitBtn ? editorSubmitBtn.textContent : "브라우저에 저장하기";
+
+  // 상단 관리자 전용 [자동저장 설정] 버튼 추가
   let tokenBtn = null;
   if (headerLinksEl && navWriteBtn) {
     tokenBtn = document.createElement("button");
@@ -100,6 +105,17 @@ document.addEventListener("DOMContentLoaded", () => {
     headerLinksEl.insertBefore(tokenBtn, navWriteBtn);
   }
 
+  // 관리자 전용 [글 수정] 버튼 추가
+  let editPostBtn = null;
+  if (readerLocalActionsEl && copyPostCodeBtn) {
+    editPostBtn = document.createElement("button");
+    editPostBtn.type = "button";
+    editPostBtn.className = "secondary-btn admin-only";
+    editPostBtn.hidden = true;
+    editPostBtn.textContent = "글 수정";
+    readerLocalActionsEl.insertBefore(editPostBtn, copyPostCodeBtn);
+  }
+
   const adminOnlyEls = document.querySelectorAll(".admin-only");
 
   let isAdminMode = false;
@@ -107,7 +123,16 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let lastFocusedEl = null;
   let currentReadingPost = null;
+  let editingPostTarget = null;
   let selectedImageDataUrl = "";
+  let existingImagesForEdit = [];
+
+  function syncReaderActionVisibility() {
+    if (!readerLocalActionsEl) return;
+    if (editPostBtn) editPostBtn.hidden = !isAdminMode;
+    const hasLocal = Boolean(currentReadingPost && currentReadingPost.isLocal);
+    readerLocalActionsEl.hidden = !(isAdminMode || hasLocal);
+  }
 
   // GitHub API 자동 커밋 함수
   function getGithubToken() {
@@ -121,6 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (tokenBtn) {
     tokenBtn.addEventListener("click", () => {
+      if (!isAdminMode) return;
       const current = getGithubToken();
       const input = window.prompt(
         "GitHub Fine-grained 토큰(github_pat_...)을 붙여넣으세요.\n(빈 칸으로 확인을 누르면 저장된 토큰이 삭제됩니다.)",
@@ -130,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         if (input.trim()) {
           localStorage.setItem(TOKEN_KEY, input.trim());
-          alert("GitHub 자동저장이 연결되었습니다. 이제 글쓰기·프롤로그 수정 시 자동으로 반영됩니다.");
+          alert("GitHub 자동저장이 연결되었습니다. 이제 글쓰기·수정·프롤로그 변경 시 자동으로 반영됩니다.");
         } else {
           localStorage.removeItem(TOKEN_KEY);
           alert("저장된 토큰을 삭제했습니다.");
@@ -207,6 +233,12 @@ document.addEventListener("DOMContentLoaded", () => {
       prologueEditorEl.hidden = true;
       prologueAccordionEl.hidden = false;
     }
+    if (!enabled && editingPostTarget && editorViewEl && !editorViewEl.hidden) {
+      editingPostTarget = null;
+      existingImagesForEdit = [];
+      returnToList(false);
+    }
+    syncReaderActionVisibility();
     updateTokenBtnLabel();
     try { localStorage.setItem(ADMIN_KEY, enabled ? "1" : "0"); } catch {}
   }
@@ -224,8 +256,13 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {}
   }
 
-  changeProfileBtn.addEventListener("click", () => profileFileInput.click());
+  changeProfileBtn.addEventListener("click", () => {
+    if (!isAdminMode) return;
+    profileFileInput.click();
+  });
+
   profileFileInput.addEventListener("change", (e) => {
+    if (!isAdminMode) return;
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -307,6 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
   prologueToggleBtn.addEventListener("click", () => setPrologueOpen(prologueContentEl.hidden));
 
   editPrologueBtn.addEventListener("click", () => {
+    if (!isAdminMode) return;
     setPrologueOpen(true);
     const items = loadPrologueItems();
     prologueEditorFieldsEl.textContent = "";
@@ -335,6 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   savePrologueBtn.addEventListener("click", async () => {
+    if (!isAdminMode) return;
     const updated = [0, 1, 2].map((idx) => {
       const t = prologueEditorFieldsEl.querySelector(`[data-pro-title="${idx}"]`).value.trim();
       const b = prologueEditorFieldsEl.querySelector(`[data-pro-body="${idx}"]`).value.trim();
@@ -515,7 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function formatPostForCode(post) {
     const safeContent = String(post.content || "").replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
     const imagesCode = Array.isArray(post.images) && post.images.length > 0
-      ? `[\n      ${post.images.map((img) => `{ src: ${JSON.stringify(img.src)}, caption: ${JSON.stringify(img.caption || "")} }`).join(",\n      ")}\n    ]`
+      ? `[\n      ${post.images.map((img) => `{ src: ${JSON.stringify(img.src)}, caption:${JSON.stringify(img.caption || "")} }`).join(",\n      ")}\n    ]`
       : "[]";
     const cVal = post.correctCount !== "" && post.correctCount != null ? Number(post.correctCount) : "null";
     const tVal = post.totalCount !== "" && post.totalCount != null ? Number(post.totalCount) : "null";
@@ -566,7 +605,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   removeImgBtn.addEventListener("click", clearSelectedImage);
 
-  // 6. 읽기 / 쓰기 화면 제어
+  // 6. 읽기 / 쓰기 / 수정 화면 제어
   function openReader(post, triggerEl) {
     lastFocusedEl = triggerEl || document.activeElement;
     currentReadingPost = post;
@@ -590,7 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
     readerTitleEl.textContent = post.title;
     readerDateEl.textContent = post.date;
     readerBodyEl.textContent = post.content;
-    readerLocalActionsEl.hidden = !(isAdminMode || post.isLocal);
+    syncReaderActionVisibility();
     deleteLocalPostBtn.textContent = post.isLocal ? "임시 글 삭제" : "글 삭제 (GitHub 반영)";
 
     readerImagesEl.textContent = "";
@@ -618,29 +657,76 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function returnToList(restoreFocus = true) {
+    editingPostTarget = null;
+    existingImagesForEdit = [];
+    if (editorHeadingEl) editorHeadingEl.textContent = defaultEditorHeadingText;
+    if (editorSubmitBtn) editorSubmitBtn.textContent = defaultEditorSubmitText;
     showView("list");
     if (restoreFocus && lastFocusedEl && typeof lastFocusedEl.focus === "function") {
       lastFocusedEl.focus();
     }
   }
 
-  function openEditor(triggerEl) {
+  function openEditor(triggerEl, postToEdit = null) {
+    if (!isAdminMode) return;
     lastFocusedEl = triggerEl || document.activeElement;
-    editorStatusEl.textContent = getGithubToken()
-      ? "GitHub 자동저장 연결됨 — 저장 시 모든 방문자에게 자동 반영됩니다."
-      : "상단 [자동저장 설정]에서 토큰을 등록하면 저장 시 GitHub에 자동 반영됩니다.";
-    if (!writeDateEl.value) writeDateEl.value = new Date().toISOString().slice(0, 10);
-    if (currentCategory !== "ALL") writeCategoryEl.value = currentCategory;
+    editingPostTarget = postToEdit;
+
+    if (postToEdit) {
+      if (editorHeadingEl) editorHeadingEl.textContent = "학습 기록 수정";
+      if (editorSubmitBtn) editorSubmitBtn.textContent = "수정 내용 저장하기";
+      writeCategoryEl.value = postToEdit.category || "1주차";
+      writeSubtopicEl.value = postToEdit.subtopic || "";
+      writeDateEl.value = postToEdit.date || new Date().toISOString().slice(0, 10);
+      writeCorrectEl.value = postToEdit.correctCount != null ? String(postToEdit.correctCount) : "";
+      writeTotalEl.value = postToEdit.totalCount != null ? String(postToEdit.totalCount) : "";
+      writeTitleEl.value = postToEdit.title || "";
+      writeSummaryEl.value = postToEdit.summary || "";
+      writeContentEl.value = postToEdit.content || "";
+      clearSelectedImage();
+      existingImagesForEdit = Array.isArray(postToEdit.images) ? [...postToEdit.images] : [];
+      writeImgCaptionEl.value = existingImagesForEdit[0] && existingImagesForEdit[0].caption ? existingImagesForEdit[0].caption : "";
+      if (existingImagesForEdit[0] && existingImagesForEdit[0].src) {
+        writeImgPreviewEl.src = existingImagesForEdit[0].src;
+        writeImgPreviewBox.hidden = false;
+      }
+      editorStatusEl.textContent = getGithubToken()
+        ? "수정 저장 시 GitHub에 자동 반영됩니다."
+        : "상단 [자동저장 설정]에서 토큰을 등록하면 GitHub에 자동 반영됩니다.";
+    } else {
+      if (editorHeadingEl) editorHeadingEl.textContent = defaultEditorHeadingText;
+      if (editorSubmitBtn) editorSubmitBtn.textContent = defaultEditorSubmitText;
+      postForm.reset();
+      clearSelectedImage();
+      existingImagesForEdit = [];
+      if (!writeDateEl.value) writeDateEl.value = new Date().toISOString().slice(0, 10);
+      if (currentCategory !== "ALL") writeCategoryEl.value = currentCategory;
+      editorStatusEl.textContent = getGithubToken()
+        ? "GitHub 자동저장 연결됨 — 저장 시 모든 방문자에게 자동 반영됩니다."
+        : "상단 [자동저장 설정]에서 토큰을 등록하면 저장 시 GitHub에 자동 반영됩니다.";
+    }
+
     showView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
     writeTitleEl.focus();
   }
 
-  function buildPostFromForm() {
+  function buildPostFromForm(existingPost = null) {
     const cRaw = writeCorrectEl.value.trim();
     const tRaw = writeTotalEl.value.trim();
+    const captionVal = writeImgCaptionEl.value.trim();
+
+    let images = [];
+    if (selectedImageDataUrl) {
+      images = [{ src: selectedImageDataUrl, caption: captionVal }];
+    } else if (!writeImgPreviewBox.hidden && existingImagesForEdit.length > 0) {
+      images = existingImagesForEdit.map((img, idx) =>
+        idx === 0 ? { ...img, caption: captionVal } : img
+      );
+    }
+
     return {
-      id: Date.now(),
+      id: existingPost ? existingPost.id : Date.now(),
       category: writeCategoryEl.value,
       subtopic: writeSubtopicEl.value.trim(),
       date: writeDateEl.value || new Date().toISOString().slice(0, 10),
@@ -648,348 +734,58 @@ document.addEventListener("DOMContentLoaded", () => {
       totalCount: tRaw === "" ? null : Number(tRaw),
       title: writeTitleEl.value.trim(),
       summary: writeSummaryEl.value.trim(),
-      images: selectedImageDataUrl ? [{ src: selectedImageDataUrl, caption: writeImgCaptionEl.value.trim() }] : [],
+      images,
       content: writeContentEl.value.trim()
     };
   }
 
   postForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const newPost = buildPostFromForm();
-    if (!newPost.title || !newPost.summary || !newPost.content) {
+    if (!isAdminMode) return;
+
+    const targetBeforeSave = editingPostTarget;
+    const savedPost = buildPostFromForm(targetBeforeSave);
+    if (!savedPost.title || !savedPost.summary || !savedPost.content) {
       editorStatusEl.textContent = "제목, 한 줄 요약, 본문 내용을 모두 입력해 주세요.";
       return;
     }
 
     editorStatusEl.textContent = "저장 중...";
-    syncedPosts.unshift(newPost);
 
-    const result = await pushPostsJsToGitHub(`Add post: ${newPost.title}`);
-    if (result.ok) {
-      postForm.reset();
-      clearSelectedImage();
-      updateCategoryCounts();
-      renderPosts();
-      returnToList(false);
-      alert("GitHub에 자동 저장 완료! (30초~1분 뒤 모든 방문자에게 반영됩니다.)");
-      document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
-    } else {
-      syncedPosts.shift();
-      const locals = loadLocalPosts();
-      locals.unshift(newPost);
-      saveLocalPosts(locals);
-      postForm.reset();
-      clearSelectedImage();
-      updateCategoryCounts();
-      renderPosts();
-      returnToList(false);
-      if (result.reason === "no-token") {
-        alert("토큰이 없어 내 브라우저에만 임시 저장되었습니다. 상단 [자동저장 설정]에 토큰을 입력해 주세요.");
-      } else {
-        alert(`GitHub 자동 저장 실패(${result.reason})로 내 브라우저에만 임시 저장되었습니다.`);
+    if (targetBeforeSave) {
+      if (targetBeforeSave.isLocal) {
+        const locals = loadLocalPosts();
+        const updatedLocals = locals.map((p) => (p.id === targetBeforeSave.id ? savedPost : p));
+        saveLocalPosts(updatedLocals);
+        postForm.reset();
+        clearSelectedImage();
+        updateCategoryCounts();
+        renderPosts();
+        returnToList(false);
+        alert("내 브라우저의 임시 글이 수정되었습니다.");
+        document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
+        return;
       }
-      document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
-    }
-  });
 
-  copyCodeBtn.addEventListener("click", async () => {
-    const draft = buildPostFromForm();
-    if (!draft.title || !draft.content) {
-      editorStatusEl.textContent = "먼저 제목과 본문을 입력한 뒤 복사해 주세요.";
+      const prevSynced = [...syncedPosts];
+      syncedPosts = syncedPosts.map((p) => (p.id === targetBeforeSave.id ? savedPost : p));
+
+      const result = await pushPostsJsToGitHub(`Update post: ${savedPost.title}`);
+      if (result.ok) {
+        postForm.reset();
+        clearSelectedImage();
+        updateCategoryCounts();
+        renderPosts();
+        returnToList(false);
+        alert("글 수정 내용이 GitHub에 자동 저장되었습니다! (30초~1분 뒤 모든 방문자에게 반영됩니다.)");
+        document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
+      } else {
+        syncedPosts = prevSynced;
+        editorStatusEl.textContent = result.reason === "no-token"
+          ? "토큰이 없어 GitHub에 반영하지 못했습니다. 상단 [자동저장 설정]에 토큰을 입력해 주세요."
+          : `GitHub 저장 실패 (${result.reason})`;
+      }
       return;
     }
-    try {
-      await copyText(formatPostForCode(draft));
-      editorStatusEl.textContent = "복사 완료! GitHub의 posts.js 배열([ ]) 안에 붙여넣고 커밋하세요.";
-    } catch {
-      editorStatusEl.textContent = "복사에 실패했습니다.";
-    }
-  });
 
-  copyPostCodeBtn.addEventListener("click", async () => {
-    if (!currentReadingPost) return;
-    try {
-      await copyText(formatPostForCode(currentReadingPost));
-      copyPostCodeBtn.textContent = "복사 완료!";
-      setTimeout(() => { copyPostCodeBtn.textContent = "posts.js 코드 복사"; }, 1800);
-    } catch {}
-  });
-
-  deleteLocalPostBtn.addEventListener("click", async () => {
-    if (!currentReadingPost) return;
-    if (!window.confirm("이 글을 삭제할까요?")) return;
-
-    const targetId = currentReadingPost.id;
-    const wasLocal = Boolean(currentReadingPost.isLocal);
-
-    if (wasLocal) {
-      saveLocalPosts(loadLocalPosts().filter((p) => p.id !== targetId));
-    } else {
-      syncedPosts = syncedPosts.filter((p) => p.id !== targetId);
-      const result = await pushPostsJsToGitHub(`Delete post ${targetId}`);
-      if (result.ok) {
-        alert("GitHub에서 글이 삭제되었습니다! (30초~1분 뒤 반영)");
-      } else {
-        alert(`GitHub 삭제 실패: ${result.reason}`);
-      }
-    }
-
-    currentReadingPost = null;
-    updateCategoryCounts();
-    renderPosts();
-    returnToList(false);
-  });
-
-  catButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentCategory = btn.dataset.category || "ALL";
-      catButtons.forEach((b) => b.classList.toggle("active", b === btn));
-      returnToList(false);
-      renderPosts();
-    });
-  });
-
-  searchInputEl.addEventListener("input", (e) => {
-    searchQuery = e.target.value;
-    returnToList(false);
-    renderPosts();
-  });
-
-  backTopBtn.addEventListener("click", () => returnToList(true));
-  backBottomBtn.addEventListener("click", () => returnToList(true));
-  editorCancelTopBtn.addEventListener("click", () => returnToList(true));
-  editorCancelBottomBtn.addEventListener("click", () => returnToList(true));
-  navWriteBtn.addEventListener("click", () => openEditor(navWriteBtn));
-  openWriteBtn.addEventListener("click", () => openEditor(openWriteBtn));
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && (!readerViewEl.hidden || !editorViewEl.hidden)) returnToList(true);
-  });
-
-  homeLink.addEventListener("click", (e) => {
-    e.preventDefault();
-    returnToList(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  navPrologueBtn.addEventListener("click", () => {
-    returnToList(false);
-    setPrologueOpen(true);
-    document.getElementById("prologue-section").scrollIntoView({ behavior: "smooth" });
-  });
-
-  navPostsBtn.addEventListener("click", () => {
-    returnToList(false);
-    document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
-  });
-
-  // 7. 심심풀이 네트워크 미니 퀴즈 + 위젯 내부 폭죽 모션
-  function initMiniQuiz() {
-    const widget = document.getElementById("mini-quiz-box");
-    const canvas = document.getElementById("quiz-firework-canvas");
-    const stepEl = document.getElementById("quiz-step");
-    const questionEl = document.getElementById("quiz-question");
-    const optionsEl = document.getElementById("quiz-options");
-    const feedbackEl = document.getElementById("quiz-feedback");
-    const nextBtn = document.getElementById("quiz-next-btn");
-
-    if (!widget || !canvas || !stepEl || !questionEl || !optionsEl || !feedbackEl || !nextBtn) return;
-
-    const QUIZ_ITEMS = [
-      {
-        q: "PAgP 이더채널 협상이 성립하는 모드 조합은?",
-        options: ["auto + auto", "desirable + auto", "passive + passive", "on + auto"],
-        answer: 1,
-        note: "PAgP는 한쪽 이상이 desirable이어야 협상됩니다."
-      },
-      {
-        q: "LACP에서 한쪽이 active일 때 상대편 가능 모드는?",
-        options: ["active 또는 passive", "desirable 전용", "auto 전용", "off 전용"],
-        answer: 0,
-        note: "LACP는 active+active 또는 active+passive에서 성립합니다."
-      },
-      {
-        q: "포트 보안 위반 시 폐기·로그·카운터를 남기되 포트는 유지하는 모드는?",
-        options: ["Shutdown", "Protect", "Restrict", "Sticky"],
-        answer: 2,
-        note: "Restrict는 로그·카운터를 남기고 포트를 업 상태로 유지합니다."
-      },
-      {
-        q: "err-disabled 된 포트의 수동 복구 명령 순서는?",
-        options: ["clear mac 후 reload", "shutdown 후 no shutdown", "mode trunk 후 no shutdown", "clear ip ospf process"],
-        answer: 1,
-        note: "원인 제거 후 shutdown → no shutdown 순서로 복구합니다."
-      },
-      {
-        q: "서로 다른 VLAN 간 통신을 위해 필요한 계층 기능은?",
-        options: ["L3 라우팅(서브인터페이스·SVI)", "STP 루트 변경", "네이티브 VLAN 일치", "포트 보안 해제"],
-        answer: 0,
-        note: "VLAN은 브로드캐스트 도메인을 분리하므로 L3 라우팅이 필요합니다."
-      },
-      {
-        q: "802.1Q 트렁크에서 네이티브 VLAN 프레임 전송 방식은?",
-        options: ["태그 없이 전송", "모든 포트 브로드캐스트", "GRE 캡슐화", "프레임 폐기"],
-        answer: 0,
-        note: "네이티브 VLAN 프레임은 802.1Q 태그 없이 전달됩니다."
-      },
-      {
-        q: "STP 루트 스위치 선출 시 우선순위가 같으면 다음 기준은?",
-        options: ["더 낮은 MAC 주소", "더 높은 포트 번호", "더 큰 인터페이스 IP", "더 긴 가동 시간"],
-        answer: 0,
-        note: "우선순위가 같으면 MAC 주소가 더 낮은 스위치가 선출됩니다."
-      },
-      {
-        q: "OSPF router-id 변경 후 인접 관계와 LSDB를 재구축하는 명령은?",
-        options: ["clear ip ospf process", "clear port-security all", "show ip interface brief", "ip nat inside"],
-        answer: 0,
-        note: "clear ip ospf process로 인접 관계와 LSDB를 재구성합니다."
-      },
-      {
-        q: "프로토콜과 포트 번호까지 지정 가능한 ACL 유형은?",
-        options: ["Standard ACL", "Extended ACL", "Static NAT", "Passive Interface"],
-        answer: 1,
-        note: "Extended ACL은 출발지·목적지 IP와 프로토콜·포트까지 제어합니다."
-      },
-      {
-        q: "ACL 문장 끝에 별도 deny 구문이 없을 때 적용되는 기본 동작은?",
-        options: ["묵시적 거부(모든 트래픽 차단)", "모든 트래픽 허용", "트렁크 우회 전달", "NAT 테이블 초기화"],
-        answer: 0,
-        note: "모든 ACL 끝에는 암묵적인 deny any 규칙이 적용됩니다."
-      },
-      {
-        q: "다수 사설 IP가 공인 IP 하나를 공유하며 출발지 포트로 구분하는 방식은?",
-        options: ["Static NAT", "PAT", "GRE 터널링", "802.1Q 트렁킹"],
-        answer: 1,
-        note: "PAT는 출발지 포트 번호를 매핑해 세션을 구분합니다."
-      },
-      {
-        q: "GRE 터널의 암호화·인증·무결성을 위해 함께 결합하는 기술은?",
-        options: ["IPsec", "PAgP", "STP", "ARP"],
-        answer: 0,
-        note: "GRE가 패킷을 캡슐화하고 IPsec이 암호화·인증·무결성을 보호합니다."
-      }
-    ];
-
-    let currentIdx = 0;
-    let solved = false;
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    let animId = null;
-
-    function resizeCanvas() {
-      const rect = widget.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-    }
-
-    function launchFireworks() {
-      resizeCanvas();
-      const colors = ["#03c75a", "#2563eb", "#f59e0b", "#ef4444", "#8b5cf6", "#10b981"];
-      const bursts = [
-        { x: canvas.width * 0.28, y: canvas.height * 0.35 },
-        { x: canvas.width * 0.72, y: canvas.height * 0.32 },
-        { x: canvas.width * 0.5, y: canvas.height * 0.25 }
-      ];
-
-      bursts.forEach((origin) => {
-        for (let i = 0; i < 24; i++) {
-          const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
-          const speed = 1.4 + Math.random() * 2.5;
-          particles.push({
-            x: origin.x,
-            y: origin.y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            alpha: 1,
-            decay: 0.02 + Math.random() * 0.012,
-            size: 2 + Math.random() * 2,
-            color: colors[Math.floor(Math.random() * colors.length)]
-          });
-        }
-      });
-
-      if (!animId) renderFireworks();
-    }
-
-    function renderFireworks() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.alpha -= p.decay;
-        if (p.alpha > 0) {
-          ctx.save();
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      });
-
-      particles = particles.filter((p) => p.alpha > 0);
-      if (particles.length > 0) {
-        animId = requestAnimationFrame(renderFireworks);
-      } else {
-        animId = null;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-
-    function renderQuestion() {
-      solved = false;
-      const item = QUIZ_ITEMS[currentIdx];
-      stepEl.textContent = `${currentIdx + 1} / ${QUIZ_ITEMS.length}`;
-      questionEl.textContent = item.q;
-      feedbackEl.textContent = "";
-      optionsEl.textContent = "";
-
-      item.options.forEach((optText, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "quiz-opt-btn";
-        btn.textContent = optText;
-
-        btn.addEventListener("click", () => {
-          if (solved) return;
-          solved = true;
-
-          const allBtns = optionsEl.querySelectorAll(".quiz-opt-btn");
-          allBtns.forEach((b, bIdx) => {
-            b.disabled = true;
-            if (bIdx === item.answer) b.classList.add("is-correct");
-          });
-
-          if (idx === item.answer) {
-            feedbackEl.textContent = `정답! ${item.note}`;
-            launchFireworks();
-          } else {
-            btn.classList.add("is-wrong");
-            feedbackEl.textContent = `아쉽네요. ${item.note}`;
-          }
-        });
-
-        optionsEl.appendChild(btn);
-      });
-    }
-
-    nextBtn.addEventListener("click", () => {
-      currentIdx = (currentIdx + 1) % QUIZ_ITEMS.length;
-      renderQuestion();
-    });
-
-    window.addEventListener("resize", resizeCanvas);
-    renderQuestion();
-  }
-
-  let adminSaved = false;
-  try { adminSaved = localStorage.getItem(ADMIN_KEY) === "1"; } catch {}
-  applyAdminMode(adminSaved);
-  initProfilePhoto();
-  renderPrologueAccordion();
-  updateCategoryCounts();
-  renderPosts();
-  initMiniQuiz();
-});
+    syncedPosts.unshift(savedPost);
