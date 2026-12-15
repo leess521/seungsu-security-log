@@ -3,1262 +3,279 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>이승수 보안 학습 아카이빙</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    :root {
-      --bg-page: #f4f3ef;
-      --bg-card: #ffffff;
-      --text-main: #1f2421;
-      --text-sub: #5f6660;
-      --border: #dfe2dc;
-      --accent: #3f6251;
-      --accent-soft: #eef3f0;
-      --navy: #24302a;
-    }
-
-    body {
-      margin: 0;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-      line-height: 1.6;
-    }
-
-    .site-header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 18px 24px;
-    }
-
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .site-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .site-subtitle {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--text-sub);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .admin-status-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid #b8cbc0;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .page-container {
-      max-width: 1120px;
-      margin: 24px auto;
-      padding: 0 24px 56px;
-      display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .page-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .main-content {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    /* 원래 감성·차분한 톤의 배너 스타일 */
-    .profile-banner {
-      height: 84px;
-      background:
-        radial-gradient(circle at 18% 25%, rgba(255, 248, 231, 0.45), transparent 55%),
-        linear-gradient(120deg, #4b6558 0%, #7d9685 52%, #b9b29e 100%);
-      background-size: cover;
-      background-position: center;
-    }
-
-    .profile-body {
-      padding: 0 18px 18px;
-    }
-
-    .avatar-box {
-      width: 64px;
-      height: 64px;
-      margin-top: -32px;
-      border-radius: 50%;
-      border: 3px solid var(--bg-card);
-      background: var(--navy);
-      color: #f4f3ef;
-      font-size: 22px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-size: cover;
-      background-position: center;
-    }
-
-    .profile-name {
-      margin: 10px 0 2px;
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .profile-role {
-      margin: 0 0 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .profile-bio {
-      margin: 0;
-      font-size: 13px;
-      color: var(--text-sub);
-    }
-
-    .profile-upload-row {
-      margin-top: 12px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .mini-upload-label {
-      font-size: 12px;
-      padding: 5px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fafaf8;
-      cursor: pointer;
-    }
-
-    .category-card,
-    .prologue-card {
-      padding: 16px 18px;
-    }
-
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .category-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .category-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .category-btn {
-      flex: 1;
-      text-align: left;
-      padding: 8px 12px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: #f8f8f5;
-      color: var(--text-main);
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .category-btn:hover {
-      background: #efefea;
-    }
-
-    .category-btn.active {
-      background: var(--accent-soft);
-      border-color: #a8c2b3;
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .cat-mini-btn {
-      padding: 5px 7px;
-      font-size: 11px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #ffffff;
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-
-    .cat-mini-btn:hover {
-      background: #f4f3ef;
-      color: var(--text-main);
-    }
-
-    .category-manager-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      display: flex;
-      gap: 6px;
-    }
-
-    .category-manager-box input {
-      flex: 1;
-      min-width: 0;
-      padding: 6px 9px;
-      font-size: 12.5px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    /* 심심풀이 네트워크 미니 퀴즈 위젯 */
-    .mini-quiz-widget {
-      position: relative;
-      overflow: hidden;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-    }
-
-    .quiz-firework-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .quiz-widget-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .quiz-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .quiz-step {
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .quiz-question {
-      margin: 0 0 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .quiz-options {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .quiz-option-btn {
-      text-align: left;
-      padding: 8px 11px;
-      font-size: 12.5px;
-      color: var(--text-main);
-      background: #f8f8f5;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      cursor: pointer;
-    }
-
-    .quiz-option-btn:hover:not(:disabled) {
-      background: #efefea;
-    }
-
-    .quiz-option-btn.is-correct {
-      background: #e6f4ec;
-      border-color: #3f6251;
-      color: #1e3a2c;
-      font-weight: 700;
-    }
-
-    .quiz-option-btn.is-wrong {
-      background: #fdecec;
-      border-color: #d66868;
-      color: #7c2d2d;
-    }
-
-    .quiz-feedback {
-      min-height: 20px;
-      margin: 10px 0 0;
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .quiz-actions {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 8px;
-    }
-
-    .quiz-next-btn {
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #f4f3ef;
-      background: var(--navy);
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .prologue-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .prologue-body {
-      margin-top: 12px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .prologue-body.collapsed {
-      display: none;
-    }
-
-    .prologue-item {
-      padding: 10px 12px;
-      background: #fafaf8;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    .prologue-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .prologue-text {
-      margin: 4px 0 0;
-      font-size: 13.5px;
-    }
-
-    .posts-section {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .post-card {
-      padding: 20px;
-    }
-
-    .post-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .post-category-tag {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-weight: 700;
-    }
-
-    .post-title {
-      margin: 0 0 10px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .post-content {
-      margin: 0;
-      white-space: pre-line;
-      font-size: 14px;
-      color: #2f3532;
-    }
-
-    .post-image {
-      margin-top: 12px;
-      max-width: 100%;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .btn {
-      padding: 8px 13px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--navy);
-      color: #f4f3ef;
-    }
-
-    .btn-secondary {
-      background: #e9ebe6;
-      color: var(--text-main);
-    }
-
-    .btn-ghost {
-      background: #fafaf8;
-      border-color: var(--border);
-      color: var(--text-main);
-      padding: 5px 10px;
-      font-size: 12px;
-    }
-
-    body:not(.admin-mode) .admin-only {
-      display: none !important;
-    }
-
-    body.admin-mode .admin-only {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    body.admin-mode .category-manager-box.admin-only {
-      display: flex;
-    }
-
-    /* 오른쪽 맨 아래 배경색(--bg-page)과 동일한 숨김 관리자 진입 버튼 */
-    .secret-admin-trigger {
-      position: fixed;
-      right: 4px;
-      bottom: 4px;
-      width: 18px;
-      height: 18px;
-      padding: 0;
-      border: none;
-      background-color: var(--bg-page);
-      cursor: pointer;
-      z-index: 9999;
-    }
-
-    .secret-admin-trigger:focus {
-      outline: none;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(31, 36, 33, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 10000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 560px;
-      background: var(--bg-card);
-      border-radius: 12px;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h3 {
-      margin: 0;
-      font-size: 17px;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .editor-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .form-field input,
-    .form-field select,
-    .form-field textarea {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 13px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .code-preview {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      font-size: 11.5px;
-      font-family: Consolas, monospace;
-      background: #fafaf8;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-    }
-  </style>
+  <title>이승수 · 보안 학습 아카이빙</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div>
-        <h1 class="site-title">이승수 보안 학습 아카이빙</h1>
-        <p class="site-subtitle">모의해킹 및 취약점 진단 준비 · 네트워크·시스템·보안 학습 기록</p>
-      </div>
-      <div class="header-actions">
-        <span class="admin-status-badge admin-only">관리자 모드 ON</span>
-        <button type="button" class="btn btn-primary admin-only" id="openEditorBtn">+ 글쓰기</button>
-      </div>
+  <header class="blog-header">
+    <div class="blog-wrap header-inner">
+      <a href="#top" id="blog-home-link" class="blog-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>이승수 · 보안 학습 아카이빙</span>
+      </a>
+      <nav class="header-links" aria-label="바로가기">
+        <button type="button" class="text-nav-btn" id="nav-prologue">프롤로그</button>
+        <button type="button" class="text-nav-btn" id="nav-posts">학습 기록</button>
+        <button type="button" class="write-nav-btn admin-only" id="nav-write" hidden>+ 글쓰기</button>
+      </nav>
     </div>
   </header>
 
-  <div class="page-container">
-    <aside class="sidebar">
-      <section class="card profile-card">
-        <div class="profile-banner" id="profileBanner"></div>
-        <div class="profile-body">
-          <div class="avatar-box" id="profileAvatar">S</div>
-          <h2 class="profile-name">이승수 (Seung Su Lee)</h2>
-          <p class="profile-role">모의해킹 · 취약점 진단 지망</p>
-          <p class="profile-bio">네트워크, 리눅스, 취약점 분석 및 보안 개념을 정리하는 개인 학습 아카이브입니다.</p>
-          <div class="admin-only profile-upload-row">
-            <label class="mini-upload-label">
-              프로필 사진
-              <input type="file" id="avatarFileInput" accept="image/*" hidden />
-            </label>
-            <label class="mini-upload-label">
-              배너 사진
-              <input type="file" id="bannerFileInput" accept="image/*" hidden />
-            </label>
+  <section class="blog-banner" aria-label="블로그 배너">
+    <img src="images/banner.jpg" alt="보안 학습 아카이빙 배너" class="banner-img" onerror="this.style.display='none'" />
+    <div class="blog-wrap banner-content">
+      <p class="banner-eyebrow">SECURITY STUDY ARCHIVE</p>
+      <h1 class="banner-title">이승수의 보안 학습 아카이빙</h1>
+      <p class="banner-desc">모의해킹과 취약점 진단을 목표로 주차별 학습 내용, 모의 퀴즈, 성취도를 기록합니다.</p>
+    </div>
+  </section>
+
+  <div id="top" class="blog-wrap blog-layout">
+    <aside class="sidebar" aria-label="프로필 및 카테고리">
+      <section class="side-box profile-box">
+        <div class="profile-top">
+          <div class="profile-avatar">
+            <img id="profile-img" src="images/profile.jpg" alt="이승수 프로필 사진" class="profile-img" onerror="this.style.display='none'" />
+            <span class="avatar-fallback" aria-hidden="true">PHOTO</span>
           </div>
+          <input type="file" id="profile-file-input" accept="image/*" hidden />
+          <button type="button" id="change-profile-btn" class="profile-upload-btn admin-only" hidden>사진 변경</button>
         </div>
+        <h2 class="profile-name">이승수</h2>
+        <p class="profile-bio">
+          11년 양식 주방 섹션 리더 경력을 바탕으로, 현재 모의해킹과 취약점 진단을 목표로 보안 역량을 쌓고 있습니다.
+        </p>
       </section>
 
-      <section class="card category-card">
-        <div class="card-header-row">
-          <h3 class="card-title">카테고리</h3>
-        </div>
-        <div class="category-list" id="categoryList"></div>
-        <div class="category-manager-box admin-only">
-          <input type="text" id="newCategoryInput" placeholder="새 카테고리 이름" />
-          <button type="button" class="btn btn-ghost" id="addCategoryBtn">추가</button>
-        </div>
+      <section class="side-box search-box">
+        <label for="search-input" class="side-title">아카이브 내 검색</label>
+        <input type="search" id="search-input" class="search-input" placeholder="제목, 세부 주제, 내용 검색..." autocomplete="off" />
       </section>
 
-      <section class="mini-quiz-widget" id="miniQuizWidget" aria-label="네트워크 심심풀이 퀴즈">
-        <canvas class="quiz-firework-canvas" id="quizFireworkCanvas"></canvas>
-        <div class="quiz-widget-header">
-          <span class="quiz-badge">네트워크 심심풀이 퀴즈</span>
-          <span class="quiz-step" id="quizStepText">1 / 12</span>
+      <section class="side-box category-box">
+        <h2 class="side-title">주차별 카테고리</h2>
+        <ul class="category-list" id="category-list">
+          <li><button type="button" class="cat-btn active" data-category="ALL"><span>전체보기</span><span class="cat-count" data-count="ALL">0</span></button></li>
+          <li><button type="button" class="cat-btn" data-category="1주차"><span>1주차</span><span class="cat-count" data-count="1주차">0</span></button></li>
+          <li><button type="button" class="cat-btn" data-category="2주차"><span>2주차</span><span class="cat-count" data-count="2주차">0</span></button></li>
+          <li><button type="button" class="cat-btn" data-category="3주차"><span>3주차</span><span class="cat-count" data-count="3주차">0</span></button></li>
+          <li><button type="button" class="cat-btn" data-category="4주차"><span>4주차</span><span class="cat-count" data-count="4주차">0</span></button></li>
+          <li><button type="button" class="cat-btn" data-category="5주차"><span>5주차</span><span class="cat-count" data-count="5주차">0</span></button></li>
+          <li><button type="button" class="cat-btn" data-category="6주차"><span>6주차</span><span class="cat-count" data-count="6주차">0</span></button></li>
+        </ul>
+      </section>
+
+      <!-- 심심풀이 네트워크 미니 퀴즈 위젯 -->
+      <section class="side-box mini-quiz-box" id="mini-quiz-box" aria-label="심심풀이 네트워크 퀴즈">
+        <canvas class="quiz-firework-canvas" id="quiz-firework-canvas"></canvas>
+        <div class="quiz-header">
+          <span class="quiz-badge">심심풀이 퀴즈</span>
+          <span class="quiz-step" id="quiz-step">1 / 12</span>
         </div>
-        <p class="quiz-question" id="quizQuestionText"></p>
-        <div class="quiz-options" id="quizOptionsBox"></div>
-        <p class="quiz-feedback" id="quizFeedbackText"></p>
+        <p class="quiz-question" id="quiz-question"></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <p class="quiz-feedback" id="quiz-feedback"></p>
         <div class="quiz-actions">
-          <button type="button" class="quiz-next-btn" id="quizNextBtn">다음 문제</button>
+          <button type="button" class="quiz-next-btn" id="quiz-next-btn">다음 문제</button>
         </div>
       </section>
     </aside>
 
-    <main class="main-content">
-      <section class="card prologue-card">
-        <div class="prologue-top">
-          <h2 class="card-title">프롤로그</h2>
-          <button type="button" class="btn btn-ghost" id="togglePrologueBtn">접기 / 펼치기</button>
-        </div>
-        <div id="prologueBody" class="prologue-body">
-          <div class="prologue-item">
-            <span class="prologue-label">목표</span>
-            <p class="prologue-text">모의해킹 및 취약점 진단 실무 역량 확보를 위해 기초 네트워크와 시스템 원리부터 차근차근 기록합니다.</p>
+    <main class="content-area">
+      <!-- 1. 목록 화면 -->
+      <div id="list-view">
+        <!-- 숫자 기반 학습 성취도 요약 -->
+        <section id="stats-section" class="paper-box stats-box" aria-label="학습 성취도 요약">
+          <div class="stats-header">
+            <span class="pin-badge">학습 성취도 집계</span>
+            <span class="stats-sub">퀴즈 점수(맞힌 문항 / 전체 문항)가 기록된 글 기준 자동 계산</span>
           </div>
-          <div class="prologue-item">
-            <span class="prologue-label">기록 방식</span>
-            <p class="prologue-text">수업 핵심 개념, 명령어 동작 원리, 오답 및 실습 포인트를 복습하기 쉬운 형태로 남깁니다.</p>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">평균 정답률</span>
+              <strong id="stat-avg-rate" class="stat-value">0.0%</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">누적 풀이 문항</span>
+              <strong id="stat-correct-total" class="stat-value">0 / 0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">기록된 학습 글</span>
+              <strong id="stat-post-count" class="stat-value">0건</strong>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="posts-section" id="postsList"></section>
+        <!-- 프롤로그 (기본 닫힘, 2단 아코디언) -->
+        <section id="prologue-section" class="paper-box prologue-box">
+          <div class="prologue-header">
+            <div>
+              <span class="pin-badge">공지 · 프롤로그</span>
+              <h2 class="box-title">소개 및 근거로 보는 장점 3가지</h2>
+            </div>
+            <div class="prologue-btns">
+              <button type="button" id="edit-prologue-btn" class="small-btn admin-only" hidden>프롤로그 수정</button>
+              <button type="button" id="prologue-toggle" class="toggle-btn" aria-expanded="false" aria-controls="prologue-content">펼쳐보기 ▼</button>
+            </div>
+          </div>
+
+          <div id="prologue-content" class="prologue-content" hidden>
+            <p id="prologue-lead" class="prologue-lead">
+              화려한 포장보다 매일 쌓이는 기록과 검증을 믿습니다. 각 항목을 눌러 세부 내용을 확인하실 수 있습니다.
+            </p>
+            <div id="prologue-accordion" class="prologue-accordion"></div>
+
+            <div id="prologue-editor" class="prologue-editor" hidden>
+              <div id="prologue-editor-fields" class="prologue-editor-fields"></div>
+              <div class="form-actions">
+                <button type="button" id="save-prologue-btn" class="primary-btn">프롤로그 저장</button>
+                <button type="button" id="cancel-prologue-btn" class="back-btn">취소</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 학습 기록 목록 -->
+        <section id="board-section" class="paper-box board-box">
+          <div class="board-header">
+            <div class="board-title-group">
+              <h2 id="current-category-title" class="box-title">전체보기</h2>
+              <span id="post-count-label" class="count-label">0개의 글</span>
+            </div>
+            <button type="button" id="open-write-btn" class="write-inline-btn admin-only" hidden>+ 복습 글쓰기</button>
+          </div>
+          <div id="post-list" class="post-list" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- 2. 본문 읽기 화면 -->
+      <article id="reader-view" class="paper-box reader-box" hidden>
+        <div class="reader-top">
+          <button type="button" id="back-to-list" class="back-btn">← 목록으로 (Esc)</button>
+          <div class="reader-badges">
+            <span id="reader-category" class="cat-badge"></span>
+            <span id="reader-subtopic" class="subtopic-badge" hidden></span>
+            <span id="reader-score" class="score-badge" hidden></span>
+          </div>
+        </div>
+        <h2 id="reader-title" class="reader-title"></h2>
+        <div class="reader-meta-row">
+          <p id="reader-date" class="reader-date"></p>
+          <div id="reader-local-actions" class="local-actions" hidden>
+            <button type="button" id="copy-post-code-btn" class="small-btn">posts.js 코드 복사</button>
+            <button type="button" id="delete-local-post-btn" class="small-btn danger-btn">임시 글 삭제</button>
+          </div>
+        </div>
+        <hr class="reader-divider" />
+        <div id="reader-images" class="reader-images"></div>
+        <div id="reader-body" class="reader-body"></div>
+        <div class="reader-footer">
+          <button type="button" id="back-to-list-bottom" class="back-btn">← 전체 목록으로 돌아가기</button>
+        </div>
+      </article>
+
+      <!-- 3. 복습 글쓰기 에디터 화면 -->
+      <section id="editor-view" class="paper-box editor-box" hidden aria-label="복습 글쓰기">
+        <div class="reader-top">
+          <button type="button" id="editor-cancel-top" class="back-btn">← 작성 취소 (Esc)</button>
+          <span class="cat-badge">새 학습 보고서 / 퀴즈 기록</span>
+        </div>
+        <h2 class="box-title">주차별 복습 및 퀴즈 결과 기록하기</h2>
+        <p class="editor-guide">
+          퀴즈 점수를 함께 적으면 상단 <strong>학습 성취도(정답률·문항 수)</strong>가 자동 집계됩니다. 영구 반영은 <strong>[posts.js 코드 복사]</strong> 후 GitHub의 <code>posts.js</code> 배열 안에 붙여넣으세요.
+        </p>
+
+        <form id="post-form" class="post-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="write-category">카테고리 (주차 선택)</label>
+              <select id="write-category" required>
+                <option value="1주차">1주차</option>
+                <option value="2주차">2주차</option>
+                <option value="3주차">3주차</option>
+                <option value="4주차">4주차</option>
+                <option value="5주차">5주차</option>
+                <option value="6주차">6주차</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="write-subtopic">세부 주제 / 교시 (선택)</label>
+              <input type="text" id="write-subtopic" placeholder="예: 2주차 1교시 제로트러스트 10문항" />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="write-date">학습 날짜</label>
+              <input type="date" id="write-date" required />
+            </div>
+            <div class="form-group">
+              <label for="write-correct">맞힌 문항 수 (선택)</label>
+              <input type="number" id="write-correct" min="0" placeholder="예: 9" />
+            </div>
+            <div class="form-group">
+              <label for="write-total">전체 문항 수 (선택)</label>
+              <input type="number" id="write-total" min="1" placeholder="예: 10" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="write-title">제목</label>
+            <input type="text" id="write-title" placeholder="예: [2주차 1교시 퀴즈] 정보보안 기초 및 제로트러스트 10문항" required />
+          </div>
+
+          <div class="form-group">
+            <label for="write-summary">한 줄 요약 (목록에 표시)</label>
+            <input type="text" id="write-summary" placeholder="목록에서 보일 핵심 요약을 적어 주세요." required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="write-img-file">PC에서 이미지 선택 (선택)</label>
+              <input type="file" id="write-img-file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="write-img-caption">이미지 설명 (선택)</label>
+              <input type="text" id="write-img-caption" placeholder="예: 퀴즈 오답 노트 캡처" />
+            </div>
+          </div>
+
+          <div id="write-img-preview" class="img-preview-box" hidden>
+            <img id="write-img-preview-el" alt="선택한 이미지 미리보기" />
+            <button type="button" id="remove-img-btn" class="small-btn danger-btn">이미지 제거</button>
+          </div>
+
+          <div class="form-group">
+            <label for="write-content">본문 내용 (개념 정리 · 퀴즈 문제 및 정답/해설)</label>
+            <textarea id="write-content" rows="12" placeholder="1. 핵심 개념 정리
+- 
+
+2. 퀴즈 풀이 및 오답 복기
+- " required></textarea>
+          </div>
+
+          <p id="editor-status" class="editor-status" aria-live="polite"></p>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">브라우저에 저장하기</button>
+            <button type="button" id="copy-code-btn" class="secondary-btn">posts.js 코드 복사</button>
+            <button type="button" id="editor-cancel-bottom" class="back-btn">취소</button>
+          </div>
+        </form>
+      </section>
     </main>
   </div>
 
-  <div class="modal-backdrop" id="editorModal" aria-hidden="true">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>새 학습 기록 작성</h3>
-        <button type="button" class="close-btn" id="closeEditorBtn">✕</button>
-      </div>
-      <form id="postForm" class="editor-form">
-        <label class="form-field">
-          <span>제목</span>
-          <input type="text" id="postTitleInput" required placeholder="제목을 입력하세요" />
-        </label>
-        <label class="form-field">
-          <span>카테고리</span>
-          <select id="postCategoryInput"></select>
-        </label>
-        <label class="form-field">
-          <span>본문 내용</span>
-          <textarea id="postContentInput" rows="7" required placeholder="핵심 개념과 명령어를 입력하세요."></textarea>
-        </label>
-        <label class="form-field">
-          <span>첨부 이미지 (선택)</span>
-          <input type="file" id="postImageInput" accept="image/*" />
-        </label>
-        <div class="modal-actions">
-          <button type="submit" class="btn btn-primary">목록에 추가</button>
-          <button type="button" class="btn btn-secondary" id="copyPostsJsBtn">posts.js 복사</button>
-        </div>
-      </form>
-      <textarea id="postsJsPreview" class="code-preview" rows="6" readonly></textarea>
+  <footer class="blog-footer">
+    <div class="blog-wrap footer-inner">
+      <p>© 이승수 · 보안 학습 아카이빙 (개인 연락처 및 상세 주소 비공개)</p>
     </div>
-  </div>
+  </footer>
 
-  <button
-    type="button"
-    id="secretAdminTrigger"
-    class="secret-admin-trigger"
-    aria-label="관리자 모드 전환"
-  ></button>
+  <!-- 오른쪽 맨 아래 배경색과 동일한 숨김 관리자 모드 버튼 -->
+  <button type="button" id="admin-mode-toggle" class="secret-admin-btn" aria-label="관리자 모드 전환"></button>
 
-  <script>
-    (function initArchiveApp() {
-      const STORAGE_CAT_KEY = "seungsu_archive_categories_v1";
-      const DEFAULT_CATEGORIES = ["전체", "네트워크", "시스템·리눅스", "취약점 진단"];
-
-      const DEFAULT_POSTS = [
-        {
-          id: 1,
-          title: "4주차 핵심 정리 · 이더채널, 포트 보안, VLAN/STP, OSPF",
-          category: "네트워크",
-          date: "2026-12-15",
-          content:
-            "1) 이더채널: PAgP(desirable+auto / desirable+desirable)와 LACP(active+active / active+passive) 협상 조건.\n" +
-            "2) 포트 보안: Shutdown(err-disabled, 복구 시 shutdown → no shutdown), Restrict(폐기·로그·카운터), Protect(무음 폐기), sticky MAC.\n" +
-            "3) VLAN·트렁킹·STP: VLAN 간 L3 라우팅 필요, 802.1Q 네이티브 VLAN은 태그 없이 전송, 루트 브리지 선출 시 우선순위 다음 낮은 MAC.\n" +
-            "4) OSPF: Router-ID 변경 후 clear ip ospf process로 인접 관계 및 LSDB 재구성.",
-          image: ""
-        },
-        {
-          id: 2,
-          title: "5주차 핵심 정리 · Standard/Extended ACL, NAT/PAT, GRE over IPsec",
-          category: "네트워크",
-          date: "2026-12-15",
-          content:
-            "1) ACL: Standard(출발지 IP 기준, 목적지 측 out 배치 권장), Extended(프로토콜·포트 제어), 단일 호스트 0.0.0.0, 끝부분 묵시적 거부(deny any).\n" +
-            "2) NAT/PAT: Static NAT(1:1 고정 매핑), PAT(공인 IP 공유 + 출발지 포트 구분), Inside Local / Outside Global 개념.\n" +
-            "3) GRE over IPsec: GRE 캡슐화 + IPsec 암호화·인증·무결성 보호 결합.",
-          image: ""
-        }
-      ];
-
-      function loadCategories() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_CAT_KEY) || "null");
-          if (Array.isArray(saved) && saved.length > 0) {
-            return saved.includes("전체") ? saved : ["전체", ...saved];
-          }
-        } catch (err) {}
-        return [...DEFAULT_CATEGORIES];
-      }
-
-      let categories = loadCategories();
-      let posts = Array.isArray(window.ARCHIVE_POSTS) && window.ARCHIVE_POSTS.length > 0
-        ? [...window.ARCHIVE_POSTS]
-        : [...DEFAULT_POSTS];
-      let selectedCategory = "전체";
-      let isAdmin = false;
-      let uploadedPostImageDataUrl = "";
-
-      const categoryListEl = document.getElementById("categoryList");
-      const newCategoryInput = document.getElementById("newCategoryInput");
-      const addCategoryBtn = document.getElementById("addCategoryBtn");
-      const postsListEl = document.getElementById("postsList");
-      const togglePrologueBtn = document.getElementById("togglePrologueBtn");
-      const prologueBodyEl = document.getElementById("prologueBody");
-      const secretAdminBtn = document.getElementById("secretAdminTrigger");
-      const openEditorBtn = document.getElementById("openEditorBtn");
-      const editorModal = document.getElementById("editorModal");
-      const closeEditorBtn = document.getElementById("closeEditorBtn");
-      const postForm = document.getElementById("postForm");
-      const postTitleInput = document.getElementById("postTitleInput");
-      const postCategoryInput = document.getElementById("postCategoryInput");
-      const postContentInput = document.getElementById("postContentInput");
-      const postImageInput = document.getElementById("postImageInput");
-      const postsJsPreview = document.getElementById("postsJsPreview");
-      const copyPostsJsBtn = document.getElementById("copyPostsJsBtn");
-      const avatarFileInput = document.getElementById("avatarFileInput");
-      const bannerFileInput = document.getElementById("bannerFileInput");
-      const profileAvatarEl = document.getElementById("profileAvatar");
-      const profileBannerEl = document.getElementById("profileBanner");
-
-      function saveCategories() {
-        try {
-          localStorage.setItem(STORAGE_CAT_KEY, JSON.stringify(categories));
-        } catch (err) {}
-      }
-
-      function syncCategorySelect() {
-        if (!postCategoryInput) return;
-        const selectable = categories.filter((c) => c !== "전체");
-        postCategoryInput.innerHTML = "";
-        selectable.forEach((cat) => {
-          const opt = document.createElement("option");
-          opt.value = cat;
-          opt.textContent = cat;
-          postCategoryInput.appendChild(opt);
-        });
-      }
-
-      function setAdminMode(nextAdmin) {
-        isAdmin = Boolean(nextAdmin);
-        window.isAdminMode = isAdmin;
-        document.body.classList.toggle("admin-mode", isAdmin);
-        if (!isAdmin && editorModal) {
-          editorModal.classList.remove("open");
-        }
-        renderCategories();
-      }
-
-      function renderCategories() {
-        if (!categoryListEl) return;
-        if (!categories.includes(selectedCategory)) {
-          selectedCategory = "전체";
-        }
-        categoryListEl.innerHTML = "";
-
-        categories.forEach((cat, idx) => {
-          const row = document.createElement("div");
-          row.className = "category-row";
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `category-btn${selectedCategory === cat ? " active" : ""}`;
-          btn.textContent = cat;
-          btn.addEventListener("click", () => {
-            selectedCategory = cat;
-            renderCategories();
-            renderPosts();
-          });
-          row.appendChild(btn);
-
-          if (cat !== "전체") {
-            const renameBtn = document.createElement("button");
-            renameBtn.type = "button";
-            renameBtn.className = "cat-mini-btn admin-only";
-            renameBtn.textContent = "수정";
-            renameBtn.addEventListener("click", () => {
-              const nextName = window.prompt("카테고리 이름 변경", cat);
-              const trimmed = nextName ? nextName.trim() : "";
-              if (!trimmed || trimmed === cat || categories.includes(trimmed)) return;
-              posts = posts.map((p) => (p.category === cat ? { ...p, category: trimmed } : p));
-              categories[idx] = trimmed;
-              if (selectedCategory === cat) selectedCategory = trimmed;
-              saveCategories();
-              syncCategorySelect();
-              renderCategories();
-              renderPosts();
-              updatePostsJsPreview();
-            });
-            row.appendChild(renameBtn);
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "cat-mini-btn admin-only";
-            delBtn.textContent = "삭제";
-            delBtn.addEventListener("click", () => {
-              categories.splice(idx, 1);
-              if (selectedCategory === cat) selectedCategory = "전체";
-              saveCategories();
-              syncCategorySelect();
-              renderCategories();
-              renderPosts();
-            });
-            row.appendChild(delBtn);
-          }
-
-          categoryListEl.appendChild(row);
-        });
-      }
-
-      if (addCategoryBtn && newCategoryInput) {
-        addCategoryBtn.addEventListener("click", () => {
-          if (!isAdmin) return;
-          const name = newCategoryInput.value.trim();
-          if (!name || categories.includes(name)) return;
-          categories.push(name);
-          newCategoryInput.value = "";
-          saveCategories();
-          syncCategorySelect();
-          renderCategories();
-        });
-      }
-
-      function renderPosts() {
-        if (!postsListEl) return;
-        const filtered =
-          selectedCategory === "전체"
-            ? posts
-            : posts.filter((p) => p.category === selectedCategory);
-
-        postsListEl.innerHTML = "";
-        if (filtered.length === 0) {
-          postsListEl.innerHTML = `<article class="card post-card"><p class="post-content">해당 카테고리에 등록된 글이 없습니다.</p></article>`;
-          return;
-        }
-
-        filtered.forEach((post) => {
-          const article = document.createElement("article");
-          article.className = "card post-card";
-          article.innerHTML = `
-            <div class="post-meta">
-              <span class="post-category-tag">${escapeHtml(post.category)}</span>
-              <span>${escapeHtml(post.date || "")}</span>
-            </div>
-            <h2 class="post-title">${escapeHtml(post.title)}</h2>
-            <p class="post-content">${escapeHtml(post.content)}</p>
-            ${post.image ? `<img class="post-image" src="${post.image}" alt="${escapeHtml(post.title)}" />` : ""}
-          `;
-          postsListEl.appendChild(article);
-        });
-      }
-
-      function buildPostsJsText() {
-        return `window.ARCHIVE_POSTS = ${JSON.stringify(posts, null, 2)};\n`;
-      }
-
-      function updatePostsJsPreview() {
-        if (postsJsPreview) {
-          postsJsPreview.value = buildPostsJsText();
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function readFileAsDataUrl(file, cb) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => cb(String(reader.result || ""));
-        reader.readAsDataURL(file);
-      }
-
-      if (secretAdminBtn) {
-        secretAdminBtn.addEventListener("click", () => {
-          setAdminMode(!isAdmin);
-        });
-      }
-
-      if (togglePrologueBtn && prologueBodyEl) {
-        togglePrologueBtn.addEventListener("click", () => {
-          prologueBodyEl.classList.toggle("collapsed");
-        });
-      }
-
-      if (openEditorBtn && editorModal) {
-        openEditorBtn.addEventListener("click", () => {
-          if (!isAdmin) return;
-          syncCategorySelect();
-          updatePostsJsPreview();
-          editorModal.classList.add("open");
-          editorModal.setAttribute("aria-hidden", "false");
-        });
-      }
-
-      if (closeEditorBtn && editorModal) {
-        closeEditorBtn.addEventListener("click", () => {
-          editorModal.classList.remove("open");
-          editorModal.setAttribute("aria-hidden", "true");
-        });
-      }
-
-      if (editorModal) {
-        editorModal.addEventListener("click", (e) => {
-          if (e.target === editorModal) {
-            editorModal.classList.remove("open");
-            editorModal.setAttribute("aria-hidden", "true");
-          }
-        });
-      }
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && editorModal && editorModal.classList.contains("open")) {
-          editorModal.classList.remove("open");
-          editorModal.setAttribute("aria-hidden", "true");
-        }
-      });
-
-      if (postImageInput) {
-        postImageInput.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          readFileAsDataUrl(file, (dataUrl) => {
-            uploadedPostImageDataUrl = dataUrl;
-          });
-        });
-      }
-
-      if (postForm) {
-        postForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          if (!isAdmin) return;
-
-          const today = new Date().toISOString().slice(0, 10);
-          const newPost = {
-            id: Date.now(),
-            title: postTitleInput.value.trim(),
-            category: postCategoryInput.value,
-            date: today,
-            content: postContentInput.value.trim(),
-            image: uploadedPostImageDataUrl
-          };
-
-          posts = [newPost, ...posts];
-          window.ARCHIVE_POSTS = posts;
-          uploadedPostImageDataUrl = "";
-          postForm.reset();
-          renderPosts();
-          updatePostsJsPreview();
-        });
-      }
-
-      if (copyPostsJsBtn) {
-        copyPostsJsBtn.addEventListener("click", () => {
-          updatePostsJsPreview();
-          const text = buildPostsJsText();
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(() => {});
-          }
-          if (postsJsPreview) {
-            postsJsPreview.select();
-            document.execCommand("copy");
-          }
-        });
-      }
-
-      if (avatarFileInput && profileAvatarEl) {
-        avatarFileInput.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          readFileAsDataUrl(file, (url) => {
-            profileAvatarEl.style.backgroundImage = `url("${url}")`;
-            profileAvatarEl.textContent = "";
-          });
-        });
-      }
-
-      if (bannerFileInput && profileBannerEl) {
-        bannerFileInput.addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          readFileAsDataUrl(file, (url) => {
-            profileBannerEl.style.backgroundImage = `url("${url}")`;
-          });
-        });
-      }
-
-      syncCategorySelect();
-      setAdminMode(false);
-      renderPosts();
-      updatePostsJsPreview();
-    })();
-
-    (function initMiniNetworkQuiz() {
-      const widget = document.getElementById("miniQuizWidget");
-      const canvas = document.getElementById("quizFireworkCanvas");
-      const stepEl = document.getElementById("quizStepText");
-      const questionEl = document.getElementById("quizQuestionText");
-      const optionsEl = document.getElementById("quizOptionsBox");
-      const feedbackEl = document.getElementById("quizFeedbackText");
-      const nextBtn = document.getElementById("quizNextBtn");
-
-      if (!widget || !canvas || !stepEl || !questionEl || !optionsEl || !feedbackEl || !nextBtn) {
-        return;
-      }
-
-      const QUIZ_ITEMS = [
-        {
-          q: "PAgP 이더채널 협상이 성립하는 포트 모드 조합은?",
-          options: ["auto + auto", "desirable + auto", "passive + passive", "on + auto"],
-          answer: 1,
-          note: "PAgP는 한쪽 이상이 desirable이어야 협상이 시작됩니다."
-        },
-        {
-          q: "LACP에서 한쪽이 active일 때 상대편 협상 가능 모드는?",
-          options: ["active 또는 passive", "desirable 전용", "auto 전용", "off 전용"],
-          answer: 0,
-          note: "LACP는 active + active 또는 active + passive에서 성립합니다."
-        },
-        {
-          q: "포트 보안 위반 시 폐기·로그·카운터를 남기고 포트를 유지하는 모드는?",
-          options: ["Shutdown", "Protect", "Restrict", "Sticky"],
-          answer: 2,
-          note: "Restrict는 카운터·로그를 남기고, Protect는 남기지 않으며, Shutdown은 err-disabled로 내립니다."
-        },
-        {
-          q: "err-disabled 된 포트의 수동 복구 명령 순서는?",
-          options: ["clear mac 후 reload", "shutdown 후 no shutdown", "mode trunk 후 no shutdown", "clear ip ospf process"],
-          answer: 1,
-          note: "원인 제거 후 인터페이스에서 shutdown → no shutdown 순서로 복구합니다."
-        },
-        {
-          q: "서로 다른 VLAN 간 통신을 위해 필요한 기능은?",
-          options: ["L3 라우팅(서브인터페이스·SVI)", "STP 루트 변경", "네이티브 VLAN 일치", "포트 보안 해제"],
-          answer: 0,
-          note: "VLAN은 브로드캐스트 도메인을 분리하므로 다른 VLAN 간 통신에는 L3 라우팅이 필요합니다."
-        },
-        {
-          q: "802.1Q 트렁크에서 네이티브 VLAN 프레임 전송 방식은?",
-          options: ["태그 없이 전송", "모든 포트 브로드캐스트", "GRE 캡슐화", "프레임 폐기"],
-          answer: 0,
-          note: "네이티브 VLAN 프레임은 트렁크 구간에서 태그 없이 전달됩니다."
-        },
-        {
-          q: "STP 루트 스위치 선출 시 우선순위가 같으면 다음 비교 기준은?",
-          options: ["더 낮은 MAC 주소", "더 높은 포트 번호", "더 큰 인터페이스 IP", "더 긴 가동 시간"],
-          answer: 0,
-          note: "우선순위가 같으면 더 낮은 MAC 주소가 루트 스위치가 됩니다."
-        },
-        {
-          q: "OSPF router-id 변경 후 인접 관계와 LSDB를 재구성하는 명령은?",
-          options: ["clear ip ospf process", "clear port-security all", "show ip interface brief", "ip nat inside"],
-          answer: 0,
-          note: "clear ip ospf process 실행으로 인접 관계와 LSDB를 재구축합니다."
-        },
-        {
-          q: "프로토콜과 포트 번호까지 지정 가능한 ACL 유형은?",
-          options: ["Standard ACL", "Extended ACL", "Static NAT", "Passive Interface"],
-          answer: 1,
-          note: "Extended ACL은 출발지·목적지 IP와 프로토콜·포트까지 제어합니다."
-        },
-        {
-          q: "ACL 문장 끝에 별도 deny 구문이 없을 때 적용되는 기본 동작은?",
-          options: ["묵시적 거부(모든 트래픽 차단)", "모든 트래픽 허용", "트렁크 우회 전달", "NAT 테이블 초기화"],
-          answer: 0,
-          note: "ACL 마지막에는 암묵적인 deny any 규칙이 적용됩니다."
-        },
-        {
-          q: "다수 내부 사설 IP가 한 공인 IP를 공유하며 출발지 포트로 구분하는 방식은?",
-          options: ["Static NAT", "PAT", "GRE 터널링", "802.1Q 트렁킹"],
-          answer: 1,
-          note: "PAT는 출발지 포트 번호를 매핑해 다수 호스트의 외부 통신을 구분합니다."
-        },
-        {
-          q: "GRE 터널 트래픽의 암호화·인증·무결성을 위해 결합하는 기술은?",
-          options: ["IPsec", "PAgP", "STP", "ARP"],
-          answer: 0,
-          note: "GRE가 패킷을 캡슐화하고 IPsec이 암호화·인증·무결성을 제공합니다."
-        }
-      ];
-
-      let currentIdx = 0;
-      let solvedCurrent = false;
-      const ctx = canvas.getContext("2d");
-      let particles = [];
-      let animId = null;
-
-      function resizeCanvas() {
-        const rect = widget.getBoundingClientRect();
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-      }
-
-      function launchWidgetFireworks() {
-        resizeCanvas();
-        const colors = ["#3f6251", "#5c8070", "#d99b26", "#c85a53", "#4f6d8a", "#8ea66e"];
-        const bursts = [
-          { x: canvas.width * 0.28, y: canvas.height * 0.35 },
-          { x: canvas.width * 0.72, y: canvas.height * 0.32 },
-          { x: canvas.width * 0.5, y: canvas.height * 0.25 }
-        ];
-
-        bursts.forEach((origin) => {
-          for (let i = 0; i < 24; i++) {
-            const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
-            const speed = 1.5 + Math.random() * 2.6;
-            particles.push({
-              x: origin.x,
-              y: origin.y,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              alpha: 1,
-              decay: 0.02 + Math.random() * 0.01,
-              size: 2 + Math.random() * 2,
-              color: colors[Math.floor(Math.random() * colors.length)]
-            });
-          }
-        });
-
-        if (!animId) {
-          renderFireworks();
-        }
-      }
-
-      function renderFireworks() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach((p) => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.05;
-          p.alpha -= p.decay;
-          if (p.alpha > 0) {
-            ctx.save();
-            ctx.globalAlpha = p.alpha;
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        });
-
-        particles = particles.filter((p) => p.alpha > 0);
-        if (particles.length > 0) {
-          animId = requestAnimationFrame(renderFireworks);
-        } else {
-          animId = null;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-
-      function renderQuestion() {
-        solvedCurrent = false;
-        const item = QUIZ_ITEMS[currentIdx];
-        stepEl.textContent = `${currentIdx + 1} / ${QUIZ_ITEMS.length}`;
-        questionEl.textContent = item.q;
-        feedbackEl.textContent = "";
-        optionsEl.innerHTML = "";
-
-        item.options.forEach((optText, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "quiz-option-btn";
-          btn.textContent = optText;
-
-          btn.addEventListener("click", () => {
-            if (solvedCurrent) return;
-            solvedCurrent = true;
-
-            const allBtns = optionsEl.querySelectorAll(".quiz-option-btn");
-            allBtns.forEach((b, bIdx) => {
-              b.disabled = true;
-              if (bIdx === item.answer) b.classList.add("is-correct");
-            });
-
-            if (idx === item.answer) {
-              feedbackEl.textContent = `정답! ${item.note}`;
-              launchWidgetFireworks();
-            } else {
-              btn.classList.add("is-wrong");
-              feedbackEl.textContent = `오답입니다. ${item.note}`;
-            }
-          });
-
-          optionsEl.appendChild(btn);
-        });
-      }
-
-      nextBtn.addEventListener("click", () => {
-        currentIdx = (currentIdx + 1) % QUIZ_ITEMS.length;
-        renderQuestion();
-      });
-
-      window.addEventListener("resize", resizeCanvas);
-      renderQuestion();
-    })();
-  </script>
+  <script src="posts.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
