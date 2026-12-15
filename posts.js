@@ -18,7 +18,7 @@ const STUDY_POSTS = [
     "id": 1797309899918,
     "category": "1주차",
     "subtopic": "정보보안 기초, 제로 트러스트, 네트워크, 진법",
-    "date": "2026-12-15",
+    "date": "2026-11-30",
     "correctCount": 76,
     "totalCount": 86,
     "title": "[1주차] 정보보안 3대 요소(CIA), 위험 관리 및 네트워크 기초",
