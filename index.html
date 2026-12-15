@@ -24,6 +24,17 @@
       text-decoration: none;
     }
 
+    /* 폭죽 오버레이 캔버스 */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+
     /* 상단 바 */
     .topbar {
       background-color: #ffffff;
@@ -143,7 +154,7 @@
       margin: 24px auto;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: 300px minmax(0, 1fr);
+      grid-template-columns: 310px minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
@@ -165,6 +176,10 @@
       border: 1px solid #e5e7eb;
       border-radius: 12px;
       padding: 20px;
+    }
+
+    .mini-card {
+      padding: 16px;
     }
 
     /* 프로필 카드 및 빈공간 대상·목적/공개범위 */
@@ -195,7 +210,7 @@
       color: #374151;
       border: 1px solid #d1d5db;
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -286,6 +301,91 @@
       font-weight: 700;
     }
 
+    /* 사이드바 미니 퀴즈 (주차별 카테고리 아래, 한 번에 1문제, 정답 시 폭죽) */
+    .mini-quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .mini-quiz-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #166534;
+      background-color: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .mini-quiz-sub {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .mini-quiz-q {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 10px 0;
+      line-height: 1.5;
+    }
+
+    .mini-quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mini-quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 7px 9px;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      cursor: pointer;
+      background-color: #fafafa;
+    }
+
+    .mini-quiz-opt:hover {
+      background-color: #f3f4f6;
+    }
+
+    .mini-quiz-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-quiz-feedback {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .mini-quiz-feedback.correct {
+      display: block;
+      background-color: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    .mini-quiz-feedback.wrong {
+      display: block;
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
     /* 성취도 집계 */
     .stats-header {
       display: flex;
@@ -330,99 +430,6 @@
       font-size: 22px;
       font-weight: 700;
       color: #16a34a;
-    }
-
-    /* 랜덤 5문항 퀴즈 */
-    .quiz-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      background-color: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      font-size: 13px;
-    }
-
-    .quiz-question-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background-color: #ffffff;
-    }
-
-    .quiz-q-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: #15803d;
-      background-color: #dcfce7;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .quiz-q-text {
-      margin: 0 0 12px 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    .quiz-options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .quiz-option-label {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 9px 12px;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 14px;
-      cursor: pointer;
-      background-color: #ffffff;
-    }
-
-    .quiz-option-label:hover {
-      background-color: #f9fafb;
-      border-color: #9ca3af;
-    }
-
-    .quiz-explanation {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      background-color: #f3f4f6;
-      color: #1f2937;
-    }
-
-    .quiz-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .quiz-result-banner {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      background-color: #ecfdf5;
-      border: 1px solid #86efac;
-      color: #14532d;
-      font-size: 14px;
-      font-weight: 600;
     }
 
     /* 프롤로그 장점 3가지 */
@@ -525,6 +532,8 @@
   </style>
 </head>
 <body>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
   <header class="topbar">
     <a href="#top" id="top" class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
@@ -532,7 +541,6 @@
     </a>
     <nav class="nav-actions" aria-label="주요 메뉴">
       <a href="#prologue-section" class="nav-link">프롤로그</a>
-      <a href="#quiz-section" class="nav-link">복습 퀴즈</a>
       <a href="#posts-section" class="nav-link">학습 기록</a>
       <a href="#scope-policy-box" class="nav-link">공개범위</a>
       <span class="status-badge">자동저장 연결됨</span>
@@ -549,7 +557,7 @@
   </section>
 
   <main class="container">
-    <aside class="sidebar" aria-label="프로필 및 분류">
+    <aside class="sidebar" aria-label="프로필, 분류 및 미니 퀴즈">
       <section class="card" aria-label="프로필 및 공개범위">
         <div class="profile-top">
           <img
@@ -610,6 +618,21 @@
           <li><button type="button" class="category-btn" data-week="6"><span>6주차</span><span>0</span></button></li>
         </ul>
       </section>
+
+      <!-- 주차별 카테고리 바로 아래 작은 미니 퀴즈 (1회 1문항 랜덤 · 100문항 전 범위 풀 · 정답 시 폭죽) -->
+      <section class="card mini-card" id="mini-quiz-section" aria-label="미니 복습 퀴즈">
+        <div class="mini-quiz-header">
+          <h2 class="section-label" style="margin: 0;">미니 퀴즈 (1문항)</h2>
+          <span class="mini-quiz-badge" id="mini-quiz-tag">100문항 랜덤</span>
+        </div>
+        <div class="mini-quiz-sub" id="mini-quiz-streak">전 범위 100문항 중 랜덤 출제 · 정답 0회</div>
+        <div id="mini-quiz-body"></div>
+        <div class="mini-quiz-btns">
+          <button type="button" class="btn-primary" id="mini-quiz-check-btn">정답 확인</button>
+          <button type="button" class="btn-secondary" id="mini-quiz-next-btn">다음 랜덤 문제</button>
+        </div>
+        <div id="mini-quiz-feedback" class="mini-quiz-feedback"></div>
+      </section>
     </aside>
 
     <div class="main-content">
@@ -633,33 +656,6 @@
             <div class="stat-value" id="total-posts">5건</div>
           </div>
         </div>
-      </section>
-
-      <section class="card" id="quiz-section" aria-label="전 범위 랜덤 복습 퀴즈">
-        <span class="tag-pill">복습 퀴즈 · 전 범위 100문항 중 랜덤 5문항</span>
-        <div class="card-header-row">
-          <h2 class="card-title">보안·네트워크 복습 퀴즈</h2>
-          <div class="btn-group">
-            <button type="button" class="btn-secondary" id="new-random-quiz-btn">새 랜덤 5문제 출제</button>
-          </div>
-        </div>
-        <p style="margin: 8px 0 12px 0; font-size: 13px; color: #4b5563;">
-          1~5주차 복습 전 범위(CIA·제로트러스트·진법, OSI·캡슐화·이더넷·VLAN·서브네팅, 스위칭·802.1Q·STP/RSTP·Packet Tracer, 이더채널·포트보안·EIGRP/OSPF, ACL·NAT/PAT·GRE over IPsec) 100문제 풀에서 매번 5문제씩 랜덤 출제됩니다.
-        </p>
-
-        <div class="quiz-meta-bar">
-          <span id="quiz-pool-info">문제 은행: 총 100문항 · 현재 출제: 5문항</span>
-          <span id="quiz-session-score">최근 5문항 성적: 미채점</span>
-        </div>
-
-        <div id="quiz-questions-container"></div>
-
-        <div class="quiz-actions">
-          <button type="button" class="btn-primary" id="grade-quiz-btn">5문항 채점하기</button>
-          <button type="button" class="btn-secondary" id="reset-quiz-btn">답안 초기화</button>
-        </div>
-
-        <div id="quiz-result-box" class="quiz-result-banner" style="display: none;"></div>
       </section>
 
       <section class="card" id="prologue-section" aria-label="소개 및 근거로 보는 장점 3가지">
