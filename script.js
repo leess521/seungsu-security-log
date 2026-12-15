@@ -95,11 +95,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentReadingPost = null;
   let selectedImageDataUrl = "";
 
-  // 1. 관리자 모드
+  // 1. 관리자 모드 (우측 하단 숨김 버튼)
   function applyAdminMode(enabled) {
     isAdminMode = enabled;
     adminOnlyEls.forEach((el) => { el.hidden = !enabled; });
-    if (adminToggleBtn) adminToggleBtn.textContent = enabled ? "관리자 모드 끄기" : "관리자 모드 켜기";
+    if (adminToggleBtn) adminToggleBtn.setAttribute("aria-pressed", String(enabled));
     if (!enabled && !prologueEditorEl.hidden) {
       prologueEditorEl.hidden = true;
       prologueAccordionEl.hidden = false;
@@ -333,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (filtered.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = "아직 등록된 학습 기록이 없습니다. 맨 아래 [관리자 모드 켜기] 후 글을 작성해 보세요.";
+      empty.textContent = "아직 등록된 학습 기록이 없습니다.";
       postListEl.appendChild(empty);
       return;
     }
@@ -626,6 +626,207 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
   });
 
+  // 7. 심심풀이 네트워크 미니 퀴즈 + 위젯 내부 폭죽 모션
+  function initMiniQuiz() {
+    const widget = document.getElementById("mini-quiz-box");
+    const canvas = document.getElementById("quiz-firework-canvas");
+    const stepEl = document.getElementById("quiz-step");
+    const questionEl = document.getElementById("quiz-question");
+    const optionsEl = document.getElementById("quiz-options");
+    const feedbackEl = document.getElementById("quiz-feedback");
+    const nextBtn = document.getElementById("quiz-next-btn");
+
+    if (!widget || !canvas || !stepEl || !questionEl || !optionsEl || !feedbackEl || !nextBtn) return;
+
+    const QUIZ_ITEMS = [
+      {
+        q: "PAgP 이더채널 협상이 성립하는 모드 조합은?",
+        options: ["auto + auto", "desirable + auto", "passive + passive", "on + auto"],
+        answer: 1,
+        note: "PAgP는 한쪽 이상이 desirable이어야 협상됩니다."
+      },
+      {
+        q: "LACP에서 한쪽이 active일 때 상대편 가능 모드는?",
+        options: ["active 또는 passive", "desirable 전용", "auto 전용", "off 전용"],
+        answer: 0,
+        note: "LACP는 active+active 또는 active+passive에서 성립합니다."
+      },
+      {
+        q: "포트 보안 위반 시 폐기·로그·카운터를 남기되 포트는 유지하는 모드는?",
+        options: ["Shutdown", "Protect", "Restrict", "Sticky"],
+        answer: 2,
+        note: "Restrict는 로그·카운터를 남기고 포트를 업 상태로 유지합니다."
+      },
+      {
+        q: "err-disabled 된 포트의 수동 복구 명령 순서는?",
+        options: ["clear mac 후 reload", "shutdown 후 no shutdown", "mode trunk 후 no shutdown", "clear ip ospf process"],
+        answer: 1,
+        note: "원인 제거 후 shutdown → no shutdown 순서로 복구합니다."
+      },
+      {
+        q: "서로 다른 VLAN 간 통신을 위해 필요한 계층 기능은?",
+        options: ["L3 라우팅(서브인터페이스·SVI)", "STP 루트 변경", "네이티브 VLAN 일치", "포트 보안 해제"],
+        answer: 0,
+        note: "VLAN은 브로드캐스트 도메인을 분리하므로 L3 라우팅이 필요합니다."
+      },
+      {
+        q: "802.1Q 트렁크에서 네이티브 VLAN 프레임 전송 방식은?",
+        options: ["태그 없이 전송", "모든 포트 브로드캐스트", "GRE 캡슐화", "프레임 폐기"],
+        answer: 0,
+        note: "네이티브 VLAN 프레임은 802.1Q 태그 없이 전달됩니다."
+      },
+      {
+        q: "STP 루트 스위치 선출 시 우선순위가 같으면 다음 기준은?",
+        options: ["더 낮은 MAC 주소", "더 높은 포트 번호", "더 큰 인터페이스 IP", "더 긴 가동 시간"],
+        answer: 0,
+        note: "우선순위가 같으면 MAC 주소가 더 낮은 스위치가 선출됩니다."
+      },
+      {
+        q: "OSPF router-id 변경 후 인접 관계와 LSDB를 재구축하는 명령은?",
+        options: ["clear ip ospf process", "clear port-security all", "show ip interface brief", "ip nat inside"],
+        answer: 0,
+        note: "clear ip ospf process로 인접 관계와 LSDB를 재구성합니다."
+      },
+      {
+        q: "프로토콜과 포트 번호까지 지정 가능한 ACL 유형은?",
+        options: ["Standard ACL", "Extended ACL", "Static NAT", "Passive Interface"],
+        answer: 1,
+        note: "Extended ACL은 출발지·목적지 IP와 프로토콜·포트까지 제어합니다."
+      },
+      {
+        q: "ACL 문장 끝에 별도 deny 구문이 없을 때 적용되는 기본 동작은?",
+        options: ["묵시적 거부(모든 트래픽 차단)", "모든 트래픽 허용", "트렁크 우회 전달", "NAT 테이블 초기화"],
+        answer: 0,
+        note: "모든 ACL 끝에는 암묵적인 deny any 규칙이 적용됩니다."
+      },
+      {
+        q: "다수 사설 IP가 공인 IP 하나를 공유하며 출발지 포트로 구분하는 방식은?",
+        options: ["Static NAT", "PAT", "GRE 터널링", "802.1Q 트렁킹"],
+        answer: 1,
+        note: "PAT는 출발지 포트 번호를 매핑해 세션을 구분합니다."
+      },
+      {
+        q: "GRE 터널의 암호화·인증·무결성을 위해 함께 결합하는 기술은?",
+        options: ["IPsec", "PAgP", "STP", "ARP"],
+        answer: 0,
+        note: "GRE가 패킷을 캡슐화하고 IPsec이 암호화·인증·무결성을 보호합니다."
+      }
+    ];
+
+    let currentIdx = 0;
+    let solved = false;
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      const rect = widget.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+
+    function launchFireworks() {
+      resizeCanvas();
+      const colors = ["#03c75a", "#2563eb", "#f59e0b", "#ef4444", "#8b5cf6", "#10b981"];
+      const bursts = [
+        { x: canvas.width * 0.28, y: canvas.height * 0.35 },
+        { x: canvas.width * 0.72, y: canvas.height * 0.32 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.25 }
+      ];
+
+      bursts.forEach((origin) => {
+        for (let i = 0; i < 24; i++) {
+          const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
+          const speed = 1.4 + Math.random() * 2.5;
+          particles.push({
+            x: origin.x,
+            y: origin.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.02 + Math.random() * 0.012,
+            size: 2 + Math.random() * 2,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      });
+
+      if (!animId) renderFireworks();
+    }
+
+    function renderFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.alpha -= p.decay;
+        if (p.alpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      particles = particles.filter((p) => p.alpha > 0);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(renderFireworks);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function renderQuestion() {
+      solved = false;
+      const item = QUIZ_ITEMS[currentIdx];
+      stepEl.textContent = `${currentIdx + 1} / ${QUIZ_ITEMS.length}`;
+      questionEl.textContent = item.q;
+      feedbackEl.textContent = "";
+      optionsEl.textContent = "";
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt-btn";
+        btn.textContent = optText;
+
+        btn.addEventListener("click", () => {
+          if (solved) return;
+          solved = true;
+
+          const allBtns = optionsEl.querySelectorAll(".quiz-opt-btn");
+          allBtns.forEach((b, bIdx) => {
+            b.disabled = true;
+            if (bIdx === item.answer) b.classList.add("is-correct");
+          });
+
+          if (idx === item.answer) {
+            feedbackEl.textContent = `정답! ${item.note}`;
+            launchFireworks();
+          } else {
+            btn.classList.add("is-wrong");
+            feedbackEl.textContent = `아쉽네요. ${item.note}`;
+          }
+        });
+
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIdx = (currentIdx + 1) % QUIZ_ITEMS.length;
+      renderQuestion();
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    renderQuestion();
+  }
+
   let adminSaved = false;
   try { adminSaved = localStorage.getItem(ADMIN_KEY) === "1"; } catch {}
   applyAdminMode(adminSaved);
@@ -633,4 +834,5 @@ document.addEventListener("DOMContentLoaded", () => {
   renderPrologueAccordion();
   updateCategoryCounts();
   renderPosts();
+  initMiniQuiz();
 });
