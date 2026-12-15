@@ -15,6 +15,18 @@ const PROLOGUE_ITEMS = [
 
 const STUDY_POSTS = [
   {
+    "id": 1797311660058,
+    "category": "3주차",
+    "subtopic": "네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 등 Packet Tracer 기초",
+    "date": "2026-12-05",
+    "correctCount": 17,
+    "totalCount": 20,
+    "title": "[3주차] 네트워크 스위칭, VLAN·802.1Q 트렁킹, STP/RSTP 및 Packet Tracer 기초",
+    "summary": "스위치 전달 방식·Transparent Bridging·VLAN·STP/RSTP 선출 및 Packet Tracer 토폴로지 실습 정리 (20문항 중 17정답)",
+    "images": [],
+    "content": "1. 핵심 개념 정리\n- 스위치 동작 원리 및 전달 방식 (1교시): 라우터(3계층)는 라우팅 테이블에 없는 목적지 IP 패킷을 드롭하고, 스위fl치(2계층)는 MAC 테이블 미등록 시 수신 포트 제외 전 포트로 플러딩. Transparent Bridging 5단계(Learning -> Flooding -> Forwarding -> Filtering -> Aging) 및 전달 방식(Store-and-Forward: 전체 수신·FCS 검사, Cut-Through: 목적지 MAC 확인 즉시 전달, Fragment-Free: 64바이트 확인 후 전달) 정리.\n- VLAN · 802.1Q 트렁킹 및 STP/RSTP (2교시): VLAN으로 논리적 브로드캐스트 도메인 분리, 802.1Q 4바이트 태그 삽입. BPDU 기반 Bridge ID 비교로 루트 브리지·RP·DP 선출(기본 우선순위 32768 + 확장 시스템 ID -> 32769), 타이머와 포트 LED(주황색 -> 초록색) 상태 전이 확인.\n- Packet Tracer 기초 설정과 케이블 연결 (3~4교시): 버전 확인 및 글꼴·인터페이스 설정, 라우터·스위치·PC·서버 토폴로지 구성. 이기종 장비(스위치-PC, 스위치-라우터) 다이렉트 케이블, 동종 장비 크로스오버 케이블 연결 및 PC IP 주소·서브넷 마스크 부여.\n\n2. 퀴즈 풀이 및 오답 복기\n- 1~2교시 합산 시험(스위칭 원리·트렁킹·VLAN·STP/RSTP 전범위, 20문항): 17/20 (85.0%)\n- 3~4교시 Packet Tracer 실습: 토폴로지 구성, 다이렉트/크로스오버 케이블 연결 및 PC IP 설정 점검 완료.\n- 복기 포인트: 스위치 MAC 플러딩 vs 라우터 IP 패킷 드롭 차이, 기본 우선순위 32768 + VLAN 확장 ID(32769) 구조, 케이블 규격 오결선 및 STP 타이머에 따른 포트 LED 변화 재확인."
+  },
+  {
     "id": 1797311370350,
     "category": "2주차",
     "subtopic": "OSI 7계층, 캡슐화, 이더넷/케이블, VALN/광케이블, IPv4 서브네팅",
