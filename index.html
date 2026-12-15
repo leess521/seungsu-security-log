@@ -3,256 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>이승수 · 보안 학습 아카이빙</title>
+  <title>이승수 보안 학습 아카이빙</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="blog-header">
-    <div class="blog-wrap header-inner">
-      <a href="#top" id="blog-home-link" class="blog-brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>이승수 · 보안 학습 아카이빙</span>
-      </a>
-      <nav class="header-links" aria-label="바로가기">
-        <button type="button" class="text-nav-btn" id="nav-prologue">프롤로그</button>
-        <button type="button" class="text-nav-btn" id="nav-posts">학습 기록</button>
-        <button type="button" class="write-nav-btn admin-only" id="nav-write" hidden>+ 글쓰기</button>
-      </nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="site-title">이승수 보안 학습 아카이빙</h1>
+        <p class="site-subtitle">모의해킹 및 취약점 진단 준비 · 네트워크·시스템·보안 학습 기록</p>
+      </div>
+      <button type="button" class="btn btn-primary admin-only" id="openEditorBtn">+ 글쓰기</button>
     </div>
   </header>
 
-  <section class="blog-banner" aria-label="블로그 배너">
-    <img src="images/banner.jpg" alt="보안 학습 아카이빙 배너" class="banner-img" onerror="this.style.display='none'" />
-    <div class="blog-wrap banner-content">
-      <p class="banner-eyebrow">SECURITY STUDY ARCHIVE</p>
-      <h1 class="banner-title">이승수의 보안 학습 아카이빙</h1>
-      <p class="banner-desc">모의해킹과 취약점 진단을 목표로 주차별 학습 내용, 모의 퀴즈, 성취도를 기록합니다.</p>
-    </div>
-  </section>
-
-  <div id="top" class="blog-wrap blog-layout">
-    <aside class="sidebar" aria-label="프로필 및 카테고리">
-      <section class="side-box profile-box">
-        <div class="profile-top">
-          <div class="profile-avatar">
-            <img id="profile-img" src="images/profile.jpg" alt="이승수 프로필 사진" class="profile-img" onerror="this.style.display='none'" />
-            <span class="avatar-fallback" aria-hidden="true">PHOTO</span>
+  <div class="page-container">
+    <aside class="sidebar">
+      <section class="card profile-card">
+        <div class="profile-banner" id="profileBanner"></div>
+        <div class="profile-body">
+          <div class="avatar-box" id="profileAvatar">S</div>
+          <h2 class="profile-name">이승수 (Seung Su Lee)</h2>
+          <p class="profile-role">모의해킹 · 취약점 진단 지망</p>
+          <p class="profile-bio">네트워크, 리눅스, 취약점 분석 및 보안 개념을 정리하는 개인 학습 아카이브입니다.</p>
+          <div class="admin-only profile-upload-row">
+            <label class="mini-upload-label">
+              프로필 사진
+              <input type="file" id="avatarFileInput" accept="image/*" hidden />
+            </label>
+            <label class="mini-upload-label">
+              배너 사진
+              <input type="file" id="bannerFileInput" accept="image/*" hidden />
+            </label>
           </div>
-          <input type="file" id="profile-file-input" accept="image/*" hidden />
-          <button type="button" id="change-profile-btn" class="profile-upload-btn admin-only" hidden>사진 변경</button>
         </div>
-        <h2 class="profile-name">이승수</h2>
-        <p class="profile-bio">
-          11년 양식 주방 섹션 리더 경력을 바탕으로, 현재 모의해킹과 취약점 진단을 목표로 보안 역량을 쌓고 있습니다.
-        </p>
       </section>
 
-      <section class="side-box search-box">
-        <label for="search-input" class="side-title">아카이브 내 검색</label>
-        <input type="search" id="search-input" class="search-input" placeholder="제목, 세부 주제, 내용 검색..." autocomplete="off" />
+      <section class="card category-card">
+        <h3 class="card-title">학습 카테고리</h3>
+        <div class="category-list" id="categoryList"></div>
       </section>
 
-      <section class="side-box category-box">
-        <h2 class="side-title">주차별 카테고리</h2>
-        <ul class="category-list" id="category-list">
-          <li><button type="button" class="cat-btn active" data-category="ALL"><span>전체보기</span><span class="cat-count" data-count="ALL">0</span></button></li>
-          <li><button type="button" class="cat-btn" data-category="1주차"><span>1주차</span><span class="cat-count" data-count="1주차">0</span></button></li>
-          <li><button type="button" class="cat-btn" data-category="2주차"><span>2주차</span><span class="cat-count" data-count="2주차">0</span></button></li>
-          <li><button type="button" class="cat-btn" data-category="3주차"><span>3주차</span><span class="cat-count" data-count="3주차">0</span></button></li>
-          <li><button type="button" class="cat-btn" data-category="4주차"><span>4주차</span><span class="cat-count" data-count="4주차">0</span></button></li>
-          <li><button type="button" class="cat-btn" data-category="5주차"><span>5주차</span><span class="cat-count" data-count="5주차">0</span></button></li>
-          <li><button type="button" class="cat-btn" data-category="6주차"><span>6주차</span><span class="cat-count" data-count="6주차">0</span></button></li>
-        </ul>
+      <section class="mini-quiz-widget" id="miniQuizWidget" aria-label="네트워크 심심풀이 퀴즈">
+        <canvas class="quiz-firework-canvas" id="quizFireworkCanvas"></canvas>
+        <div class="quiz-widget-header">
+          <span class="quiz-badge">네트워크 한입 퀴즈</span>
+          <span class="quiz-step" id="quizStepText">1 / 12</span>
+        </div>
+        <p class="quiz-question" id="quizQuestionText"></p>
+        <div class="quiz-options" id="quizOptionsBox"></div>
+        <p class="quiz-feedback" id="quizFeedbackText"></p>
+        <div class="quiz-actions">
+          <button type="button" class="quiz-next-btn" id="quizNextBtn">다음 문제</button>
+        </div>
       </section>
     </aside>
 
-    <main class="content-area">
-      <!-- 1. 목록 화면 -->
-      <div id="list-view">
-        <!-- 숫자 기반 학습 성취도 요약 -->
-        <section id="stats-section" class="paper-box stats-box" aria-label="학습 성취도 요약">
-          <div class="stats-header">
-            <span class="pin-badge">학습 성취도 집계</span>
-            <span class="stats-sub">퀴즈 점수(맞힌 문항 / 전체 문항)가 기록된 글 기준 자동 계산</span>
+    <main class="main-content">
+      <section class="card prologue-card">
+        <div class="prologue-top">
+          <h2 class="card-title">프롤로그</h2>
+          <button type="button" class="btn btn-ghost" id="togglePrologueBtn">접기 / 펼치기</button>
+        </div>
+        <div id="prologueBody" class="prologue-body">
+          <div class="prologue-item">
+            <span class="prologue-label">목표</span>
+            <p class="prologue-text">모의해킹 및 취약점 진단 실무 역량 확보를 위해 기초 네트워크와 시스템 원리부터 차근차근 기록합니다.</p>
           </div>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span class="stat-label">평균 정답률</span>
-              <strong id="stat-avg-rate" class="stat-value">0.0%</strong>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">누적 풀이 문항</span>
-              <strong id="stat-correct-total" class="stat-value">0 / 0</strong>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">기록된 학습 글</span>
-              <strong id="stat-post-count" class="stat-value">0건</strong>
-            </div>
-          </div>
-        </section>
-
-        <!-- 프롤로그 (기본 닫힘, 2단 아코디언) -->
-        <section id="prologue-section" class="paper-box prologue-box">
-          <div class="prologue-header">
-            <div>
-              <span class="pin-badge">공지 · 프롤로그</span>
-              <h2 class="box-title">소개 및 근거로 보는 장점 3가지</h2>
-            </div>
-            <div class="prologue-btns">
-              <button type="button" id="edit-prologue-btn" class="small-btn admin-only" hidden>프롤로그 수정</button>
-              <button type="button" id="prologue-toggle" class="toggle-btn" aria-expanded="false" aria-controls="prologue-content">펼쳐보기 ▼</button>
-            </div>
-          </div>
-
-          <div id="prologue-content" class="prologue-content" hidden>
-            <p id="prologue-lead" class="prologue-lead">
-              화려한 포장보다 매일 쌓이는 기록과 검증을 믿습니다. 각 항목을 눌러 세부 내용을 확인하실 수 있습니다.
-            </p>
-            <div id="prologue-accordion" class="prologue-accordion"></div>
-
-            <div id="prologue-editor" class="prologue-editor" hidden>
-              <div id="prologue-editor-fields" class="prologue-editor-fields"></div>
-              <div class="form-actions">
-                <button type="button" id="save-prologue-btn" class="primary-btn">프롤로그 저장</button>
-                <button type="button" id="cancel-prologue-btn" class="back-btn">취소</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 학습 기록 목록 -->
-        <section id="board-section" class="paper-box board-box">
-          <div class="board-header">
-            <div class="board-title-group">
-              <h2 id="current-category-title" class="box-title">전체보기</h2>
-              <span id="post-count-label" class="count-label">0개의 글</span>
-            </div>
-            <button type="button" id="open-write-btn" class="write-inline-btn admin-only" hidden>+ 복습 글쓰기</button>
-          </div>
-          <div id="post-list" class="post-list" aria-live="polite"></div>
-        </section>
-      </div>
-
-      <!-- 2. 본문 읽기 화면 -->
-      <article id="reader-view" class="paper-box reader-box" hidden>
-        <div class="reader-top">
-          <button type="button" id="back-to-list" class="back-btn">← 목록으로 (Esc)</button>
-          <div class="reader-badges">
-            <span id="reader-category" class="cat-badge"></span>
-            <span id="reader-subtopic" class="subtopic-badge" hidden></span>
-            <span id="reader-score" class="score-badge" hidden></span>
+          <div class="prologue-item">
+            <span class="prologue-label">기록 방식</span>
+            <p class="prologue-text">수업 핵심 개념, 명령어 동작 원리, 오답 및 실습 포인트를 복습하기 쉬운 형태로 남깁니다.</p>
           </div>
         </div>
-        <h2 id="reader-title" class="reader-title"></h2>
-        <div class="reader-meta-row">
-          <p id="reader-date" class="reader-date"></p>
-          <div id="reader-local-actions" class="local-actions" hidden>
-            <button type="button" id="copy-post-code-btn" class="small-btn">posts.js 코드 복사</button>
-            <button type="button" id="delete-local-post-btn" class="small-btn danger-btn">임시 글 삭제</button>
-          </div>
-        </div>
-        <hr class="reader-divider" />
-        <div id="reader-images" class="reader-images"></div>
-        <div id="reader-body" class="reader-body"></div>
-        <div class="reader-footer">
-          <button type="button" id="back-to-list-bottom" class="back-btn">← 전체 목록으로 돌아가기</button>
-        </div>
-      </article>
-
-      <!-- 3. 복습 글쓰기 에디터 화면 -->
-      <section id="editor-view" class="paper-box editor-box" hidden aria-label="복습 글쓰기">
-        <div class="reader-top">
-          <button type="button" id="editor-cancel-top" class="back-btn">← 작성 취소 (Esc)</button>
-          <span class="cat-badge">새 학습 보고서 / 퀴즈 기록</span>
-        </div>
-        <h2 class="box-title">주차별 복습 및 퀴즈 결과 기록하기</h2>
-        <p class="editor-guide">
-          퀴즈 점수를 함께 적으면 상단 <strong>학습 성취도(정답률·문항 수)</strong>가 자동 집계됩니다. 영구 반영은 <strong>[posts.js 코드 복사]</strong> 후 GitHub의 <code>posts.js</code> 배열 안에 붙여넣으세요.
-        </p>
-
-        <form id="post-form" class="post-form">
-          <div class="form-row-2">
-            <div class="form-group">
-              <label for="write-category">카테고리 (주차 선택)</label>
-              <select id="write-category" required>
-                <option value="1주차">1주차</option>
-                <option value="2주차">2주차</option>
-                <option value="3주차">3주차</option>
-                <option value="4주차">4주차</option>
-                <option value="5주차">5주차</option>
-                <option value="6주차">6주차</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="write-subtopic">세부 주제 / 교시 (선택)</label>
-              <input type="text" id="write-subtopic" placeholder="예: 2주차 1교시 제로트러스트 10문항" />
-            </div>
-          </div>
-
-          <div class="form-row-3">
-            <div class="form-group">
-              <label for="write-date">학습 날짜</label>
-              <input type="date" id="write-date" required />
-            </div>
-            <div class="form-group">
-              <label for="write-correct">맞힌 문항 수 (선택)</label>
-              <input type="number" id="write-correct" min="0" placeholder="예: 9" />
-            </div>
-            <div class="form-group">
-              <label for="write-total">전체 문항 수 (선택)</label>
-              <input type="number" id="write-total" min="1" placeholder="예: 10" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="write-title">제목</label>
-            <input type="text" id="write-title" placeholder="예: [2주차 1교시 퀴즈] 정보보안 기초 및 제로트러스트 10문항" required />
-          </div>
-
-          <div class="form-group">
-            <label for="write-summary">한 줄 요약 (목록에 표시)</label>
-            <input type="text" id="write-summary" placeholder="목록에서 보일 핵심 요약을 적어 주세요." required />
-          </div>
-
-          <div class="form-row-2">
-            <div class="form-group">
-              <label for="write-img-file">PC에서 이미지 선택 (선택)</label>
-              <input type="file" id="write-img-file" accept="image/*" />
-            </div>
-            <div class="form-group">
-              <label for="write-img-caption">이미지 설명 (선택)</label>
-              <input type="text" id="write-img-caption" placeholder="예: 퀴즈 오답 노트 캡처" />
-            </div>
-          </div>
-
-          <div id="write-img-preview" class="img-preview-box" hidden>
-            <img id="write-img-preview-el" alt="선택한 이미지 미리보기" />
-            <button type="button" id="remove-img-btn" class="small-btn danger-btn">이미지 제거</button>
-          </div>
-
-          <div class="form-group">
-            <label for="write-content">본문 내용 (개념 정리 · 퀴즈 문제 및 정답/해설)</label>
-            <textarea id="write-content" rows="12" placeholder="1. 핵심 개념 정리&#10;- &#10;&#10;2. 퀴즈 풀이 및 오답 복기&#10;- " required></textarea>
-          </div>
-
-          <p id="editor-status" class="editor-status" aria-live="polite"></p>
-
-          <div class="form-actions">
-            <button type="submit" class="primary-btn">브라우저에 저장하기</button>
-            <button type="button" id="copy-code-btn" class="secondary-btn">posts.js 코드 복사</button>
-            <button type="button" id="editor-cancel-bottom" class="back-btn">취소</button>
-          </div>
-        </form>
       </section>
+
+      <section class="posts-section" id="postsList"></section>
     </main>
   </div>
 
-  <footer class="blog-footer">
-    <div class="blog-wrap footer-inner">
-      <p>© 이승수 · 보안 학습 아카이빙 (개인 연락처 및 상세 주소 비공개)</p>
-      <button type="button" id="admin-mode-toggle" class="admin-toggle-link">관리자 모드 켜기</button>
+  <!-- 관리자 글쓰기 및 posts.js 복사 모달 -->
+  <div class="modal-backdrop" id="editorModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>새 학습 기록 작성</h3>
+        <button type="button" class="close-btn" id="closeEditorBtn">✕</button>
+      </div>
+      <form id="postForm" class="editor-form">
+        <label class="form-field">
+          <span>제목</span>
+          <input type="text" id="postTitleInput" required placeholder="예: 4주차 이더채널·포트 보안 정리" />
+        </label>
+        <label class="form-field">
+          <span>카테고리</span>
+          <select id="postCategoryInput">
+            <option value="2주차 네트워크">2주차 네트워크</option>
+            <option value="3주차 네트워크">3주차 네트워크</option>
+            <option value="4주차 네트워크">4주차 네트워크</option>
+            <option value="5주차 네트워크">5주차 네트워크</option>
+            <option value="취약점·모의해킹">취약점·모의해킹</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>본문 내용</span>
+          <textarea id="postContentInput" rows="7" required placeholder="핵심 개념과 명령어를 입력하세요."></textarea>
+        </label>
+        <label class="form-field">
+          <span>첨부 이미지 (선택)</span>
+          <input type="file" id="postImageInput" accept="image/*" />
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">목록에 추가</button>
+          <button type="button" class="btn btn-secondary" id="copyPostsJsBtn">posts.js 복사</button>
+        </div>
+      </form>
+      <textarea id="postsJsPreview" class="code-preview" rows="6" readonly></textarea>
     </div>
-  </footer>
+  </div>
+
+  <!-- 오른쪽 맨 아래 배경색과 동일한 초소형 숨김 관리자 진입 버튼 -->
+  <button
+    type="button"
+    id="secretAdminTrigger"
+    class="secret-admin-trigger"
+    aria-label="관리자 모드 전환"
+  ></button>
 
   <script src="posts.js"></script>
   <script src="script.js"></script>
