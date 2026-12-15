@@ -1,28 +1,29 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const GITHUB_OWNER = "leess521";
+  const GITHUB_REPO = "seungsu-security-log";
+  const GITHUB_BRANCH = "main";
+  const GITHUB_DATA_FILE = "posts.js";
+
   const STORAGE_KEY = "seungsu_archive_local_posts_v4";
   const PROFILE_IMG_KEY = "seungsu_archive_profile_img_v1";
   const PROLOGUE_KEY = "seungsu_archive_prologue_items_v1";
   const ADMIN_KEY = "seungsu_archive_admin_mode_v1";
+  const TOKEN_KEY = "seungsu_archive_github_token_v1";
 
-  const DEFAULT_PROLOGUE = [
-    {
-      title: "1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통 · 위기 대응)",
-      body: "상황: 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 출고 지연이 발생했습니다.\n행동: 섹션 책임자로서 우선순위 기준을 세우고 파트 간 상태를 짧은 구두 브리핑으로 실시간 조율했습니다.\n결과: 조리 동선이 정비되어 출고 흐름이 안정되었고, 시즌 메뉴 기획안으로도 운영 구조를 정리했습니다.\n근거: 11년 양식 섹션 리더 실무 경력 및 시즌 메뉴 구성·운영 개선 기록"
-    },
-    {
-      title: "2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증 · 기록화)",
-      body: "상황: IT 비전공 상태에서 정보보안 기초, 제로트러스트, 네트워크·서브네팅 개념을 정확히 내재화해야 했습니다.\n행동: 수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 반복 복습했습니다.\n결과: 보안 기초·제로트러스트 9회차 86문항 풀이에서 전범위 종합 평가 100%, 네트워크·서브네팅 평가 85%를 달성했습니다.\n근거: 주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록"
-    },
-    {
-      title: "3. 반복 훈련을 통한 기본기 축적 (장기 지속력 · 디테일)",
-      body: "상황: 단기간에 눈에 띄는 성과가 나기 어려운 기술·기초 역량 훈련 과정이 이어졌습니다.\n행동: 중학교 시절 클래식 기악 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.\n결과: 흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.\n근거: 장기 수련 경험과 주간 단위 학습·복기 기록 지속"
-    }
-  ];
+  const DEFAULT_PROLOGUE =
+    typeof PROLOGUE_ITEMS !== "undefined" && Array.isArray(PROLOGUE_ITEMS) && PROLOGUE_ITEMS.length === 3
+      ? PROLOGUE_ITEMS
+      : [
+          { title: "1. 장점 1", body: "" },
+          { title: "2. 장점 2", body: "" },
+          { title: "3. 장점 3", body: "" }
+        ];
 
-  const basePosts = typeof STUDY_POSTS !== "undefined" && Array.isArray(STUDY_POSTS) ? STUDY_POSTS : [];
+  let syncedPosts = typeof STUDY_POSTS !== "undefined" && Array.isArray(STUDY_POSTS) ? [...STUDY_POSTS] : [];
+  let syncedPrologue = [...DEFAULT_PROLOGUE];
 
   const adminToggleBtn = document.getElementById("admin-mode-toggle");
-  const adminOnlyEls = document.querySelectorAll(".admin-only");
+  const headerLinksEl = document.querySelector(".header-links");
   const profileImgEl = document.getElementById("profile-img");
   const profileFileInput = document.getElementById("profile-file-input");
   const changeProfileBtn = document.getElementById("change-profile-btn");
@@ -88,12 +89,114 @@ document.addEventListener("DOMContentLoaded", () => {
   const navWriteBtn = document.getElementById("nav-write");
   const openWriteBtn = document.getElementById("open-write-btn");
 
+  // 상단 관리자 전용 [자동저장 토큰] 버튼 추가
+  let tokenBtn = null;
+  if (headerLinksEl && navWriteBtn) {
+    tokenBtn = document.createElement("button");
+    tokenBtn.type = "button";
+    tokenBtn.className = "text-nav-btn admin-only";
+    tokenBtn.hidden = true;
+    tokenBtn.textContent = "자동저장 설정";
+    headerLinksEl.insertBefore(tokenBtn, navWriteBtn);
+  }
+
+  const adminOnlyEls = document.querySelectorAll(".admin-only");
+
   let isAdminMode = false;
   let currentCategory = "ALL";
   let searchQuery = "";
   let lastFocusedEl = null;
   let currentReadingPost = null;
   let selectedImageDataUrl = "";
+
+  // GitHub API 자동 커밋 함수
+  function getGithubToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+  }
+
+  function updateTokenBtnLabel() {
+    if (!tokenBtn) return;
+    tokenBtn.textContent = getGithubToken() ? "자동저장 연결됨" : "자동저장 설정";
+  }
+
+  if (tokenBtn) {
+    tokenBtn.addEventListener("click", () => {
+      const current = getGithubToken();
+      const input = window.prompt(
+        "GitHub Fine-grained 토큰(github_pat_...)을 붙여넣으세요.\n(빈 칸으로 확인을 누르면 저장된 토큰이 삭제됩니다.)",
+        current
+      );
+      if (input === null) return;
+      try {
+        if (input.trim()) {
+          localStorage.setItem(TOKEN_KEY, input.trim());
+          alert("GitHub 자동저장이 연결되었습니다. 이제 글쓰기·프롤로그 수정 시 자동으로 반영됩니다.");
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+          alert("저장된 토큰을 삭제했습니다.");
+        }
+      } catch {}
+      updateTokenBtnLabel();
+    });
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    return btoa(binary);
+  }
+
+  async function pushPostsJsToGitHub(commitMessage) {
+    const token = getGithubToken();
+    if (!token) {
+      return { ok: false, reason: "no-token" };
+    }
+
+    const cleanPosts = syncedPosts.map(({ isLocal, ...rest }) => rest);
+    const fileContent =
+      `const PROLOGUE_ITEMS = ${JSON.stringify(syncedPrologue, null, 2)};\n\n` +
+      `const STUDY_POSTS = ${JSON.stringify(cleanPosts, null, 2)};\n`;
+
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DATA_FILE}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    try {
+      const getRes = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, { headers });
+      if (!getRes.ok) {
+        return { ok: false, reason: `조회 실패 (${getRes.status})` };
+      }
+      const fileData = await getRes.json();
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: commitMessage,
+          content: utf8ToBase64(fileContent),
+          sha: fileData.sha,
+          branch: GITHUB_BRANCH
+        })
+      });
+
+      if (!putRes.ok) {
+        return { ok: false, reason: `저장 실패 (${putRes.status})` };
+      }
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(PROLOGUE_KEY);
+      } catch {}
+
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: "네트워크 오류" };
+    }
+  }
 
   // 1. 관리자 모드 (우측 하단 숨김 버튼)
   function applyAdminMode(enabled) {
@@ -104,6 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
       prologueEditorEl.hidden = true;
       prologueAccordionEl.hidden = false;
     }
+    updateTokenBtnLabel();
     try { localStorage.setItem(ADMIN_KEY, enabled ? "1" : "0"); } catch {}
   }
 
@@ -148,10 +252,9 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const raw = localStorage.getItem(PROLOGUE_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
-      return Array.isArray(parsed) && parsed.length === 3 ? parsed : DEFAULT_PROLOGUE;
-    } catch {
-      return DEFAULT_PROLOGUE;
-    }
+      if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+    } catch {}
+    return syncedPrologue;
   }
 
   function renderPrologueAccordion() {
@@ -231,16 +334,27 @@ document.addEventListener("DOMContentLoaded", () => {
     prologueEditorEl.hidden = false;
   });
 
-  savePrologueBtn.addEventListener("click", () => {
+  savePrologueBtn.addEventListener("click", async () => {
     const updated = [0, 1, 2].map((idx) => {
       const t = prologueEditorFieldsEl.querySelector(`[data-pro-title="${idx}"]`).value.trim();
       const b = prologueEditorFieldsEl.querySelector(`[data-pro-body="${idx}"]`).value.trim();
       return { title: t || DEFAULT_PROLOGUE[idx].title, body: b || DEFAULT_PROLOGUE[idx].body };
     });
+
+    syncedPrologue = updated;
     try { localStorage.setItem(PROLOGUE_KEY, JSON.stringify(updated)); } catch {}
     renderPrologueAccordion();
     prologueEditorEl.hidden = true;
     prologueAccordionEl.hidden = false;
+
+    const result = await pushPostsJsToGitHub("Update prologue via admin mode");
+    if (result.ok) {
+      alert("프롤로그가 GitHub에 자동 저장되었습니다! (30초~1분 뒤 모든 방문자에게 반영됩니다.)");
+    } else if (result.reason === "no-token") {
+      alert("내 브라우저에만 임시 저장되었습니다. 상단 [자동저장 설정]에서 GitHub 토큰을 입력하면 자동으로 영구 반영됩니다.");
+    } else {
+      alert(`GitHub 자동 저장 실패: ${result.reason}`);
+    }
   });
 
   cancelPrologueBtn.addEventListener("click", () => {
@@ -266,7 +380,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getAllPosts() {
-    return [...loadLocalPosts().map((p) => ({ ...p, isLocal: true })), ...basePosts];
+    const locals = loadLocalPosts().map((p) => ({ ...p, isLocal: true }));
+    const localIds = new Set(locals.map((p) => p.id));
+    const remote = syncedPosts.filter((p) => !localIds.has(p.id));
+    return [...locals, ...remote];
   }
 
   function getPostScoreLabel(post) {
@@ -370,7 +487,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (post.isLocal) {
         const loc = document.createElement("span");
         loc.className = "local-badge";
-        loc.textContent = "내 브라우저 저장";
+        loc.textContent = "임시 저장";
         meta.appendChild(loc);
       }
 
@@ -473,7 +590,8 @@ document.addEventListener("DOMContentLoaded", () => {
     readerTitleEl.textContent = post.title;
     readerDateEl.textContent = post.date;
     readerBodyEl.textContent = post.content;
-    readerLocalActionsEl.hidden = !post.isLocal;
+    readerLocalActionsEl.hidden = !(isAdminMode || post.isLocal);
+    deleteLocalPostBtn.textContent = post.isLocal ? "임시 글 삭제" : "글 삭제 (GitHub 반영)";
 
     readerImagesEl.textContent = "";
     if (Array.isArray(post.images)) {
@@ -508,7 +626,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openEditor(triggerEl) {
     lastFocusedEl = triggerEl || document.activeElement;
-    editorStatusEl.textContent = "";
+    editorStatusEl.textContent = getGithubToken()
+      ? "GitHub 자동저장 연결됨 — 저장 시 모든 방문자에게 자동 반영됩니다."
+      : "상단 [자동저장 설정]에서 토큰을 등록하면 저장 시 GitHub에 자동 반영됩니다.";
     if (!writeDateEl.value) writeDateEl.value = new Date().toISOString().slice(0, 10);
     if (currentCategory !== "ALL") writeCategoryEl.value = currentCategory;
     showView("editor");
@@ -533,22 +653,43 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  postForm.addEventListener("submit", (e) => {
+  postForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const newPost = buildPostFromForm();
     if (!newPost.title || !newPost.summary || !newPost.content) {
       editorStatusEl.textContent = "제목, 한 줄 요약, 본문 내용을 모두 입력해 주세요.";
       return;
     }
-    const locals = loadLocalPosts();
-    locals.unshift(newPost);
-    saveLocalPosts(locals);
-    postForm.reset();
-    clearSelectedImage();
-    updateCategoryCounts();
-    renderPosts();
-    returnToList(false);
-    document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
+
+    editorStatusEl.textContent = "저장 중...";
+    syncedPosts.unshift(newPost);
+
+    const result = await pushPostsJsToGitHub(`Add post: ${newPost.title}`);
+    if (result.ok) {
+      postForm.reset();
+      clearSelectedImage();
+      updateCategoryCounts();
+      renderPosts();
+      returnToList(false);
+      alert("GitHub에 자동 저장 완료! (30초~1분 뒤 모든 방문자에게 반영됩니다.)");
+      document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
+    } else {
+      syncedPosts.shift();
+      const locals = loadLocalPosts();
+      locals.unshift(newPost);
+      saveLocalPosts(locals);
+      postForm.reset();
+      clearSelectedImage();
+      updateCategoryCounts();
+      renderPosts();
+      returnToList(false);
+      if (result.reason === "no-token") {
+        alert("토큰이 없어 내 브라우저에만 임시 저장되었습니다. 상단 [자동저장 설정]에 토큰을 입력해 주세요.");
+      } else {
+        alert(`GitHub 자동 저장 실패(${result.reason})로 내 브라우저에만 임시 저장되었습니다.`);
+      }
+      document.getElementById("board-section").scrollIntoView({ behavior: "smooth" });
+    }
   });
 
   copyCodeBtn.addEventListener("click", async () => {
@@ -574,9 +715,25 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {}
   });
 
-  deleteLocalPostBtn.addEventListener("click", () => {
-    if (!currentReadingPost || !currentReadingPost.isLocal) return;
-    saveLocalPosts(loadLocalPosts().filter((p) => p.id !== currentReadingPost.id));
+  deleteLocalPostBtn.addEventListener("click", async () => {
+    if (!currentReadingPost) return;
+    if (!window.confirm("이 글을 삭제할까요?")) return;
+
+    const targetId = currentReadingPost.id;
+    const wasLocal = Boolean(currentReadingPost.isLocal);
+
+    if (wasLocal) {
+      saveLocalPosts(loadLocalPosts().filter((p) => p.id !== targetId));
+    } else {
+      syncedPosts = syncedPosts.filter((p) => p.id !== targetId);
+      const result = await pushPostsJsToGitHub(`Delete post ${targetId}`);
+      if (result.ok) {
+        alert("GitHub에서 글이 삭제되었습니다! (30초~1분 뒤 반영)");
+      } else {
+        alert(`GitHub 삭제 실패: ${result.reason}`);
+      }
+    }
+
     currentReadingPost = null;
     updateCategoryCounts();
     renderPosts();
