@@ -15,6 +15,18 @@ const PROLOGUE_ITEMS = [
 
 const STUDY_POSTS = [
   {
+    "id": 1797312054920,
+    "category": "5주차",
+    "subtopic": "ACL, NAT와 PAT, GRE over IPsec",
+    "date": "2026-12-15",
+    "correctCount": 24,
+    "totalCount": 30,
+    "title": "[5주차] ACL 필터링과 NAT 및 PAT, GRE over IPsec 터널링",
+    "summary": "Standard 및 Extended ACL과 NAT와 PAT, GRE over IPsec 핵심 개념 및 퀴즈 복기 정리 (30문항 중 24정답)  5주차 글쓰기 본문 내용",
+    "images": [],
+    "content": "1. 핵심 개념 정리\n- ACL 필터링: 출발지 IP 중심의 Standard ACL 배치 위치와 방향, 프로토콜과 포트 번호까지 제어하는 Extended ACL, 단일 호스트 매칭용 0.0.0.0 와일드카드 마스크, 목록 끝의 묵시적 거부 동작 정리.\n- NAT와 PAT: 사설 IP와 공인 IP 간 1대1 매핑을 제공하는 Static NAT, 다수 내부 호스트가 하나의 공인 IP와 출발지 포트 번호로 세션을 구분해 통신하는 PAT, Inside Local과 Outside Global 주소 용어 구분.\n- GRE over IPsec: 기본 GRE 터널 헤더가 암호화를 제공하지 않는 한계를 보완하기 위해 GRE 캡슐화와 IPsec의 암호화, 인증, 무결성 보호 기능을 결합하는 구조 정리.\n\n2. 퀴즈 풀이 및 오답 복기\n- 총 2회차 30문항 중 24문항 정답 (종합 정답률 80.0%).\n- 5주차 네트워크 퀴즈 10문항: 6문항 정답 (60.0%) — Static NAT, PAT, Outside Global 및 GRE over IPsec 역할 오답 복기.\n- 5주차 네트워크 20문항 퀴즈: 18문항 정답 (90.0%) — Static NAT 적용 상황과 PAT 세션 구분용 출발지 포트 번호 개념 재점검.\n- 복기 포인트: Standard ACL과 Extended ACL의 적용 조건 차이, NAT 주소 용어 구분, GRE 단독 사용 시 기밀성 한계와 IPsec 결합 목적 복습."
+  },
+  {
     "id": 1797311912386,
     "category": "4주차",
     "subtopic": "이더채널, 포트 보안, VLAN과 STP, EIGRP와 OSPF, 서브네팅",
