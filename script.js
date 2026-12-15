@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const defaultEditorHeadingText = editorHeadingEl ? editorHeadingEl.textContent : "새 학습 기록 작성";
   const defaultEditorSubmitText = editorSubmitBtn ? editorSubmitBtn.textContent : "브라우저에 저장하기";
 
-  // 상단 관리자 전용 [자동저장 설정] 버튼 추가
+  // 관리자 전용 [자동저장 설정] 버튼
   let tokenBtn = null;
   if (headerLinksEl && navWriteBtn) {
     tokenBtn = document.createElement("button");
@@ -109,24 +109,32 @@ document.addEventListener("DOMContentLoaded", () => {
     headerLinksEl.insertBefore(tokenBtn, navWriteBtn);
   }
 
-  // 글 읽기 영역에 관리자 전용 [글 수정] 버튼 추가 (기존 버튼이 있으면 재사용)
+  // 관리자 전용 [수정하기] 버튼
   let editPostBtn = document.getElementById("edit-post-btn");
-  if (!editPostBtn && readerLocalActionsEl) {
+  if (!editPostBtn && readerViewEl) {
     editPostBtn = document.createElement("button");
     editPostBtn.type = "button";
     editPostBtn.id = "edit-post-btn";
     editPostBtn.className = "secondary-btn admin-only";
     editPostBtn.hidden = true;
-    editPostBtn.textContent = "글 수정";
-    if (copyPostCodeBtn && copyPostCodeBtn.parentNode === readerLocalActionsEl) {
-      readerLocalActionsEl.insertBefore(editPostBtn, copyPostCodeBtn);
+    editPostBtn.textContent = "수정하기";
+    editPostBtn.style.marginRight = "8px";
+
+    if (readerLocalActionsEl) {
+      if (copyPostCodeBtn && copyPostCodeBtn.parentNode === readerLocalActionsEl) {
+        readerLocalActionsEl.insertBefore(editPostBtn, copyPostCodeBtn);
+      } else {
+        readerLocalActionsEl.prepend(editPostBtn);
+      }
+    } else if (readerDateEl && readerDateEl.parentNode) {
+      readerDateEl.parentNode.appendChild(editPostBtn);
     } else {
-      readerLocalActionsEl.prepend(editPostBtn);
+      readerViewEl.prepend(editPostBtn);
     }
   } else if (editPostBtn) {
     editPostBtn.classList.add("admin-only");
     editPostBtn.hidden = true;
-    editPostBtn.textContent = "글 수정";
+    editPostBtn.textContent = "수정하기";
   }
 
   const adminOnlyEls = document.querySelectorAll(".admin-only");
@@ -140,19 +148,27 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedImageDataUrl = "";
   let existingImagesForEdit = [];
 
+  function refreshEditBtnState() {
+    if (!editPostBtn) return;
+    const canShow = Boolean(isAdminMode && currentReadingPost);
+    editPostBtn.hidden = !canShow;
+    editPostBtn.style.display = canShow ? "inline-flex" : "none";
+  }
+
   function syncReaderActionVisibility() {
+    refreshEditBtnState();
     if (!readerLocalActionsEl) return;
-    if (editPostBtn) {
-      editPostBtn.hidden = !isAdminMode;
-      editPostBtn.style.display = isAdminMode ? "" : "none";
-    }
     const hasLocal = Boolean(currentReadingPost && currentReadingPost.isLocal);
     readerLocalActionsEl.hidden = !(isAdminMode || hasLocal);
   }
 
   // GitHub API 자동 커밋 함수
   function getGithubToken() {
-    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+    try {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    } catch {
+      return "";
+    }
   }
 
   function updateTokenBtnLabel() {
@@ -185,7 +201,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let binary = "";
-    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    bytes.forEach((b) => {
+      binary += String.fromCharCode(b);
+    });
     return btoa(binary);
   }
 
@@ -235,15 +253,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {}
 
       return { ok: true };
-    } catch (err) {
+    } catch {
       return { ok: false, reason: "네트워크 오류" };
     }
   }
 
-  // 1. 관리자 모드 (우측 하단 숨김 버튼)
+  // 1. 관리자 모드
   function applyAdminMode(enabled) {
     isAdminMode = enabled;
-    adminOnlyEls.forEach((el) => { el.hidden = !enabled; });
+    adminOnlyEls.forEach((el) => {
+      el.hidden = !enabled;
+    });
     if (adminToggleBtn) adminToggleBtn.setAttribute("aria-pressed", String(enabled));
     if (!enabled && prologueEditorEl && !prologueEditorEl.hidden) {
       prologueEditorEl.hidden = true;
@@ -256,7 +276,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     syncReaderActionVisibility();
     updateTokenBtnLabel();
-    try { localStorage.setItem(ADMIN_KEY, enabled ? "1" : "0"); } catch {}
+    try {
+      localStorage.setItem(ADMIN_KEY, enabled ? "1" : "0");
+    } catch {}
   }
 
   if (adminToggleBtn) {
@@ -298,7 +320,9 @@ document.addEventListener("DOMContentLoaded", () => {
             profileImgEl.src = dataUrl;
             profileImgEl.style.display = "block";
           }
-          try { localStorage.setItem(PROFILE_IMG_KEY, dataUrl); } catch {}
+          try {
+            localStorage.setItem(PROFILE_IMG_KEY, dataUrl);
+          } catch {}
         };
         img.src = ev.target.result;
       };
@@ -306,7 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. 프롤로그 2단 아코디언
+  // 3. 프롤로그 아코디언
   function loadPrologueItems() {
     try {
       const raw = localStorage.getItem(PROLOGUE_KEY);
@@ -410,7 +434,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       syncedPrologue = updated;
-      try { localStorage.setItem(PROLOGUE_KEY, JSON.stringify(updated)); } catch {}
+      try {
+        localStorage.setItem(PROLOGUE_KEY, JSON.stringify(updated));
+      } catch {}
       renderPrologueAccordion();
       prologueEditorEl.hidden = true;
       prologueAccordionEl.hidden = false;
@@ -439,7 +465,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const raw = localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
 
   function saveLocalPosts(localPosts) {
@@ -510,7 +538,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const filtered = all.filter((p) => {
       const matchCat = currentCategory === "ALL" || p.category === currentCategory;
-      const matchKw = !kw ||
+      const matchKw =
+        !kw ||
         (p.title || "").toLowerCase().includes(kw) ||
         (p.subtopic || "").toLowerCase().includes(kw) ||
         (p.summary || "").toLowerCase().includes(kw) ||
@@ -519,7 +548,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (categoryTitleEl) {
-      categoryTitleEl.textContent = kw ? `'${searchQuery.trim()}' 검색 결과` : (currentCategory === "ALL" ? "전체보기" : currentCategory);
+      categoryTitleEl.textContent = kw
+        ? `'${searchQuery.trim()}' 검색 결과`
+        : currentCategory === "ALL"
+          ? "전체보기"
+          : currentCategory;
     }
     if (postCountLabelEl) {
       postCountLabelEl.textContent = `${filtered.length}개의 글`;
@@ -591,10 +624,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 5. 코드 복사 & 이미지 압축
   function formatPostForCode(post) {
-    const safeContent = String(post.content || "").replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
-    const imagesCode = Array.isArray(post.images) && post.images.length > 0
-      ? `[\n      ${post.images.map((img) => `{ src: ${JSON.stringify(img.src)}, caption: ${JSON.stringify(img.caption || "")} }`).join(",\n      ")}\n    ]`
-      : "[]";
+    const safeContent = String(post.content || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/`/g, "\\`")
+      .replace(/\$\{/g, "\\${");
+    const imagesCode =
+      Array.isArray(post.images) && post.images.length > 0
+        ? `[\n      ${post.images.map((img) => `{ src: ${JSON.stringify(img.src)}, caption: ${JSON.stringify(img.caption || "")} }`).join(",\n      ")}\n    ]`
+        : "[]";
     const cVal = post.correctCount !== "" && post.correctCount != null ? Number(post.correctCount) : "null";
     const tVal = post.totalCount !== "" && post.totalCount != null ? Number(post.totalCount) : "null";
 
@@ -624,7 +661,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (writeImgFileEl) {
     writeImgFileEl.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
-      if (!file) { clearSelectedImage(); return; }
+      if (!file) {
+        clearSelectedImage();
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
@@ -651,7 +691,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 6. 읽기 / 쓰기 / 수정 화면 제어
+  // 6. 읽기 / 쓰기 / 수정 화면 제어 (관리자 모드 전용)
   function openReader(post, triggerEl) {
     lastFocusedEl = triggerEl || document.activeElement;
     currentReadingPost = post;
@@ -679,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (readerTitleEl) readerTitleEl.textContent = post.title;
     if (readerDateEl) readerDateEl.textContent = post.date;
     if (readerBodyEl) readerBodyEl.textContent = post.content;
+
     syncReaderActionVisibility();
     if (deleteLocalPostBtn) {
       deleteLocalPostBtn.textContent = post.isLocal ? "임시 글 삭제" : "글 삭제 (GitHub 반영)";
@@ -713,6 +754,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function returnToList(restoreFocus = true) {
     editingPostTarget = null;
     existingImagesForEdit = [];
+    currentReadingPost = null;
+    refreshEditBtnState();
     if (editorHeadingEl) editorHeadingEl.textContent = defaultEditorHeadingText;
     if (editorSubmitBtn) editorSubmitBtn.textContent = defaultEditorSubmitText;
     showView("list");
@@ -740,7 +783,8 @@ document.addEventListener("DOMContentLoaded", () => {
       clearSelectedImage();
       existingImagesForEdit = Array.isArray(postToEdit.images) ? [...postToEdit.images] : [];
       if (writeImgCaptionEl) {
-        writeImgCaptionEl.value = existingImagesForEdit[0] && existingImagesForEdit[0].caption ? existingImagesForEdit[0].caption : "";
+        writeImgCaptionEl.value =
+          existingImagesForEdit[0] && existingImagesForEdit[0].caption ? existingImagesForEdit[0].caption : "";
       }
       if (existingImagesForEdit[0] && existingImagesForEdit[0].src && writeImgPreviewEl && writeImgPreviewBox) {
         writeImgPreviewEl.src = existingImagesForEdit[0].src;
@@ -780,9 +824,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (selectedImageDataUrl) {
       images = [{ src: selectedImageDataUrl, caption: captionVal }];
     } else if (writeImgPreviewBox && !writeImgPreviewBox.hidden && existingImagesForEdit.length > 0) {
-      images = existingImagesForEdit.map((img, idx) =>
-        idx === 0 ? { ...img, caption: captionVal } : img
-      );
+      images = existingImagesForEdit.map((img, idx) => (idx === 0 ? { ...img, caption: captionVal } : img));
     }
 
     return {
@@ -845,9 +887,10 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           syncedPosts = prevSynced;
           if (editorStatusEl) {
-            editorStatusEl.textContent = result.reason === "no-token"
-              ? "토큰이 없어 GitHub에 반영하지 못했습니다. 상단 [자동저장 설정]에 토큰을 입력해 주세요."
-              : `GitHub 저장 실패 (${result.reason})`;
+            editorStatusEl.textContent =
+              result.reason === "no-token"
+                ? "토큰이 없어 GitHub에 반영하지 못했습니다. 상단 [자동저장 설정]에 토큰을 입력해 주세요."
+                : `GitHub 저장 실패 (${result.reason})`;
           }
         }
         return;
@@ -914,7 +957,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         await copyText(formatPostForCode(currentReadingPost));
         copyPostCodeBtn.textContent = "복사 완료!";
-        setTimeout(() => { copyPostCodeBtn.textContent = "posts.js 코드 복사"; }, 1800);
+        setTimeout(() => {
+          copyPostCodeBtn.textContent = "posts.js 코드 복사";
+        }, 1800);
       } catch {}
     });
   }
@@ -1204,7 +1249,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let adminSaved = false;
-  try { adminSaved = localStorage.getItem(ADMIN_KEY) === "1"; } catch {}
+  try {
+    adminSaved = localStorage.getItem(ADMIN_KEY) === "1";
+  } catch {}
   applyAdminMode(adminSaved);
   initProfilePhoto();
   renderPrologueAccordion();
