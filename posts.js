@@ -15,6 +15,18 @@ const PROLOGUE_ITEMS = [
 
 const STUDY_POSTS = [
   {
+    "id": 1797311912386,
+    "category": "4주차",
+    "subtopic": "이더채널, 포트 보안, VLAN과 STP, EIGRP와 OSPF, 서브네팅",
+    "date": "2026-12-12",
+    "correctCount": 47,
+    "totalCount": 60,
+    "title": "[4주차] 이더채널과 포트 보안, VLAN 및 STP, EIGRP와 OSPF, 서브네팅",
+    "summary": "이더채널과 포트 보안, VLAN과 STP, EIGRP와 OSPF 라우팅 및 서브네팅 정리 (채점 60문항 중 47정답)",
+    "images": [],
+    "content": "1. 핵심 개념 정리\n- 이더채널과 부하 분산: PAgP(desirable과 auto 또는 desirable)와 LACP(active와 active 또는 active와 passive) 협상 원리, 링크 장애 시 남은 활성 링크로 트래픽 자동 재분배, 출발지와 목적지 MAC 또는 IP 또는 포트 해시 기준 링크 분산 정리.\n- 포트 보안: 최대 허용 개수 설정, 위반 모드(shutdown은 err-disabled 전환 후 shutdown과 no shutdown으로 복구, protect는 폐기만 하고 로그와 카운터 미기록, restrict는 폐기하면서 로그와 카운터 기록), sticky MAC 주소 및 시작 구성 저장 확인.\n- VLAN과 트렁킹, STP와 RSTP: 브로드캐스트 도메인 분리와 L3 라우팅(서브인터페이스 또는 SVI), 802.1Q 태그와 네이티브 VLAN 미태깅 전송, show interfaces trunk 확인, 루트 브리지 선출(우선순위 비교 뒤 낮은 MAC 주소), RSTP 빠른 수렴과 PortFast, BPDU Guard 정리.\n- EIGRP와 OSPF, 서브네팅: EIGRP Successor와 Feasible Successor, Feasible Condition(RD가 FD보다 작음), variance 비등가 부하 분산, [AD/FD] 표기, delay 조정; OSPF Area 0과 SPF 알고리즘, router-id 변경 후 clear ip ospf process, passive-interface, virtual-link; 서브넷 분할, 블록 크기, 가용 호스트 계산 및 ACL, NAT, GRE over IPsec 연계 복습.\n\n2. 퀴즈 풀이 및 오답 복기\n- 채점 기록 기준 총 3세트(60문항) 중 47문항 정답 (78.3%), 복습 회차 20/20 (100.0%) 기록 확보.\n- 네트워크 핵심 20문항 퀴즈: 7/20 (35.0%) — src-dst-port 분산 조건, clear ip ospf process, 서브넷 경계(192.168.40.64/27, 10.12.5.128/26, /28), Extended ACL과 와일드카드 0.0.0.0, 묵시적 거부, Static NAT, PAT, Inside Local 오답 복기.\n- 4주차 네트워크 20문항 퀴즈(v2): 20/20 (100.0%)\n- 4주차 네트워크 퀴즈(v3): 20/20 (100.0%)\n- 복기 포인트: EIGRP variance 상한(Successor FD 곱하기 variance 미만)과 Feasible Condition 동시 충족 여부, clear ip ospf process 명령, 서브넷 블록 경계와 가용 IP 계산, Standard(out)와 Extended ACL, Static NAT와 PAT 및 GRE over IPsec 역할 구분."
+  },
+  {
     "id": 1797311660058,
     "category": "3주차",
     "subtopic": "네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 등 Packet Tracer 기초",
