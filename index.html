@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>이승수 보안 학습 아카이빙</title>
-  <link rel="stylesheet" href="./style.css?v=20261217" />
+  <link rel="stylesheet" href="./style.css?v=20261217-2" />
 </head>
 <body>
   <header class="topbar">
@@ -16,7 +16,7 @@
     <nav class="nav-actions" aria-label="주요 메뉴" role="tablist">
       <button type="button" class="nav-tab-btn is-active" id="tab-prologue-btn" role="tab" aria-selected="true" aria-controls="prologue-section">프롤로그</button>
       <button type="button" class="nav-tab-btn" id="tab-archive-btn" role="tab" aria-selected="false" aria-controls="archive-section">아카이빙</button>
-      <a href="#scope-policy-box" class="nav-tab-btn">공개범위</a>
+      <a href="#profile-card" class="nav-tab-btn">공개범위</a>
       <button type="button" class="status-badge admin-only" id="autosave-settings-btn" hidden>자동저장 설정</button>
       <button type="button" class="btn-primary admin-only" id="write-post-btn" hidden>+ 글쓰기</button>
     </nav>
@@ -32,7 +32,7 @@
 
   <main class="container">
     <aside class="sidebar" aria-label="프로필 및 분류">
-      <section class="card" aria-label="프로필 및 공개범위">
+      <section class="card" id="profile-card" aria-label="프로필 및 공개범위">
         <div class="profile-top">
           <img
             id="profile-img"
