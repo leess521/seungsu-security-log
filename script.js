@@ -148,51 +148,66 @@
   let currentMiniQuestion = null;
   let miniCorrectCount = 0;
 
-  // 폭죽 파티클 애니메이션
-  function launchFireworks() {
-    const canvas = document.getElementById("fireworks-canvas");
-    if (!canvas) return;
+  // 미니 퀴즈 위젯(#mini-quiz-section) 안에서만 작게 터지는 폭죽
+  function launchWidgetFireworks() {
+    const widget = document.getElementById("mini-quiz-section");
+    if (!widget) return;
+
+    const computedPos = window.getComputedStyle(widget).position;
+    if (computedPos === "static") {
+      widget.style.position = "relative";
+    }
+    widget.style.overflow = "hidden";
+
+    const oldCanvas = document.getElementById("mini-quiz-fireworks-canvas");
+    if (oldCanvas) oldCanvas.remove();
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "mini-quiz-fireworks-canvas";
+    canvas.width = Math.max(widget.clientWidth, 120);
+    canvas.height = Math.max(widget.clientHeight, 120);
+    canvas.style.position = "absolute";
+    canvas.style.left = "0";
+    canvas.style.top = "0";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.pointerEvents = "none";
+    canvas.style.zIndex = "5";
+    widget.appendChild(canvas);
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    canvas.style.display = "block";
-
-    const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#eab308", "#8b5cf6"];
+    const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#eab308"];
     const particles = [];
 
-    function spawnBurst(cx, cy) {
-      for (let i = 0; i < 42; i++) {
-        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.25;
-        const speed = 2.5 + Math.random() * 6.5;
+    function addBurst(x, y) {
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.2 + Math.random() * 3.2;
         particles.push({
-          x: cx,
-          y: cy,
+          x: x,
+          y: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          size: 3 + Math.random() * 4,
+          size: 2 + Math.random() * 2.5,
           color: colors[Math.floor(Math.random() * colors.length)],
-          gravity: 0.12
+          gravity: 0.08
         });
       }
     }
 
-    const w = canvas.width;
-    const h = canvas.height;
-    spawnBurst(w * 0.28, h * 0.35);
-    spawnBurst(w * 0.5, h * 0.28);
-    spawnBurst(w * 0.72, h * 0.38);
+    addBurst(canvas.width * 0.3, canvas.height * 0.35);
+    addBurst(canvas.width * 0.7, canvas.height * 0.35);
 
     let frame = 0;
-    function tick() {
+    function step() {
       frame += 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (frame === 14) {
-        spawnBurst(w * 0.38, h * 0.45);
-        spawnBurst(w * 0.62, h * 0.32);
+      if (frame === 10) {
+        addBurst(canvas.width * 0.5, canvas.height * 0.5);
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -200,7 +215,7 @@
         p.x += p.vx;
         p.y += p.vy;
         p.vy += p.gravity;
-        p.alpha -= 0.018;
+        p.alpha -= 0.028;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -214,18 +229,57 @@
         ctx.restore();
       }
 
-      if (particles.length > 0 && frame < 110) {
-        requestAnimationFrame(tick);
+      if (particles.length > 0 && frame < 75) {
+        requestAnimationFrame(step);
       } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        canvas.style.display = "none";
+        canvas.remove();
       }
     }
 
-    requestAnimationFrame(tick);
+    requestAnimationFrame(step);
+  }
+
+  function ensureMiniQuizWidget() {
+    if (document.getElementById("mini-quiz-section")) return;
+
+    const categoryCard = document.getElementById("category-list")
+      ? document.getElementById("category-list").closest(".card, section")
+      : null;
+    const parentTarget = categoryCard && categoryCard.parentElement
+      ? categoryCard.parentElement
+      : document.querySelector("aside.sidebar, aside, .sidebar");
+    if (!parentTarget) return;
+
+    const sec = document.createElement("section");
+    sec.id = "mini-quiz-section";
+    sec.className = categoryCard ? categoryCard.className : "card";
+    sec.style.marginTop = "16px";
+    sec.style.padding = "14px";
+    sec.style.position = "relative";
+    sec.style.overflow = "hidden";
+
+    sec.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+        '<strong style="font-size:13px;">미니 퀴즈 (1문항)</strong>' +
+        '<span id="mini-quiz-tag" style="font-size:11px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:700;">100문항 랜덤</span>' +
+      '</div>' +
+      '<div id="mini-quiz-streak" style="font-size:11px;color:#6b7280;margin-bottom:8px;">전 범위 100문항 중 랜덤 출제 · 정답 0회</div>' +
+      '<div id="mini-quiz-body"></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' +
+        '<button type="button" class="btn-primary" id="mini-quiz-check-btn">정답 확인</button>' +
+        '<button type="button" class="btn-secondary" id="mini-quiz-next-btn">다음 랜덤 문제</button>' +
+      '</div>' +
+      '<div id="mini-quiz-feedback" style="display:none;margin-top:8px;padding:8px;border-radius:8px;font-size:12px;"></div>';
+
+    if (categoryCard && categoryCard.nextSibling) {
+      parentTarget.insertBefore(sec, categoryCard.nextSibling);
+    } else {
+      parentTarget.appendChild(sec);
+    }
   }
 
   function pickNextMiniQuestion() {
+    ensureMiniQuizWidget();
     const idx = Math.floor(Math.random() * QUIZ_BANK_100.length);
     currentMiniQuestion = QUIZ_BANK_100[idx];
 
@@ -234,28 +288,35 @@
       tagEl.textContent = currentMiniQuestion.week + "주차 · #" + currentMiniQuestion.id;
     }
 
-    const bodyEl = document.getElementById("mini-quiz-body");
     const fbEl = document.getElementById("mini-quiz-feedback");
     if (fbEl) {
-      fbEl.className = "mini-quiz-feedback";
-      fbEl.textContent = "";
       fbEl.style.display = "none";
+      fbEl.textContent = "";
     }
 
+    const bodyEl = document.getElementById("mini-quiz-body");
     if (!bodyEl) return;
     bodyEl.innerHTML = "";
 
     const qP = document.createElement("p");
-    qP.className = "mini-quiz-q";
+    qP.style.margin = "0 0 8px 0";
+    qP.style.fontSize = "13px";
+    qP.style.fontWeight = "700";
     qP.textContent = currentMiniQuestion.q;
     bodyEl.appendChild(qP);
 
-    const optsDiv = document.createElement("div");
-    optsDiv.className = "mini-quiz-opts";
+    const optsWrap = document.createElement("div");
+    optsWrap.style.display = "flex";
+    optsWrap.style.flexDirection = "column";
+    optsWrap.style.gap = "5px";
 
     currentMiniQuestion.opts.forEach(function (optText, optIdx) {
       const label = document.createElement("label");
-      label.className = "mini-quiz-opt";
+      label.style.display = "flex";
+      label.style.alignItems = "flex-start";
+      label.style.gap = "6px";
+      label.style.fontSize = "12px";
+      label.style.cursor = "pointer";
 
       const radio = document.createElement("input");
       radio.type = "radio";
@@ -267,10 +328,10 @@
 
       label.appendChild(radio);
       label.appendChild(span);
-      optsDiv.appendChild(label);
+      optsWrap.appendChild(label);
     });
 
-    bodyEl.appendChild(optsDiv);
+    bodyEl.appendChild(optsWrap);
   }
 
   function checkMiniQuestion() {
@@ -281,27 +342,28 @@
     if (!fbEl) return;
 
     if (!selected) {
-      fbEl.className = "mini-quiz-feedback wrong";
       fbEl.style.display = "block";
-      fbEl.textContent = "보기를 하나 먼저 선택해 주세요.";
+      fbEl.style.backgroundColor = "#fef2f2";
+      fbEl.style.color = "#7f1d1d";
+      fbEl.textContent = "보기를 먼저 선택해 주세요.";
       return;
     }
 
     const chosenIdx = Number(selected.value);
-    const isRight = chosenIdx === currentMiniQuestion.ans;
-
-    if (isRight) {
+    if (chosenIdx === currentMiniQuestion.ans) {
       miniCorrectCount += 1;
       if (streakEl) {
         streakEl.textContent = "전 범위 100문항 중 랜덤 출제 · 정답 " + miniCorrectCount + "회";
       }
-      fbEl.className = "mini-quiz-feedback correct";
       fbEl.style.display = "block";
+      fbEl.style.backgroundColor = "#ecfdf5";
+      fbEl.style.color = "#14532d";
       fbEl.textContent = "정답입니다! " + currentMiniQuestion.exp;
-      launchFireworks();
+      launchWidgetFireworks();
     } else {
-      fbEl.className = "mini-quiz-feedback wrong";
       fbEl.style.display = "block";
+      fbEl.style.backgroundColor = "#fef2f2";
+      fbEl.style.color = "#7f1d1d";
       fbEl.textContent =
         "오답입니다. 정답은 " +
         (currentMiniQuestion.ans + 1) +
@@ -322,7 +384,7 @@
         }
       }
     } catch (e) {
-      // 무시
+      // 저장소 접근 제한 시 기본값 사용
     }
     return Array.isArray(window.INITIAL_POSTS) ? [...window.INITIAL_POSTS] : [];
   }
@@ -472,7 +534,7 @@
       toggleBtn.setAttribute("aria-expanded", String(allStrengthsExpanded));
     }
 
-    prologueData.strengths.forEach(function (item) {
+    prologueData.strengths.forEach(function (item, idx) {
       const article = document.createElement("article");
       article.className = "strength-item";
 
@@ -742,6 +804,12 @@
       enableKeyboardActivation(reviewWriteBtn, openReviewWrite);
     }
 
+    updateStats();
+    renderCategories();
+    renderStrengths();
+    renderPosts();
+    pickNextMiniQuestion();
+
     const miniCheckBtn = document.getElementById("mini-quiz-check-btn");
     if (miniCheckBtn) {
       miniCheckBtn.addEventListener("click", checkMiniQuestion);
@@ -753,11 +821,5 @@
       miniNextBtn.addEventListener("click", pickNextMiniQuestion);
       enableKeyboardActivation(miniNextBtn, pickNextMiniQuestion);
     }
-
-    updateStats();
-    renderCategories();
-    renderStrengths();
-    renderPosts();
-    pickNextMiniQuestion();
   });
 })();
