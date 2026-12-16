@@ -24,17 +24,6 @@
       text-decoration: none;
     }
 
-    /* 폭죽 오버레이 캔버스 */
-    #fireworks-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 9999;
-      display: none;
-    }
-
     /* 상단 바 */
     .topbar {
       background-color: #ffffff;
@@ -69,7 +58,7 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -154,7 +143,7 @@
       margin: 24px auto;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: 310px minmax(0, 1fr);
+      grid-template-columns: 300px minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
@@ -178,8 +167,10 @@
       padding: 20px;
     }
 
-    .mini-card {
-      padding: 16px;
+    .mini-quiz-card {
+      position: relative;
+      overflow: hidden;
+      padding: 15px;
     }
 
     /* 프로필 카드 및 빈공간 대상·목적/공개범위 */
@@ -299,91 +290,6 @@
       background-color: #ecfdf5;
       color: #15803d;
       font-weight: 700;
-    }
-
-    /* 사이드바 미니 퀴즈 (주차별 카테고리 아래, 한 번에 1문제, 정답 시 폭죽) */
-    .mini-quiz-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .mini-quiz-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: #166534;
-      background-color: #dcfce7;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .mini-quiz-sub {
-      font-size: 11px;
-      color: #6b7280;
-      margin-bottom: 10px;
-    }
-
-    .mini-quiz-q {
-      font-size: 13px;
-      font-weight: 700;
-      color: #111827;
-      margin: 0 0 10px 0;
-      line-height: 1.5;
-    }
-
-    .mini-quiz-opts {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .mini-quiz-opt {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      font-size: 12px;
-      line-height: 1.45;
-      padding: 7px 9px;
-      border: 1px solid #e5e7eb;
-      border-radius: 7px;
-      cursor: pointer;
-      background-color: #fafafa;
-    }
-
-    .mini-quiz-opt:hover {
-      background-color: #f3f4f6;
-    }
-
-    .mini-quiz-btns {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mini-quiz-feedback {
-      margin-top: 10px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      line-height: 1.45;
-      display: none;
-    }
-
-    .mini-quiz-feedback.correct {
-      display: block;
-      background-color: #ecfdf5;
-      border: 1px solid #86efac;
-      color: #14532d;
-    }
-
-    .mini-quiz-feedback.wrong {
-      display: block;
-      background-color: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #7f1d1d;
     }
 
     /* 성취도 집계 */
@@ -532,8 +438,6 @@
   </style>
 </head>
 <body>
-  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
-
   <header class="topbar">
     <a href="#top" id="top" class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
@@ -557,16 +461,10 @@
   </section>
 
   <main class="container">
-    <aside class="sidebar" aria-label="프로필, 분류 및 미니 퀴즈">
+    <aside class="sidebar" aria-label="프로필 및 분류">
       <section class="card" aria-label="프로필 및 공개범위">
         <div class="profile-top">
-          <img
-            id="profile-img"
-            src="./스크린샷%202026-12-15%20142454.png"
-            alt="이승수 프로필 사진"
-            class="profile-img"
-            onerror="this.style.display='none'"
-          />
+          <img id="profile-img" src="./스크린샷%202026-12-15%20142454.png" alt="이승수 프로필 사진" class="profile-img" onerror="this.style.display='none'" />
           <div>
             <h2 class="profile-name">이승수</h2>
             <button type="button" class="btn-secondary" id="change-photo-btn">사진 변경</button>
@@ -619,19 +517,18 @@
         </ul>
       </section>
 
-      <!-- 주차별 카테고리 바로 아래 작은 미니 퀴즈 (1회 1문항 랜덤 · 100문항 전 범위 풀 · 정답 시 폭죽) -->
-      <section class="card mini-card" id="mini-quiz-section" aria-label="미니 복습 퀴즈">
-        <div class="mini-quiz-header">
-          <h2 class="section-label" style="margin: 0;">미니 퀴즈 (1문항)</h2>
-          <span class="mini-quiz-badge" id="mini-quiz-tag">100문항 랜덤</span>
+      <section class="card mini-quiz-card" id="mini-quiz-section" aria-label="미니 복습 퀴즈">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <h2 class="section-label" style="margin:0;">미니 퀴즈 (1문항)</h2>
+          <span id="mini-quiz-tag" style="font-size:11px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:700;">100문항 랜덤</span>
         </div>
-        <div class="mini-quiz-sub" id="mini-quiz-streak">전 범위 100문항 중 랜덤 출제 · 정답 0회</div>
+        <div id="mini-quiz-streak" style="font-size:11px;color:#6b7280;margin-bottom:8px;">전 범위 100문항 중 랜덤 출제 · 정답 0회</div>
         <div id="mini-quiz-body"></div>
-        <div class="mini-quiz-btns">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
           <button type="button" class="btn-primary" id="mini-quiz-check-btn">정답 확인</button>
           <button type="button" class="btn-secondary" id="mini-quiz-next-btn">다음 랜덤 문제</button>
         </div>
-        <div id="mini-quiz-feedback" class="mini-quiz-feedback"></div>
+        <div id="mini-quiz-feedback" style="display:none;margin-top:8px;padding:8px;border-radius:8px;font-size:12px;"></div>
       </section>
     </aside>
 
@@ -645,7 +542,7 @@
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">평균 정답률</div>
-            <div class="stat-value" id="avg-accuracy">83.5%</div>
+            <div class="stat-value" id="avg-accuracy">84.5%</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">누적 풀이 문항</div>
@@ -670,6 +567,30 @@
         <p style="margin: 10px 0 0 0; font-size: 14px; color: #4b5563;">
           화려한 포장보다 매일 쌓이는 기록과 검증을 믿습니다. 각 항목을 눌러 세부 내용을 확인하실 수 있습니다.
         </p>
+
+        <article class="strength-item">
+          <h3 class="strength-title">1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통, 위기 대응, 문제 해결)</h3>
+          <p><strong>상황:</strong> 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 음식 서비스 지연(한 테이블 당 20분 내에 서비스가 기준이었으나 그 이상 딜레이가 됨)이 발생했습니다.</p>
+          <p><strong>행동:</strong> 주방 책임자로서 우선순위 기준을 세우고 협업이 필요한 파트의 경우 동선 최적화 및 전처리 작업량을 피크 시간대에 맞게 조절(기존 준비량에서 피크타임 대비 30% 증량하여 작업)하였습니다. 또한 예약자 현황에 맞춰 당일 서비스 특이사항을 체크하여 매일 서비스타임 시작 전 미팅을 통해 오퍼레이션이 원활할 수 있게 조율 하였습니다.</p>
+          <p><strong>결과:</strong> 조리 동선이 정비되어 음식 서비스 흐름이 안정(20분 내로 모든 테이블 음식이 서비스)되었고, 전처리 작업량 기준 재확립으로 피크 타임 주방 근무 직원의 업무 가중화가 해결 되었습니다.</p>
+          <p><strong>근거:</strong> 10년간의 주방 경력과 책임자 실무 경험</p>
+        </article>
+
+        <article class="strength-item">
+          <h3 class="strength-title">2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증, 기록화)</h3>
+          <p><strong>상황:</strong> IT 비전공 상태에서 정보보안 기초와 네트워크 기본 개념, 리눅스 활용법 등 기본적인 내용들의 전문성을 확립해야 했습니다.</p>
+          <p><strong>행동:</strong> 수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 이동 시간과 쉬는 시간, 식사 시간까지 알뜰하게 활용하여 반복 학습 하였습니다.</p>
+          <p><strong>결과:</strong> 1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%·최종 평가 100%)와 2주차 네트워크, 서브네팅(85.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 196문항 기준 평균 정답률 83.7%를 달성했습니다.</p>
+          <p><strong>근거:</strong> 주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록</p>
+        </article>
+
+        <article class="strength-item">
+          <h3 class="strength-title">3. 반복 훈련을 통한 기본기 축적 (장기 지속력, 디테일)</h3>
+          <p><strong>상황:</strong> 단기간에 눈에 띄는 성과가 나기 어려운 기술, 기초 역량 훈련 과정의 반복으로 꾸준함의 중요성을 깨닫게 됨.</p>
+          <p><strong>행동:</strong> 중학교 시절 클래식 트럼펫 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.</p>
+          <p><strong>결과:</strong> 흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.</p>
+          <p><strong>근거:</strong> 장기 수련 경험과 주간 단위 학습·복기 기록 지속</p>
+        </article>
       </section>
 
       <section class="card" id="posts-section" aria-label="전체보기">
@@ -680,7 +601,53 @@
           </div>
           <button type="button" class="btn-secondary" id="review-write-btn">+ 복습 글쓰기</button>
         </div>
-        <div id="posts-container"></div>
+
+        <div id="posts-container">
+          <article class="post-card" data-week="5">
+            <div class="post-meta">
+              <span>5주차 · ACL, NAT와 PAT, GRE over IPsec · 성취도 24/30 (80.0%)</span>
+              <span>2026-12-15</span>
+            </div>
+            <h3 class="post-title">[5주차] ACL 필터링과 NAT 및 PAT, GRE over IPsec 터널링</h3>
+            <p class="post-summary">Standard 및 Extended ACL과 NAT와 PAT, GRE over IPsec 핵심 개념 및 퀴즈 복기 정리 (30문항 중 24정답)</p>
+          </article>
+
+          <article class="post-card" data-week="4">
+            <div class="post-meta">
+              <span>4주차 · 이더채널, 포트 보안, VLAN과 STP, EIGRP와 OSPF, 서브네팅 · 성취도 47/60 (78.3%)</span>
+              <span>2026-12-12</span>
+            </div>
+            <h3 class="post-title">[4주차] 이더채널과 포트 보안, VLAN 및 STP, EIGRP와 OSPF, 서브네팅</h3>
+            <p class="post-summary">이더채널과 포트 보안, VLAN과 STP, EIGRP와 OSPF 라우팅 및 서브네팅 정리 (채점 60문항 중 47정답)</p>
+          </article>
+
+          <article class="post-card" data-week="3">
+            <div class="post-meta">
+              <span>3주차 · 네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 등 Packet Tracer 기초 · 성취도 17/20 (85.0%)</span>
+              <span>2026-12-05</span>
+            </div>
+            <h3 class="post-title">[3주차] 네트워크 스위칭, VLAN·802.1Q 트렁킹, STP/RSTP 및 Packet Tracer 기초</h3>
+            <p class="post-summary">스위치 전달 방식·Transparent Bridging·VLAN·STP/RSTP 선출 및 Packet Tracer 토폴로지 실습 정리 (20문항 중 17정답)</p>
+          </article>
+
+          <article class="post-card" data-week="2">
+            <div class="post-meta">
+              <span>2주차 · OSI 7계층, 캡슐화, 이더넷/케이블, VLAN/광케이블, IPv4 서브네팅 · 성취도 86/100 (86.0%)</span>
+              <span>2026-12-01</span>
+            </div>
+            <h3 class="post-title">[2주차] OSI 7계층, 캡슐화, 이더넷·케이블, VLAN 및 IPv4 서브네팅</h3>
+            <p class="post-summary">계층별 캡슐화·이더넷·케이블 결선, 스위치/라우터/VLAN 및 서브네팅 블록 사이즈 정리 (100문항 중 86정답)</p>
+          </article>
+
+          <article class="post-card" data-week="1">
+            <div class="post-meta">
+              <span>1주차 · 정보보안 기초, 제로 트러스트, 네트워크, 진법 · 성취도 76/86 (88.4%)</span>
+              <span>2026-11-30</span>
+            </div>
+            <h3 class="post-title">[1주차] 정보보안 3대 요소(CIA), 위험 관리 및 네트워크 기초</h3>
+            <p class="post-summary">정보보안 핵심 원칙(CIA), 위험 관리, 제로 트러스트, 네트워크, 진법 원리 및 86문항 풀이 기록</p>
+          </article>
+        </div>
       </section>
     </div>
   </main>
