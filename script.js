@@ -124,62 +124,71 @@
     { id: 100, week: 5, q: "ESP가 AH와 다른 핵심 차이점은?", opts: ["ESP는 페이로드 암호화를 지원함", "AH가 암호화 지원", "ESP는 무결성 미지원", "L2 전용"], ans: 0, exp: "ESP는 페이로드 암호화를 지원하며 AH는 암호화가 없습니다." }
   ];
 
+  // GitHub 자동 연동 설정
+  const GITHUB_OWNER = "leess521";
+  const GITHUB_REPO = "seungsu-security-log";
+  const GITHUB_BRANCH = "main";
+  const GITHUB_DATA_FILE = "posts.js";
+
+  // 토큰·관리자 모드 키는 예전 연동 버전과 같은 이름을 써서,
+  // 브라우저에 남아 있는 토큰이 있으면 그대로 다시 연결됩니다.
+  const TOKEN_KEY = "seungsu_archive_github_token_v1";
+  const ADMIN_KEY = "seungsu_archive_admin_mode_v1";
+
   let posts = loadPosts();
-  let prologueData = loadPrologue();
-  let activeTab = "prologue";
   let currentWeek = "all";
   let searchQuery = "";
   let activePostId = null;
   let editingPostId = null;
   let isAdminMode = false;
   let allStrengthsExpanded = true;
-  let currentMiniQuestion = null;
-  let miniCorrectCount = 0;
+
+  function clonePosts(list) {
+    return JSON.parse(JSON.stringify(list));
+  }
+
+  function sortPosts(list) {
+    return list.sort(function (a, b) {
+      if (Number(b.week) !== Number(a.week)) return Number(b.week) - Number(a.week);
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
+  }
 
   function loadPosts() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY_POSTS);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return sortPosts(parsed);
       }
     } catch (e) {}
-    return Array.isArray(window.INITIAL_POSTS) ? [...window.INITIAL_POSTS] : [];
+    return sortPosts(clonePosts(Array.isArray(window.INITIAL_POSTS) ? window.INITIAL_POSTS : []));
   }
 
-  function savePosts() {
+  function savePostsLocally() {
     try {
       localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
     } catch (e) {}
   }
 
-  function loadPrologue() {
+  function clearLocalPosts() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY_PROLOGUE);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.strengths) && parsed.strengths.length === 3) return parsed;
-      }
+      localStorage.removeItem(STORAGE_KEY_POSTS);
     } catch (e) {}
-    return JSON.parse(JSON.stringify(DEFAULT_PROLOGUE));
   }
 
-  function savePrologue() {
-    try {
-      localStorage.setItem(STORAGE_KEY_PROLOGUE, JSON.stringify(prologueData));
-    } catch (e) {}
+  function todayLocal() {
+    const now = new Date();
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
   }
 
   function switchTab(nextTab) {
-    activeTab = nextTab === "archive" ? "archive" : "prologue";
-
+    const isArchive = nextTab === "archive";
     const proBtn = document.getElementById("tab-prologue-btn");
     const arcBtn = document.getElementById("tab-archive-btn");
-    const proView = document.getElementById("view-prologue");
-    const arcView = document.getElementById("view-archive");
-    const archiveSidebarBoxes = document.querySelectorAll(".archive-only-box");
-
-    const isArchive = activeTab === "archive";
+    const proSection = document.getElementById("prologue-section");
+    const arcSection = document.getElementById("archive-section");
 
     if (proBtn) {
       proBtn.classList.toggle("is-active", !isArchive);
@@ -189,40 +198,38 @@
       arcBtn.classList.toggle("is-active", isArchive);
       arcBtn.setAttribute("aria-pressed", String(isArchive));
     }
-    if (proView) proView.hidden = isArchive;
-    if (arcView) arcView.hidden = !isArchive;
-
-    archiveSidebarBoxes.forEach(function (box) {
-      box.hidden = !isArchive;
+    if (proSection) proSection.hidden = isArchive;
+    if (arcSection) arcSection.hidden = !isArchive;
+    document.querySelectorAll(".archive-only").forEach(function (el) {
+      el.hidden = !isArchive;
     });
+  }
 
-    if (isArchive) {
-      showListView();
-    }
+  function showListView() {
+    const postsSec = document.getElementById("posts-section");
+    const readerSec = document.getElementById("reader-section");
+    const editorSec = document.getElementById("editor-section");
+    if (postsSec) postsSec.hidden = false;
+    if (readerSec) readerSec.hidden = true;
+    if (editorSec) editorSec.hidden = true;
   }
 
   function updateStats() {
-    const avgEl = document.getElementById("avg-accuracy");
-    const totalQEl = document.getElementById("total-questions");
-    const totalPEl = document.getElementById("total-posts");
-
     let sumCorrect = 0;
     let sumTotal = 0;
-    let scoreCount = 0;
-    let sumAccuracy = 0;
-
     posts.forEach(function (post) {
       const c = Number(post.correct);
       const t = Number(post.total);
       if (Number.isFinite(c) && Number.isFinite(t) && t > 0) {
         sumCorrect += c;
         sumTotal += t;
-        sumAccuracy += (c / t) * 100;
-        scoreCount += 1;
       }
     });
 
-    if (avgEl) avgEl.textContent = (scoreCount > 0 ? (sumAccuracy / scoreCount).toFixed(1) : "0.0") + "%";
+    const avgEl = document.getElementById("avg-accuracy");
+    const totalQEl = document.getElementById("total-questions");
+    const totalPEl = document.getElementById("total-posts");
+    if (avgEl) avgEl.textContent = (sumTotal > 0 ? ((sumCorrect / sumTotal) * 100).toFixed(1) : "0.0") + "%";
     if (totalQEl) totalQEl.textContent = sumCorrect + " / " + sumTotal;
     if (totalPEl) totalPEl.textContent = posts.length + "건";
   }
@@ -231,34 +238,32 @@
     const listEl = document.getElementById("category-list");
     if (!listEl) return;
 
-    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    const counts = {};
     posts.forEach(function (post) {
       const w = Number(post.week);
-      if (counts[w] !== undefined) counts[w] += 1;
+      if (Number.isFinite(w)) counts[w] = (counts[w] || 0) + 1;
     });
 
-    const items = [
-      { key: "all", label: "전체보기", count: posts.length },
-      { key: "1", label: "1주차", count: counts[1] },
-      { key: "2", label: "2주차", count: counts[2] },
-      { key: "3", label: "3주차", count: counts[3] },
-      { key: "4", label: "4주차", count: counts[4] },
-      { key: "5", label: "5주차", count: counts[5] },
-      { key: "6", label: "6주차", count: counts[6] }
-    ];
+    const weeks = new Set([1, 2, 3, 4, 5, 6]);
+    Object.keys(counts).forEach(function (w) { weeks.add(Number(w)); });
+    const sortedWeeks = Array.from(weeks).sort(function (a, b) { return a - b; });
+
+    const items = [{ key: "all", label: "전체보기", count: posts.length }].concat(
+      sortedWeeks.map(function (w) {
+        return { key: String(w), label: w + "주차", count: counts[w] || 0 };
+      })
+    );
 
     listEl.innerHTML = "";
     items.forEach(function (item) {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "cat-btn" + (currentWeek === item.key ? " active" : "");
+      btn.className = "category-btn" + (currentWeek === item.key ? " active" : "");
 
       const labelSpan = document.createElement("span");
       labelSpan.textContent = item.label;
-
       const countSpan = document.createElement("span");
-      countSpan.className = "cat-count";
       countSpan.textContent = String(item.count);
 
       btn.appendChild(labelSpan);
@@ -276,66 +281,27 @@
     });
   }
 
-  function renderPrologue() {
-    const introEl = document.getElementById("prologue-intro-text");
-    const accEl = document.getElementById("prologue-accordion");
-    const toggleAllBtn = document.getElementById("toggle-all-strengths-btn");
-    if (!accEl) return;
-
-    if (introEl) introEl.textContent = prologueData.intro || DEFAULT_PROLOGUE.intro;
-    if (toggleAllBtn) {
-      toggleAllBtn.textContent = allStrengthsExpanded ? "전체 접기 ▲" : "전체 펼치기 ▼";
-      toggleAllBtn.setAttribute("aria-expanded", String(allStrengthsExpanded));
+  function postMetaText(post) {
+    const parts = [post.week + "주차"];
+    if (post.topic) parts.push(post.topic);
+    if (Number(post.total) > 0) {
+      const pct = ((Number(post.correct) / Number(post.total)) * 100).toFixed(1);
+      parts.push("성취도 " + post.correct + "/" + post.total + " (" + pct + "%)");
     }
-
-    accEl.innerHTML = "";
-    prologueData.strengths.forEach(function (item) {
-      const card = document.createElement("div");
-      card.className = "acc-card";
-
-      const trigger = document.createElement("button");
-      trigger.type = "button";
-      trigger.className = "acc-trigger";
-
-      const titleSpan = document.createElement("span");
-      titleSpan.textContent = item.title;
-
-      const arrowSpan = document.createElement("span");
-      arrowSpan.className = "acc-arrow";
-      arrowSpan.textContent = allStrengthsExpanded ? "▲" : "▼";
-
-      trigger.appendChild(titleSpan);
-      trigger.appendChild(arrowSpan);
-
-      const bodyDiv = document.createElement("div");
-      bodyDiv.className = "acc-body";
-      bodyDiv.textContent = item.body;
-      bodyDiv.hidden = !allStrengthsExpanded;
-
-      trigger.addEventListener("click", function () {
-        const nextOpen = bodyDiv.hidden;
-        bodyDiv.hidden = !nextOpen;
-        arrowSpan.textContent = nextOpen ? "▲" : "▼";
-      });
-
-      card.appendChild(trigger);
-      card.appendChild(bodyDiv);
-      accEl.appendChild(card);
-    });
+    return parts.join(" · ");
   }
 
   function renderPosts() {
-    const listEl = document.getElementById("post-list");
+    const container = document.getElementById("posts-container");
     const headingEl = document.getElementById("board-heading");
-    const countEl = document.getElementById("post-count-label");
-    if (!listEl) return;
+    const countEl = document.getElementById("post-count-text");
+    if (!container) return;
 
     if (headingEl) headingEl.textContent = currentWeek === "all" ? "전체보기" : currentWeek + "주차 학습 기록";
 
     const q = searchQuery.trim().toLowerCase();
     const filtered = posts.filter(function (post) {
-      const weekOk = currentWeek === "all" || String(post.week) === String(currentWeek);
-      if (!weekOk) return false;
+      if (currentWeek !== "all" && String(post.week) !== String(currentWeek)) return false;
       if (!q) return true;
       const bodyText = Array.isArray(post.content) ? post.content.join(" ") : (post.content || "");
       const hay = [post.title || "", post.summary || "", post.topic || "", bodyText].join(" ").toLowerCase();
@@ -343,453 +309,365 @@
     });
 
     if (countEl) countEl.textContent = filtered.length + "개의 글";
-    listEl.innerHTML = "";
+    container.innerHTML = "";
 
     if (filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "조건에 맞는 학습 기록이 없습니다.";
-      listEl.appendChild(empty);
+      container.appendChild(empty);
       return;
     }
 
     filtered.forEach(function (post) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "post-row";
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "post-card";
 
       const meta = document.createElement("div");
-      meta.className = "post-row-meta";
+      meta.className = "post-meta";
+      const metaLeft = document.createElement("span");
+      metaLeft.textContent = postMetaText(post);
+      const metaRight = document.createElement("span");
+      metaRight.textContent = post.date || "";
+      meta.appendChild(metaLeft);
+      meta.appendChild(metaRight);
 
-      const weekBadge = document.createElement("span");
-      weekBadge.className = "cat-badge";
-      weekBadge.textContent = post.week + "주차";
-      meta.appendChild(weekBadge);
+      const title = document.createElement("h3");
+      title.className = "post-title";
+      title.textContent = post.title;
 
-      if (post.topic) {
-        const subBadge = document.createElement("span");
-        subBadge.className = "subtopic-badge";
-        subBadge.textContent = post.topic;
-        meta.appendChild(subBadge);
-      }
+      const summary = document.createElement("p");
+      summary.className = "post-summary";
+      summary.textContent = post.summary || "";
 
-      if (Number(post.total) > 0) {
-        const pct = ((Number(post.correct) / Number(post.total)) * 100).toFixed(1);
-        const scoreBadge = document.createElement("span");
-        scoreBadge.className = "score-badge";
-        scoreBadge.textContent = post.correct + "/" + post.total + " (" + pct + "%)";
-        meta.appendChild(scoreBadge);
-      }
-
-      const dateSpan = document.createElement("span");
-      dateSpan.textContent = post.date || "";
-      meta.appendChild(dateSpan);
-
-      const titleH3 = document.createElement("h3");
-      titleH3.className = "post-row-title";
-      titleH3.textContent = post.title;
-
-      const summaryP = document.createElement("p");
-      summaryP.className = "post-row-summary";
-      summaryP.textContent = post.summary || "";
-
-      btn.appendChild(meta);
-      btn.appendChild(titleH3);
-      btn.appendChild(summaryP);
-      btn.addEventListener("click", function () {
+      card.appendChild(meta);
+      card.appendChild(title);
+      card.appendChild(summary);
+      card.addEventListener("click", function () {
         openPostReader(post.id);
       });
 
-      listEl.appendChild(btn);
+      container.appendChild(card);
     });
   }
 
-  function showListView() {
-    const boardSec = document.getElementById("board-section");
-    const readerSec = document.getElementById("reader-section");
-    const editorSec = document.getElementById("editor-section");
-    if (boardSec) boardSec.hidden = false;
-    if (readerSec) readerSec.hidden = true;
-    if (editorSec) editorSec.hidden = true;
+  function renderAll() {
+    updateStats();
+    renderCategories();
+    renderPosts();
   }
 
   function openPostReader(postId) {
-    switchTab("archive");
     const target = posts.find(function (p) { return p.id === postId; });
     if (!target) return;
     activePostId = target.id;
+    switchTab("archive");
 
-    const boardSec = document.getElementById("board-section");
+    const postsSec = document.getElementById("posts-section");
     const readerSec = document.getElementById("reader-section");
     const editorSec = document.getElementById("editor-section");
-    if (boardSec) boardSec.hidden = true;
+    if (postsSec) postsSec.hidden = true;
     if (editorSec) editorSec.hidden = true;
     if (readerSec) readerSec.hidden = false;
 
-    const badgesEl = document.getElementById("reader-badges");
-    const titleEl = document.getElementById("reader-title");
+    const metaEl = document.getElementById("reader-meta");
     const dateEl = document.getElementById("reader-date");
+    const titleEl = document.getElementById("reader-title");
     const bodyEl = document.getElementById("reader-body");
-    const adminActionsEl = document.getElementById("reader-admin-actions");
-
-    if (badgesEl) {
-      badgesEl.innerHTML = '<span class="cat-badge">' + target.week + "주차</span>";
-      if (target.topic) {
-        badgesEl.innerHTML += '<span class="subtopic-badge">' + target.topic + "</span>";
-      }
-      if (Number(target.total) > 0) {
-        const pct = ((Number(target.correct) / Number(target.total)) * 100).toFixed(1);
-        badgesEl.innerHTML += '<span class="score-badge">' + target.correct + "/" + target.total + " (" + pct + "%)</span>";
-      }
-    }
+    if (metaEl) metaEl.textContent = postMetaText(target);
+    if (dateEl) dateEl.textContent = target.date || "";
     if (titleEl) titleEl.textContent = target.title;
-    if (dateEl) dateEl.textContent = "작성일: " + (target.date || "");
     if (bodyEl) {
-      bodyEl.textContent = Array.isArray(target.content) ? target.content.join("\n\n") : (target.content || "");
+      bodyEl.innerHTML = "";
+      const paragraphs = Array.isArray(target.content) ? target.content : [target.content || ""];
+      paragraphs.forEach(function (paragraph) {
+        const p = document.createElement("p");
+        p.textContent = paragraph;
+        bodyEl.appendChild(p);
+      });
     }
-    if (adminActionsEl) adminActionsEl.hidden = !isAdminMode;
 
-    readerSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (readerSec) readerSec.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function openPostEditor(existingPost) {
-    switchTab("archive");
+    if (!isAdminMode) {
+      alert("관리자 모드에서만 글을 작성할 수 있습니다. 상단의 🔑 버튼을 눌러 주세요.");
+      return;
+    }
     editingPostId = existingPost ? existingPost.id : null;
+    switchTab("archive");
 
-    const boardSec = document.getElementById("board-section");
+    const postsSec = document.getElementById("posts-section");
     const readerSec = document.getElementById("reader-section");
     const editorSec = document.getElementById("editor-section");
     const headingEl = document.getElementById("editor-heading");
     const statusEl = document.getElementById("editor-status");
-
-    if (boardSec) boardSec.hidden = true;
+    if (postsSec) postsSec.hidden = true;
     if (readerSec) readerSec.hidden = true;
     if (editorSec) editorSec.hidden = false;
     if (statusEl) statusEl.textContent = "";
 
-    const weekInput = document.getElementById("post-week");
-    const topicInput = document.getElementById("post-topic");
-    const titleInput = document.getElementById("post-title");
-    const dateInput = document.getElementById("post-date");
-    const correctInput = document.getElementById("post-correct");
-    const totalInput = document.getElementById("post-total");
-    const summaryInput = document.getElementById("post-summary");
-    const contentInput = document.getElementById("post-content");
+    const maxWeek = posts.reduce(function (max, p) { return Math.max(max, Number(p.week) || 0); }, 0);
+    const fields = {
+      week: document.getElementById("post-week"),
+      topic: document.getElementById("post-topic"),
+      title: document.getElementById("post-title"),
+      date: document.getElementById("post-date"),
+      correct: document.getElementById("post-correct"),
+      total: document.getElementById("post-total"),
+      summary: document.getElementById("post-summary"),
+      content: document.getElementById("post-content")
+    };
 
     if (existingPost) {
       if (headingEl) headingEl.textContent = "학습 기록 수정";
-      if (weekInput) weekInput.value = String(existingPost.week || 5);
-      if (topicInput) topicInput.value = existingPost.topic || "";
-      if (titleInput) titleInput.value = existingPost.title || "";
-      if (dateInput) dateInput.value = existingPost.date || new Date().toISOString().slice(0, 10);
-      if (correctInput) correctInput.value = String(existingPost.correct || 0);
-      if (totalInput) totalInput.value = String(existingPost.total || 0);
-      if (summaryInput) summaryInput.value = existingPost.summary || "";
-      if (contentInput) {
-        contentInput.value = Array.isArray(existingPost.content) ? existingPost.content.join("\n\n") : (existingPost.content || "");
-      }
+      fields.week.value = String(existingPost.week || maxWeek || 1);
+      fields.topic.value = existingPost.topic || "";
+      fields.title.value = existingPost.title || "";
+      fields.date.value = existingPost.date || todayLocal();
+      fields.correct.value = String(existingPost.correct || 0);
+      fields.total.value = String(existingPost.total || 0);
+      fields.summary.value = existingPost.summary || "";
+      fields.content.value = Array.isArray(existingPost.content)
+        ? existingPost.content.join("\n\n")
+        : (existingPost.content || "");
     } else {
       if (headingEl) headingEl.textContent = "새 학습 기록 작성";
-      if (weekInput) weekInput.value = currentWeek !== "all" ? String(currentWeek) : "5";
-      if (topicInput) topicInput.value = "";
-      if (titleInput) titleInput.value = "";
-      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
-      if (correctInput) correctInput.value = "0";
-      if (totalInput) totalInput.value = "0";
-      if (summaryInput) summaryInput.value = "";
-      if (contentInput) contentInput.value = "";
+      fields.week.value = currentWeek !== "all" ? String(currentWeek) : String(maxWeek + 1);
+      fields.topic.value = "";
+      fields.title.value = "";
+      fields.date.value = todayLocal();
+      fields.correct.value = "0";
+      fields.total.value = "0";
+      fields.summary.value = "";
+      fields.content.value = "";
     }
 
-    editorSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (editorSec) editorSec.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function handleSavePost(event) {
+  // GitHub API 자동 커밋
+  function getGithubToken() {
+    try {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function updateAutosaveBtnLabel() {
+    const btn = document.getElementById("autosave-settings-btn");
+    if (btn) btn.textContent = getGithubToken() ? "자동저장 연결됨" : "자동저장 설정";
+  }
+
+  function promptGithubToken() {
+    if (!isAdminMode) return;
+    const hasToken = Boolean(getGithubToken());
+    const input = window.prompt(
+      "GitHub Fine-grained 토큰(github_pat_...)을 붙여넣으세요.\n" +
+        "이 저장소의 Contents 쓰기 권한만 있는 토큰을 권장합니다." +
+        (hasToken ? "\n(빈 칸으로 확인을 누르면 저장된 토큰이 삭제됩니다.)" : ""),
+      ""
+    );
+    if (input === null) return;
+    try {
+      if (input.trim()) {
+        localStorage.setItem(TOKEN_KEY, input.trim());
+        alert("GitHub 자동저장이 연결되었습니다. 이제 글을 저장하면 자동으로 반영됩니다.");
+      } else if (hasToken) {
+        localStorage.removeItem(TOKEN_KEY);
+        alert("저장된 토큰을 삭제했습니다.");
+      }
+    } catch (e) {}
+    updateAutosaveBtnLabel();
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    bytes.forEach(function (b) {
+      binary += String.fromCharCode(b);
+    });
+    return btoa(binary);
+  }
+
+  async function pushPostsToGitHub(commitMessage) {
+    const token = getGithubToken();
+    if (!token) return { ok: false, reason: "no-token" };
+
+    const fileContent = "window.INITIAL_POSTS = " + JSON.stringify(sortPosts(clonePosts(posts)), null, 2) + ";\n";
+    const apiUrl =
+      "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + GITHUB_DATA_FILE;
+    const headers = {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const getRes = await fetch(apiUrl + "?ref=" + GITHUB_BRANCH + "&t=" + Date.now(), { headers: headers });
+        if (!getRes.ok) return { ok: false, reason: "조회 실패 (" + getRes.status + ")" };
+        const fileData = await getRes.json();
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: headers,
+          body: JSON.stringify({
+            message: commitMessage,
+            content: utf8ToBase64(fileContent),
+            sha: fileData.sha,
+            branch: GITHUB_BRANCH
+          })
+        });
+
+        if (putRes.ok) return { ok: true };
+        // 다른 곳에서 먼저 수정된 경우 최신 sha로 한 번만 다시 시도합니다.
+        if (putRes.status !== 409 || attempt === 1) {
+          return { ok: false, reason: "저장 실패 (" + putRes.status + ")" };
+        }
+      }
+      return { ok: false, reason: "저장 실패" };
+    } catch (e) {
+      return { ok: false, reason: "네트워크 오류" };
+    }
+  }
+
+  async function syncAfterChange(commitMessage, statusEl) {
+    if (statusEl) statusEl.textContent = "GitHub에 반영하는 중입니다...";
+    const result = await pushPostsToGitHub(commitMessage);
+    if (result.ok) {
+      clearLocalPosts();
+      return result;
+    }
+    savePostsLocally();
+    return result;
+  }
+
+  async function handleSavePost(event) {
     event.preventDefault();
-    const week = Number(document.getElementById("post-week").value) || 5;
+    if (!isAdminMode) return;
+
+    const week = Number(document.getElementById("post-week").value) || 1;
     const topic = document.getElementById("post-topic").value.trim();
     const title = document.getElementById("post-title").value.trim();
-    const date = document.getElementById("post-date").value || new Date().toISOString().slice(0, 10);
+    const date = document.getElementById("post-date").value || todayLocal();
     const correct = Math.max(0, Number(document.getElementById("post-correct").value) || 0);
     const total = Math.max(0, Number(document.getElementById("post-total").value) || 0);
     const summary = document.getElementById("post-summary").value.trim();
     const rawContent = document.getElementById("post-content").value.trim();
     const statusEl = document.getElementById("editor-status");
+    const saveBtn = document.getElementById("save-post-btn");
 
     if (!title) {
       if (statusEl) statusEl.textContent = "제목을 입력해 주세요.";
       return;
     }
+    if (total > 0 && correct > total) {
+      if (statusEl) statusEl.textContent = "맞힌 수가 전체 문항보다 많을 수 없습니다.";
+      return;
+    }
 
-    const contentArr = rawContent ? rawContent.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    const contentArr = rawContent
+      ? rawContent.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean)
+      : [];
+    const isNew = !editingPostId;
+    let savedPost;
 
     if (editingPostId) {
       posts = posts.map(function (p) {
         if (p.id !== editingPostId) return p;
-        return Object.assign({}, p, {
-          week: week,
-          topic: topic,
-          title: title,
-          date: date,
-          correct: correct,
-          total: total,
-          summary: summary,
-          content: contentArr
+        savedPost = Object.assign({}, p, {
+          week: week, topic: topic, title: title, date: date,
+          correct: correct, total: total, summary: summary, content: contentArr
         });
+        return savedPost;
       });
     } else {
-      posts.unshift({
-        id: "post-" + Date.now(),
-        week: week,
-        topic: topic,
-        title: title,
-        date: date,
-        correct: correct,
-        total: total,
-        summary: summary,
-        content: contentArr
-      });
+      const weekId = "week-" + week;
+      savedPost = {
+        id: posts.some(function (p) { return p.id === weekId; }) ? "post-" + Date.now() : weekId,
+        week: week, topic: topic, title: title, date: date,
+        correct: correct, total: total, summary: summary, content: contentArr
+      };
+      posts.unshift(savedPost);
+      editingPostId = savedPost.id;
     }
 
-    savePosts();
-    updateStats();
-    renderCategories();
-    renderPosts();
+    sortPosts(posts);
+    savePostsLocally();
+    renderAll();
+
+    if (saveBtn) saveBtn.disabled = true;
+    const result = await syncAfterChange((isNew ? "Add post: " : "Update post: ") + title, statusEl);
+    if (saveBtn) saveBtn.disabled = false;
+
+    if (result.ok) {
+      if (statusEl) statusEl.textContent = "";
+      showListView();
+      alert("GitHub에 반영되었습니다. 홈페이지 배포까지 잠시 걸릴 수 있습니다.");
+    } else if (result.reason === "no-token") {
+      if (statusEl) statusEl.textContent = "이 브라우저에만 임시 저장되었습니다.";
+      showListView();
+      alert("토큰이 없어 이 브라우저에만 임시 저장되었습니다.\n상단 [자동저장 설정]에서 GitHub 토큰을 입력한 뒤 다시 저장하면 자동으로 반영됩니다.");
+    } else {
+      if (statusEl) {
+        statusEl.textContent = "GitHub 반영에 실패했습니다 (" + result.reason + "). 이 브라우저에는 임시 저장되어 있으니 다시 저장해 보세요.";
+      }
+    }
+  }
+
+  async function handleDeletePost() {
+    if (!isAdminMode || !activePostId) return;
+    const target = posts.find(function (p) { return p.id === activePostId; });
+    if (!target) return;
+    if (!window.confirm("'" + target.title + "' 글을 삭제할까요?")) return;
+
+    posts = posts.filter(function (p) { return p.id !== activePostId; });
+    activePostId = null;
+    savePostsLocally();
+    renderAll();
     showListView();
+
+    const result = await syncAfterChange("Delete post: " + target.title, null);
+    if (result.ok) {
+      alert("삭제가 GitHub에 반영되었습니다.");
+    } else if (result.reason === "no-token") {
+      alert("토큰이 없어 이 브라우저에서만 삭제되었습니다. 상단 [자동저장 설정]에서 토큰을 입력해 주세요.");
+    } else {
+      alert("GitHub 반영에 실패했습니다 (" + result.reason + "). 이 브라우저에는 삭제 상태가 임시 저장되어 있습니다.");
+    }
   }
 
   function applyAdminMode(nextState) {
     isAdminMode = Boolean(nextState);
-    const editProBtn = document.getElementById("edit-prologue-btn");
-    const adminActionsEl = document.getElementById("reader-admin-actions");
+    document.querySelectorAll(".admin-only").forEach(function (el) {
+      el.hidden = !isAdminMode;
+    });
     const secretBtn = document.getElementById("secret-admin-btn");
-    if (editProBtn) editProBtn.hidden = !isAdminMode;
-    if (adminActionsEl) adminActionsEl.hidden = !isAdminMode;
-    if (secretBtn) secretBtn.title = isAdminMode ? "관리자 모드 활성" : "관리자 모드 전환";
-  }
-
-  function openPrologueEditor() {
-    const viewEl = document.getElementById("prologue-view");
-    const editorEl = document.getElementById("prologue-editor");
-    const fieldsEl = document.getElementById("prologue-editor-fields");
-    if (!viewEl || !editorEl || !fieldsEl) return;
-
-    viewEl.hidden = true;
-    editorEl.hidden = false;
-    fieldsEl.innerHTML = "";
-
-    prologueData.strengths.forEach(function (item, idx) {
-      const block = document.createElement("div");
-      block.className = "pro-edit-block";
-
-      const titleInp = document.createElement("input");
-      titleInp.type = "text";
-      titleInp.value = item.title;
-      titleInp.dataset.index = String(idx);
-      titleInp.dataset.field = "title";
-
-      const bodyArea = document.createElement("textarea");
-      bodyArea.rows = 4;
-      bodyArea.value = item.body;
-      bodyArea.dataset.index = String(idx);
-      bodyArea.dataset.field = "body";
-
-      block.appendChild(titleInp);
-      block.appendChild(bodyArea);
-      fieldsEl.appendChild(block);
-    });
-  }
-
-  function savePrologueEditor() {
-    const fieldsEl = document.getElementById("prologue-editor-fields");
-    const viewEl = document.getElementById("prologue-view");
-    const editorEl = document.getElementById("prologue-editor");
-    if (!fieldsEl) return;
-
-    fieldsEl.querySelectorAll("[data-index]").forEach(function (el) {
-      const idx = Number(el.dataset.index);
-      const field = el.dataset.field;
-      if (prologueData.strengths[idx] && field) {
-        prologueData.strengths[idx][field] = el.value;
-      }
-    });
-
-    savePrologue();
-    renderPrologue();
-    if (editorEl) editorEl.hidden = true;
-    if (viewEl) viewEl.hidden = false;
-  }
-
-  // 위젯 내부 폭죽
-  function launchWidgetFireworks() {
-    const widget = document.getElementById("mini-quiz-section");
-    if (!widget) return;
-
-    const oldCanvas = widget.querySelector(".quiz-firework-canvas");
-    if (oldCanvas) oldCanvas.remove();
-
-    const canvas = document.createElement("canvas");
-    canvas.className = "quiz-firework-canvas";
-    canvas.width = Math.max(widget.clientWidth, 120);
-    canvas.height = Math.max(widget.clientHeight, 120);
-    widget.appendChild(canvas);
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#eab308"];
-    const particles = [];
-
-    function burst(x, y) {
-      for (let i = 0; i < 20; i++) {
-        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
-        const speed = 1.1 + Math.random() * 2.8;
-        particles.push({
-          x: x,
-          y: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          size: 2 + Math.random() * 2,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          gravity: 0.08
-        });
-      }
+    if (secretBtn) {
+      secretBtn.setAttribute("aria-pressed", String(isAdminMode));
+      secretBtn.title = isAdminMode ? "관리자 모드 활성" : "관리자 모드 전환";
     }
-
-    burst(canvas.width * 0.3, canvas.height * 0.35);
-    burst(canvas.width * 0.7, canvas.height * 0.35);
-
-    let frame = 0;
-    function step() {
-      frame += 1;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (frame === 10) burst(canvas.width * 0.5, canvas.height * 0.5);
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.alpha -= 0.03;
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      if (particles.length > 0 && frame < 70) {
-        requestAnimationFrame(step);
-      } else {
-        canvas.remove();
-      }
-    }
-
-    requestAnimationFrame(step);
-  }
-
-  function pickNextMiniQuestion() {
-    const idx = Math.floor(Math.random() * QUIZ_BANK_100.length);
-    currentMiniQuestion = QUIZ_BANK_100[idx];
-
-    const tagEl = document.getElementById("mini-quiz-tag");
-    const bodyEl = document.getElementById("mini-quiz-body");
-    const fbEl = document.getElementById("mini-quiz-feedback");
-
-    if (tagEl) tagEl.textContent = currentMiniQuestion.week + "주차 · #" + currentMiniQuestion.id;
-    if (fbEl) fbEl.textContent = "";
-    if (!bodyEl) return;
-
-    bodyEl.innerHTML = "";
-    const qP = document.createElement("p");
-    qP.className = "quiz-question";
-    qP.textContent = currentMiniQuestion.q;
-    bodyEl.appendChild(qP);
-
-    const optsWrap = document.createElement("div");
-    optsWrap.className = "quiz-options";
-
-    currentMiniQuestion.opts.forEach(function (optText, optIdx) {
-      const label = document.createElement("label");
-      label.className = "quiz-opt-label";
-
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "mini-quiz-choice";
-      radio.value = String(optIdx);
-
-      const span = document.createElement("span");
-      span.textContent = (optIdx + 1) + ") " + optText;
-
-      label.appendChild(radio);
-      label.appendChild(span);
-      optsWrap.appendChild(label);
-    });
-
-    bodyEl.appendChild(optsWrap);
-  }
-
-  function checkMiniQuestion() {
-    if (!currentMiniQuestion) return;
-    const selected = document.querySelector('input[name="mini-quiz-choice"]:checked');
-    const fbEl = document.getElementById("mini-quiz-feedback");
-    const streakEl = document.getElementById("mini-quiz-streak");
-    if (!fbEl) return;
-
-    if (!selected) {
-      fbEl.textContent = "보기를 하나 선택해 주세요.";
-      return;
-    }
-
-    const chosen = Number(selected.value);
-    if (chosen === currentMiniQuestion.ans) {
-      miniCorrectCount += 1;
-      if (streakEl) streakEl.textContent = "정답 " + miniCorrectCount + "회";
-      fbEl.textContent = "정답입니다! " + currentMiniQuestion.exp;
-      launchWidgetFireworks();
-    } else {
-      fbEl.textContent =
-        "오답입니다. 정답: " +
-        (currentMiniQuestion.ans + 1) +
-        ") " +
-        currentMiniQuestion.opts[currentMiniQuestion.ans] +
-        " — " +
-        currentMiniQuestion.exp;
+    updateAutosaveBtnLabel();
+    try {
+      localStorage.setItem(ADMIN_KEY, isAdminMode ? "1" : "0");
+    } catch (e) {}
+    if (!isAdminMode) {
+      const editorSec = document.getElementById("editor-section");
+      if (editorSec && !editorSec.hidden) showListView();
     }
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     const proTabBtn = document.getElementById("tab-prologue-btn");
     const arcTabBtn = document.getElementById("tab-archive-btn");
-    const goArchiveBtn = document.getElementById("go-archive-from-prologue-btn");
-    const brandHomeLink = document.getElementById("brand-home-link");
-
-    if (proTabBtn) {
-      proTabBtn.addEventListener("click", function () {
-        switchTab("prologue");
-      });
-    }
-    if (arcTabBtn) {
-      arcTabBtn.addEventListener("click", function () {
-        switchTab("archive");
-      });
-    }
-    if (goArchiveBtn) {
-      goArchiveBtn.addEventListener("click", function () {
-        switchTab("archive");
-      });
-    }
-    if (brandHomeLink) {
-      brandHomeLink.addEventListener("click", function () {
-        switchTab("prologue");
-      });
-    }
+    const openArchiveBtn = document.getElementById("open-archive-btn");
+    if (proTabBtn) proTabBtn.addEventListener("click", function () { switchTab("prologue"); });
+    if (arcTabBtn) arcTabBtn.addEventListener("click", function () { switchTab("archive"); });
+    if (openArchiveBtn) openArchiveBtn.addEventListener("click", function () { switchTab("archive"); });
 
     const searchInput = document.getElementById("search-input");
     if (searchInput) {
@@ -803,42 +681,21 @@
     if (toggleAllBtn) {
       toggleAllBtn.addEventListener("click", function () {
         allStrengthsExpanded = !allStrengthsExpanded;
-        renderPrologue();
+        document.querySelectorAll("#strengths-container .strength-item p").forEach(function (p) {
+          p.hidden = !allStrengthsExpanded;
+        });
+        toggleAllBtn.textContent = allStrengthsExpanded ? "전체 접기 ▲" : "전체 펼치기 ▼";
+        toggleAllBtn.setAttribute("aria-expanded", String(allStrengthsExpanded));
       });
     }
 
-    const editProBtn = document.getElementById("edit-prologue-btn");
-    if (editProBtn) editProBtn.addEventListener("click", openPrologueEditor);
+    const writeBtn = document.getElementById("write-post-btn");
+    if (writeBtn) writeBtn.addEventListener("click", function () { openPostEditor(null); });
+    const reviewWriteBtn = document.getElementById("review-write-btn");
+    if (reviewWriteBtn) reviewWriteBtn.addEventListener("click", function () { openPostEditor(null); });
 
-    const saveProBtn = document.getElementById("save-prologue-btn");
-    if (saveProBtn) saveProBtn.addEventListener("click", savePrologueEditor);
-
-    const cancelProBtn = document.getElementById("cancel-prologue-btn");
-    if (cancelProBtn) {
-      cancelProBtn.addEventListener("click", function () {
-        document.getElementById("prologue-editor").hidden = true;
-        document.getElementById("prologue-view").hidden = false;
-      });
-    }
-
-    const openEditorBtn = document.getElementById("open-editor-btn");
-    if (openEditorBtn) {
-      openEditorBtn.addEventListener("click", function () {
-        openPostEditor(null);
-      });
-    }
-
-    const inlineWriteBtn = document.getElementById("inline-write-btn");
-    if (inlineWriteBtn) {
-      inlineWriteBtn.addEventListener("click", function () {
-        openPostEditor(null);
-      });
-    }
-
-    const backBtns = [document.getElementById("back-to-list-btn"), document.getElementById("back-to-list-bottom-btn")];
-    backBtns.forEach(function (btn) {
-      if (btn) btn.addEventListener("click", showListView);
-    });
+    const backBtn = document.getElementById("back-to-list-btn");
+    if (backBtn) backBtn.addEventListener("click", showListView);
 
     const editPostBtn = document.getElementById("edit-post-btn");
     if (editPostBtn) {
@@ -849,18 +706,7 @@
     }
 
     const deletePostBtn = document.getElementById("delete-post-btn");
-    if (deletePostBtn) {
-      deletePostBtn.addEventListener("click", function () {
-        if (!activePostId) return;
-        posts = posts.filter(function (p) { return p.id !== activePostId; });
-        activePostId = null;
-        savePosts();
-        updateStats();
-        renderCategories();
-        renderPosts();
-        showListView();
-      });
-    }
+    if (deletePostBtn) deletePostBtn.addEventListener("click", handleDeletePost);
 
     const postForm = document.getElementById("post-form");
     if (postForm) postForm.addEventListener("submit", handleSavePost);
@@ -871,9 +717,10 @@
     const changePhotoBtn = document.getElementById("change-photo-btn");
     if (changePhotoBtn) {
       changePhotoBtn.addEventListener("click", function () {
+        if (!isAdminMode) return;
         const img = document.getElementById("profile-img");
         if (!img) return;
-        const nextSrc = prompt("프로필 이미지 경로를 입력하세요:", img.getAttribute("src") || "./스크린샷%202026-12-15%20142454.png");
+        const nextSrc = window.prompt("프로필 이미지 경로를 입력하세요:", img.getAttribute("src") || "");
         if (nextSrc && nextSrc.trim()) {
           img.style.display = "";
           img.src = nextSrc.trim();
@@ -888,17 +735,15 @@
       });
     }
 
-    const miniCheckBtn = document.getElementById("mini-quiz-check-btn");
-    if (miniCheckBtn) miniCheckBtn.addEventListener("click", checkMiniQuestion);
+    const autosaveBtn = document.getElementById("autosave-settings-btn");
+    if (autosaveBtn) autosaveBtn.addEventListener("click", promptGithubToken);
 
-    const miniNextBtn = document.getElementById("mini-quiz-next-btn");
-    if (miniNextBtn) miniNextBtn.addEventListener("click", pickNextMiniQuestion);
-
+    let adminSaved = false;
+    try {
+      adminSaved = localStorage.getItem(ADMIN_KEY) === "1";
+    } catch (e) {}
+    applyAdminMode(adminSaved);
     switchTab("prologue");
-    updateStats();
-    renderCategories();
-    renderPrologue();
-    renderPosts();
-    pickNextMiniQuestion();
+    renderAll();
   });
 })();

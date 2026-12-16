@@ -101,6 +101,39 @@
       outline: 2px solid #16a34a;
       outline-offset: 2px;
     }
+    .secret-admin-btn {
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0.55;
+    }
+    .secret-admin-btn:hover,
+    .secret-admin-btn:focus-visible {
+      opacity: 1;
+      background-color: #f3f4f6;
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+    .secret-admin-btn[aria-pressed="true"] {
+      opacity: 1;
+      background-color: #dcfce7;
+      border-color: #86efac;
+    }
+    button.status-badge {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button.status-badge:hover,
+    button.status-badge:focus-visible {
+      background-color: #e5e7eb;
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
 
     /* 히어로 배너 */
     .hero {
@@ -343,11 +376,87 @@
 
     /* 글 목록 */
     .post-card {
+      display: block;
+      width: 100%;
       border: 1px solid #e5e7eb;
       border-radius: 10px;
       padding: 16px;
       margin-top: 12px;
       background-color: #ffffff;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .post-card:hover,
+    .post-card:focus-visible {
+      border-color: #86efac;
+      outline: 2px solid #16a34a;
+      outline-offset: 2px;
+    }
+    .reader-body p {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      color: #1f2937;
+    }
+    .reader-body p:last-child {
+      margin-bottom: 0;
+    }
+    .editor-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .editor-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .editor-form input,
+    .editor-form textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 400;
+      color: #1f2937;
+    }
+    .editor-form textarea {
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .editor-status {
+      margin: 0;
+      font-size: 13px;
+      color: #166534;
+      min-height: 20px;
+    }
+    .empty-state {
+      margin-top: 12px;
+      padding: 24px 16px;
+      border: 1px dashed #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #6b7280;
+      text-align: center;
+    }
+    @media (max-width: 700px) {
+      .form-grid, .form-grid-4 { grid-template-columns: 1fr; }
     }
     .post-meta {
       display: flex;
@@ -399,8 +508,9 @@
       <button type="button" class="nav-tab-btn is-active" id="tab-prologue-btn" aria-pressed="true">프롤로그</button>
       <button type="button" class="nav-tab-btn" id="tab-archive-btn" aria-pressed="false">아카이빙</button>
       <a href="#scope-policy-box" class="nav-tab-btn">공개범위</a>
-      <span class="status-badge">자동저장 연결됨</span>
-      <button type="button" class="btn-primary" id="write-post-btn">+ 글쓰기</button>
+      <button type="button" class="status-badge admin-only" id="autosave-settings-btn" hidden>자동저장 설정</button>
+      <button type="button" class="secret-admin-btn" id="secret-admin-btn" title="관리자 모드 전환" aria-label="관리자 모드 전환" aria-pressed="false">🔑</button>
+      <button type="button" class="btn-primary admin-only" id="write-post-btn" hidden>+ 글쓰기</button>
     </nav>
   </header>
 
@@ -425,7 +535,7 @@
           />
           <div>
             <h2 class="profile-name">이승수</h2>
-            <button type="button" class="btn-secondary" id="change-photo-btn">사진 변경</button>
+            <button type="button" class="btn-secondary admin-only" id="change-photo-btn" hidden>사진 변경</button>
           </div>
         </div>
         <p class="profile-bio">
@@ -483,7 +593,6 @@
         <div class="card-header-row">
           <h2 class="card-title">소개 및 근거로 보는 장점 3가지</h2>
           <div class="btn-group">
-            <button type="button" class="btn-secondary" id="edit-prologue-btn">프롤로그 수정</button>
             <button type="button" class="btn-secondary" id="toggle-all-strengths-btn" aria-expanded="true">전체 접기 ▲</button>
             <button type="button" class="btn-primary" id="open-archive-btn">아카이빙 보기 →</button>
           </div>
@@ -549,7 +658,7 @@
               <h2 class="card-title" id="board-heading">전체보기</h2>
               <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;" id="post-count-text">5개의 글</p>
             </div>
-            <button type="button" class="btn-secondary" id="review-write-btn">+ 복습 글쓰기</button>
+            <button type="button" class="btn-secondary admin-only" id="review-write-btn" hidden>+ 복습 글쓰기</button>
           </div>
           <div id="posts-container">
             <article class="post-card" data-week="5">
@@ -598,6 +707,61 @@
             </article>
           </div>
         </section>
+
+        <section class="card" id="reader-section" aria-label="학습 기록 상세" hidden>
+          <div class="card-header-row">
+            <button type="button" class="btn-secondary" id="back-to-list-btn">← 목록으로</button>
+            <div class="btn-group admin-only" id="reader-admin-actions" hidden>
+              <button type="button" class="btn-secondary" id="edit-post-btn">수정하기</button>
+              <button type="button" class="btn-secondary" id="delete-post-btn">삭제하기</button>
+            </div>
+          </div>
+          <div class="post-meta" style="margin-top: 16px;">
+            <span id="reader-meta"></span>
+            <span id="reader-date"></span>
+          </div>
+          <h2 class="card-title" id="reader-title"></h2>
+          <div class="reader-body" id="reader-body" style="margin-top: 14px;"></div>
+        </section>
+
+        <section class="card" id="editor-section" aria-label="학습 기록 작성" hidden>
+          <div class="card-header-row">
+            <h2 class="card-title" id="editor-heading">새 학습 기록 작성</h2>
+            <button type="button" class="btn-secondary" id="cancel-editor-btn">취소</button>
+          </div>
+          <form class="editor-form" id="post-form">
+            <div class="form-grid-4">
+              <label>주차
+                <input type="number" id="post-week" min="1" max="52" step="1" required />
+              </label>
+              <label>날짜
+                <input type="date" id="post-date" required />
+              </label>
+              <label>퀴즈 맞힌 수
+                <input type="number" id="post-correct" min="0" step="1" value="0" />
+              </label>
+              <label>퀴즈 전체 문항
+                <input type="number" id="post-total" min="0" step="1" value="0" />
+              </label>
+            </div>
+            <label>세부 주제
+              <input type="text" id="post-topic" placeholder="예: ACL, NAT와 PAT, GRE over IPsec" />
+            </label>
+            <label>제목
+              <input type="text" id="post-title" placeholder="예: [6주차] 핵심 주제" required />
+            </label>
+            <label>요약
+              <textarea id="post-summary" rows="2" placeholder="한 문장 요약과 퀴즈 결과"></textarea>
+            </label>
+            <label>본문 (빈 줄로 문단 구분)
+              <textarea id="post-content" rows="12" placeholder="개념 정리 문단들을 빈 줄로 나눠 입력하세요. 마지막 문단은 퀴즈 복기로 마무리합니다."></textarea>
+            </label>
+            <p class="editor-status" id="editor-status" role="status"></p>
+            <div class="btn-group">
+              <button type="submit" class="btn-primary" id="save-post-btn">저장하고 GitHub에 반영</button>
+            </div>
+          </form>
+        </section>
       </div>
     </div>
   </main>
@@ -609,96 +773,5 @@
 
   <script src="./posts.js"></script>
   <script src="./script.js"></script>
-  <script>
-    (function () {
-      const proBtn = document.getElementById("tab-prologue-btn");
-      const arcBtn = document.getElementById("tab-archive-btn");
-      const openArcBtn = document.getElementById("open-archive-btn");
-      const proSection = document.getElementById("prologue-section");
-      const arcSection = document.getElementById("archive-section");
-      const archiveOnlyEls = document.querySelectorAll(".archive-only");
-
-      function setTab(tabName) {
-        const isArchive = tabName === "archive";
-        if (proBtn) {
-          proBtn.classList.toggle("is-active", !isArchive);
-          proBtn.setAttribute("aria-pressed", String(!isArchive));
-        }
-        if (arcBtn) {
-          arcBtn.classList.toggle("is-active", isArchive);
-          arcBtn.setAttribute("aria-pressed", String(isArchive));
-        }
-        if (proSection) proSection.hidden = isArchive;
-        if (arcSection) arcSection.hidden = !isArchive;
-        archiveOnlyEls.forEach(function (el) {
-          el.hidden = !isArchive;
-        });
-      }
-
-      if (proBtn) proBtn.addEventListener("click", function () { setTab("prologue"); });
-      if (arcBtn) arcBtn.addEventListener("click", function () { setTab("archive"); });
-      if (openArcBtn) openArcBtn.addEventListener("click", function () { setTab("archive"); });
-
-      const toggleAllBtn = document.getElementById("toggle-all-strengths-btn");
-      const strengthItems = document.querySelectorAll("#strengths-container .strength-item");
-      let expanded = true;
-
-      if (toggleAllBtn) {
-        toggleAllBtn.addEventListener("click", function () {
-          expanded = !expanded;
-          strengthItems.forEach(function (card) {
-            card.querySelectorAll("p").forEach(function (p) {
-              p.hidden = !expanded;
-            });
-          });
-          toggleAllBtn.textContent = expanded ? "전체 접기 ▲" : "전체 펼치기 ▼";
-          toggleAllBtn.setAttribute("aria-expanded", String(expanded));
-        });
-      }
-
-      const catButtons = document.querySelectorAll(".category-btn");
-      const postCards = document.querySelectorAll("#posts-container .post-card");
-      const searchInput = document.getElementById("search-input");
-      const countText = document.getElementById("post-count-text");
-      const headingEl = document.getElementById("board-heading");
-      let selectedWeek = "all";
-
-      function filterPosts() {
-        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-        let visibleCount = 0;
-
-        postCards.forEach(function (card) {
-          const weekMatch = selectedWeek === "all" || card.getAttribute("data-week") === selectedWeek;
-          const textMatch = !q || card.textContent.toLowerCase().includes(q);
-          const show = weekMatch && textMatch;
-          card.hidden = !show;
-          if (show) visibleCount += 1;
-        });
-
-        if (headingEl) {
-          headingEl.textContent = selectedWeek === "all" ? "전체보기" : selectedWeek + "주차 학습 기록";
-        }
-        if (countText) {
-          countText.textContent = visibleCount + "개의 글";
-        }
-      }
-
-      catButtons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          setTab("archive");
-          selectedWeek = btn.getAttribute("data-week") || "all";
-          catButtons.forEach(function (b) { b.classList.remove("active"); });
-          btn.classList.add("active");
-          filterPosts();
-        });
-      });
-
-      if (searchInput) {
-        searchInput.addEventListener("input", filterPosts);
-      }
-
-      setTab("prologue");
-    })();
-  </script>
 </body>
 </html>
