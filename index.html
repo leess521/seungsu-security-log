@@ -10,14 +10,13 @@
 <body>
   <header class="blog-header" id="top">
     <div class="blog-wrap header-inner">
-      <a href="#top" class="blog-brand">
+      <a href="#top" class="blog-brand" id="brand-home-link">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>이승수 · 보안 학습 아카이빙</span>
       </a>
       <nav class="header-links" aria-label="주요 메뉴">
-<button type="button" class="text-nav-btn" id="tab-prologue-btn" aria-pressed="true">프롤로그</button>
-<button type="button" class="text-nav-btn" id="tab-archive-btn" aria-pressed="false">아카이빙</button>     
-        <a href="#scope-policy-box" class="text-nav-btn">공개범위</a>
+        <button type="button" class="text-nav-btn is-active" id="tab-prologue-btn" aria-pressed="true">프롤로그</button>
+        <button type="button" class="text-nav-btn" id="tab-archive-btn" aria-pressed="false">아카이빙</button>
         <button type="button" class="write-nav-btn" id="open-editor-btn">+ 글쓰기</button>
       </nav>
     </div>
@@ -27,7 +26,7 @@
     <div class="blog-wrap banner-content">
       <p class="banner-eyebrow">SECURITY STUDY ARCHIVE</p>
       <h1 class="banner-title">이승수의 보안 학습 아카이빙</h1>
-      <p class="banner-desc">모의해킹과 취약점 진단을 목표로 주차별 학습 내용, 복습 퀴즈, 성취도를 기록합니다.</p>
+      <p class="banner-desc">모의해킹과 취약점 진단을 목표로 주차별 학습 기록, 복습 퀴즈, 성취도를 정리합니다.</p>
     </div>
   </section>
 
@@ -73,7 +72,7 @@
         </div>
       </section>
 
-      <section class="side-box" aria-label="아카이브 내 검색">
+      <section class="side-box archive-only-box" id="archive-sidebar-search" aria-label="아카이브 내 검색" hidden>
         <label for="search-input" class="side-title">아카이브 내 검색</label>
         <input
           type="search"
@@ -83,13 +82,12 @@
         />
       </section>
 
-      <section class="side-box" aria-label="주차별 카테고리">
+      <section class="side-box archive-only-box" id="archive-sidebar-categories" aria-label="주차별 카테고리" hidden>
         <h2 class="side-title">주차별 카테고리</h2>
         <ul class="category-list" id="category-list"></ul>
       </section>
 
-      <!-- 주차별 카테고리 아래 미니 퀴즈 (1회 1문항 랜덤 · 100문항 전 범위 풀 · 위젯 내부 폭죽) -->
-      <section class="side-box mini-quiz-box" id="mini-quiz-section" aria-label="미니 복습 퀴즈">
+      <section class="side-box mini-quiz-box archive-only-box" id="mini-quiz-section" aria-label="미니 복습 퀴즈" hidden>
         <div class="quiz-header">
           <span class="quiz-badge" id="mini-quiz-tag">100문항 랜덤</span>
           <span class="quiz-step" id="mini-quiz-streak">정답 0회</span>
@@ -104,37 +102,16 @@
     </aside>
 
     <div class="content-area">
-      <section class="paper-box" aria-label="학습 성취도 집계">
-        <span class="pin-badge">학습 성취도 집계</span>
-        <div class="stats-header">
-          <h2 class="box-title">누적 학습 및 퀴즈 현황</h2>
-          <span class="stats-sub">퀴즈 점수(맞힌 문항 / 전체 문항)가 기록된 글 기준 자동 계산</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-label">평균 정답률</span>
-            <span class="stat-value" id="avg-accuracy">0.0%</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">누적 풀이 문항</span>
-            <span class="stat-value" id="total-questions">0 / 0</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">기록된 학습 글</span>
-            <span class="stat-value" id="total-posts">0건</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="paper-box" id="prologue-section" aria-label="소개 및 근거로 보는 장점 3가지">
+      <!-- 프롤로그 탭 화면 (첫 화면) -->
+      <section class="paper-box prologue-compact-box" id="view-prologue" aria-label="프롤로그">
         <div class="prologue-header">
           <div>
-            <span class="pin-badge">공지 · 프롤로그</span>
-            <h2 class="box-title">소개 및 근거로 보는 장점 3가지</h2>
+            <span class="pin-badge">프롤로그 · 한눈에 보기</span>
+            <h2 class="box-title">근거로 보는 장점 3가지</h2>
           </div>
           <div class="prologue-btns">
             <button type="button" class="toggle-btn" id="edit-prologue-btn" hidden>프롤로그 수정</button>
-            <button type="button" class="toggle-btn" id="toggle-all-strengths-btn" aria-expanded="true">전체 접기 ▲</button>
+            <button type="button" class="primary-btn" id="go-archive-from-prologue-btn">아카이빙 보기 →</button>
           </div>
         </div>
 
@@ -152,103 +129,126 @@
         </div>
       </section>
 
-      <section class="paper-box" id="board-section" aria-label="전체보기">
-        <div class="board-header">
-          <div class="board-title-group">
-            <h2 class="box-title" id="board-heading">전체보기</h2>
-            <span class="count-label" id="post-count-label">0개의 글</span>
+      <!-- 아카이빙 탭 화면 -->
+      <div id="view-archive" hidden>
+        <section class="paper-box" aria-label="학습 성취도 집계">
+          <span class="pin-badge">학습 성취도 집계</span>
+          <div class="stats-header">
+            <h2 class="box-title">누적 학습 및 퀴즈 현황</h2>
+            <span class="stats-sub">퀴즈 점수(맞힌 문항 / 전체 문항)가 기록된 글 기준 자동 계산</span>
           </div>
-          <button type="button" class="write-inline-btn" id="inline-write-btn">+ 복습 글쓰기</button>
-        </div>
-        <div class="post-list" id="post-list"></div>
-      </section>
-
-      <!-- 글 읽기 화면 -->
-      <article class="paper-box" id="reader-section" aria-label="글 읽기" hidden>
-        <div class="reader-top">
-          <div class="reader-badges" id="reader-badges"></div>
-          <button type="button" class="back-btn" id="back-to-list-btn">← 목록으로</button>
-        </div>
-        <h2 class="reader-title" id="reader-title"></h2>
-        <div class="reader-meta-row">
-          <p class="reader-date" id="reader-date"></p>
-          <div class="local-actions" id="reader-admin-actions" hidden>
-            <button type="button" class="small-btn" id="edit-post-btn">수정</button>
-            <button type="button" class="small-btn danger-btn" id="delete-post-btn">삭제</button>
-          </div>
-        </div>
-        <hr class="reader-divider" />
-        <div class="reader-images" id="reader-images"></div>
-        <div class="reader-body" id="reader-body"></div>
-        <div class="reader-footer">
-          <button type="button" class="back-btn" id="back-to-list-bottom-btn">← 목록으로 돌아가기</button>
-        </div>
-      </article>
-
-      <!-- 글쓰기 / 수정 에디터 화면 -->
-      <section class="paper-box" id="editor-section" aria-label="글쓰기 및 수정" hidden>
-        <span class="pin-badge">학습 기록 에디터</span>
-        <h2 class="box-title" id="editor-heading">새 학습 기록 작성</h2>
-        <p class="editor-guide">
-          주차, 세부 주제, 퀴즈 정답/전체 문항 수, 요약, 본문을 입력해 저장할 수 있습니다.
-        </p>
-        <form class="post-form" id="post-form">
-          <div class="form-row-2">
-            <div class="form-group">
-              <label for="post-week">주차</label>
-              <select id="post-week">
-                <option value="1">1주차</option>
-                <option value="2">2주차</option>
-                <option value="3">3주차</option>
-                <option value="4">4주차</option>
-                <option value="5" selected>5주차</option>
-                <option value="6">6주차</option>
-              </select>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">평균 정답률</span>
+              <span class="stat-value" id="avg-accuracy">0.0%</span>
             </div>
-            <div class="form-group">
-              <label for="post-topic">세부 주제</label>
-              <input type="text" id="post-topic" placeholder="예: ACL, NAT와 PAT, GRE over IPsec" />
+            <div class="stat-card">
+              <span class="stat-label">누적 풀이 문항</span>
+              <span class="stat-value" id="total-questions">0 / 0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">기록된 학습 글</span>
+              <span class="stat-value" id="total-posts">0건</span>
             </div>
           </div>
+        </section>
 
-          <div class="form-group">
-            <label for="post-title">제목</label>
-            <input type="text" id="post-title" required placeholder="[5주차] 학습 제목을 입력하세요" />
-          </div>
-
-          <div class="form-row-3">
-            <div class="form-group">
-              <label for="post-date">작성일</label>
-              <input type="date" id="post-date" />
+        <section class="paper-box" id="board-section" aria-label="전체보기">
+          <div class="board-header">
+            <div class="board-title-group">
+              <h2 class="box-title" id="board-heading">전체보기</h2>
+              <span class="count-label" id="post-count-label">0개의 글</span>
             </div>
-            <div class="form-group">
-              <label for="post-correct">맞힌 문항 수</label>
-              <input type="number" id="post-correct" min="0" value="0" />
+            <button type="button" class="write-inline-btn" id="inline-write-btn">+ 복습 글쓰기</button>
+          </div>
+          <div class="post-list" id="post-list"></div>
+        </section>
+
+        <article class="paper-box" id="reader-section" aria-label="글 읽기" hidden>
+          <div class="reader-top">
+            <div class="reader-badges" id="reader-badges"></div>
+            <button type="button" class="back-btn" id="back-to-list-btn">← 목록으로</button>
+          </div>
+          <h2 class="reader-title" id="reader-title"></h2>
+          <div class="reader-meta-row">
+            <p class="reader-date" id="reader-date"></p>
+            <div class="local-actions" id="reader-admin-actions" hidden>
+              <button type="button" class="small-btn" id="edit-post-btn">수정</button>
+              <button type="button" class="small-btn danger-btn" id="delete-post-btn">삭제</button>
             </div>
-            <div class="form-group">
-              <label for="post-total">전체 문항 수</label>
-              <input type="number" id="post-total" min="0" value="0" />
+          </div>
+          <hr class="reader-divider" />
+          <div class="reader-images" id="reader-images"></div>
+          <div class="reader-body" id="reader-body"></div>
+          <div class="reader-footer">
+            <button type="button" class="back-btn" id="back-to-list-bottom-btn">← 목록으로 돌아가기</button>
+          </div>
+        </article>
+
+        <section class="paper-box" id="editor-section" aria-label="글쓰기 및 수정" hidden>
+          <span class="pin-badge">학습 기록 에디터</span>
+          <h2 class="box-title" id="editor-heading">새 학습 기록 작성</h2>
+          <p class="editor-guide">
+            주차, 세부 주제, 퀴즈 정답/전체 문항 수, 요약, 본문을 입력해 저장할 수 있습니다.
+          </p>
+          <form class="post-form" id="post-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="post-week">주차</label>
+                <select id="post-week">
+                  <option value="1">1주차</option>
+                  <option value="2">2주차</option>
+                  <option value="3">3주차</option>
+                  <option value="4">4주차</option>
+                  <option value="5" selected>5주차</option>
+                  <option value="6">6주차</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="post-topic">세부 주제</label>
+                <input type="text" id="post-topic" placeholder="예: ACL, NAT와 PAT, GRE over IPsec" />
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label for="post-summary">한 줄 요약</label>
-            <input type="text" id="post-summary" placeholder="핵심 개념 및 퀴즈 복기 요약" />
-          </div>
+            <div class="form-group">
+              <label for="post-title">제목</label>
+              <input type="text" id="post-title" required placeholder="[5주차] 학습 제목을 입력하세요" />
+            </div>
 
-          <div class="form-group">
-            <label for="post-content">본문 내용</label>
-            <textarea id="post-content" rows="8" placeholder="핵심 개념 정리 및 퀴즈 복기 내용을 입력하세요"></textarea>
-          </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="post-date">작성일</label>
+                <input type="date" id="post-date" />
+              </div>
+              <div class="form-group">
+                <label for="post-correct">맞힌 문항 수</label>
+                <input type="number" id="post-correct" min="0" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="post-total">전체 문항 수</label>
+                <input type="number" id="post-total" min="0" value="0" />
+              </div>
+            </div>
 
-          <p class="editor-status" id="editor-status"></p>
+            <div class="form-group">
+              <label for="post-summary">한 줄 요약</label>
+              <input type="text" id="post-summary" placeholder="핵심 개념 및 퀴즈 복기 요약" />
+            </div>
 
-          <div class="form-actions">
-            <button type="submit" class="primary-btn">저장하기</button>
-            <button type="button" class="secondary-btn" id="cancel-editor-btn">취소</button>
-          </div>
-        </form>
-      </section>
+            <div class="form-group">
+              <label for="post-content">본문 내용</label>
+              <textarea id="post-content" rows="8" placeholder="핵심 개념 정리 및 퀴즈 복기 내용을 입력하세요"></textarea>
+            </div>
+
+            <p class="editor-status" id="editor-status"></p>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">저장하기</button>
+              <button type="button" class="secondary-btn" id="cancel-editor-btn">취소</button>
+            </div>
+          </form>
+        </section>
+      </div>
     </div>
   </main>
 
