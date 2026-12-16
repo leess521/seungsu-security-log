@@ -102,26 +102,33 @@
       outline-offset: 2px;
     }
     .secret-admin-btn {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      z-index: 30;
+      width: 24px;
+      height: 24px;
+      padding: 0;
       background-color: transparent;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 4px 6px;
-      font-size: 14px;
+      border: none;
+      border-radius: 50%;
+      font-size: 11px;
       line-height: 1;
       cursor: pointer;
-      opacity: 0.55;
+      opacity: 0.16;
+      filter: grayscale(1);
     }
     .secret-admin-btn:hover,
     .secret-admin-btn:focus-visible {
-      opacity: 1;
-      background-color: #f3f4f6;
+      opacity: 0.75;
+      filter: none;
       outline: 2px solid #2563eb;
       outline-offset: 2px;
     }
     .secret-admin-btn[aria-pressed="true"] {
-      opacity: 1;
+      opacity: 0.65;
+      filter: none;
       background-color: #dcfce7;
-      border-color: #86efac;
     }
     button.status-badge {
       border: none;
@@ -509,7 +516,6 @@
       <button type="button" class="nav-tab-btn" id="tab-archive-btn" aria-pressed="false">아카이빙</button>
       <a href="#scope-policy-box" class="nav-tab-btn">공개범위</a>
       <button type="button" class="status-badge admin-only" id="autosave-settings-btn" hidden>자동저장 설정</button>
-      <button type="button" class="secret-admin-btn" id="secret-admin-btn" title="관리자 모드 전환" aria-label="관리자 모드 전환" aria-pressed="false">🔑</button>
       <button type="button" class="btn-primary admin-only" id="write-post-btn" hidden>+ 글쓰기</button>
     </nav>
   </header>
@@ -770,6 +776,8 @@
     <span>© 이승수 · 보안 학습 아카이빙</span>
     <span>개인 연락처 및 상세 주소 비공개</span>
   </footer>
+
+  <button type="button" class="secret-admin-btn" id="secret-admin-btn" title="관리자 모드 전환" aria-label="관리자 모드 전환" aria-pressed="false">🔑</button>
 
   <script src="./posts.js?v=20261216"></script>
   <script src="./script.js?v=20261216"></script>
