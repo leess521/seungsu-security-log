@@ -7,31 +7,21 @@
     strengths: [
       {
         title: "1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통, 위기 대응, 문제 해결)",
-        situation: "다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 음식 서비스 지연(한 테이블 당 20분 내에 서비스가 기준이었으나 그 이상 딜레이가 됨)이 발생했습니다.",
-        action: "주방 책임자로서 우선순위 기준을 세우고 협업이 필요한 파트의 경우 동선 최적화 및 전처리 작업량을 피크 시간대에 맞게 조절(기존 준비량에서 피크타임 대비 30% 증량하여 작업)하였습니다. 또한 예약자 현황에 맞춰 당일 서비스 특이사항을 체크하여 매일 서비스타임 시작 전 미팅을 통해 오퍼레이션이 원활할 수 있게 조율 하였습니다.",
-        result: "조리 동선이 정비되어 음식 서비스 흐름이 안정(20분 내로 모든 테이블 음식이 서비스)되었고, 전처리 작업량 기준 재확립으로 피크 타임 주방 근무 직원의 업무 가중화가 해결 되었습니다.",
-        evidence: "10년간의 주방 경력과 책임자 실무 경험"
+        body: "상황: 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 음식 서비스 지연(한 테이블 당 20분 내에 서비스가 기준이었으나 그 이상 딜레이가 됨)이 발생했습니다.\n행동: 주방 책임자로서 우선순위 기준을 세우고 협업이 필요한 파트의 경우 동선 최적화 및 전처리 작업량을 피크 시간대에 맞게 조절(기존 준비량에서 피크타임 대비 30% 증량하여 작업)하였습니다. 또한 예약자 현황에 맞춰 당일 서비스 특이사항을 체크하여 매일 서비스타임 시작 전 미팅을 통해 오퍼레이션이 원활할 수 있게 조율 하였습니다.\n결과: 조리 동선이 정비되어 음식 서비스 흐름이 안정(20분 내로 모든 테이블 음식이 서비스)되었고, 전처리 작업량 기준 재확립으로 피크 타임 주방 근무 직원의 업무 가중화가 해결 되었습니다.\n근거: 10년간의 주방 경력과 책임자 실무 경험"
       },
       {
         title: "2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증, 기록화)",
-        situation: "IT 비전공 상태에서 정보보안 기초와 네트워크 기본 개념, 리눅스 활용법 등 기본적인 내용들의 전문성을 확립해야 했습니다.",
-        action: "수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 이동 시간과 쉬는 시간, 식사 시간까지 알뜰하게 활용하여 반복 학습 하였습니다.",
-        result: "1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%·최종 평가 100%)와 2주차 네트워크, 서브네팅(85.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 196문항 기준 평균 정답률 83.7%를 달성했습니다.",
-        evidence: "주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록"
+        body: "상황: IT 비전공 상태에서 정보보안 기초와 네트워크 기본 개념, 리눅스 활용법 등 기본적인 내용들의 전문성을 확립해야 했습니다.\n행동: 수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 이동 시간과 쉬는 시간, 식사 시간까지 알뜰하게 활용하여 반복 학습 하였습니다.\n결과: 1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%·최종 평가 100%)와 2주차 네트워크, 서브네팅(85.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 196문항 기준 평균 정답률 83.7%를 달성했습니다.\n근거: 주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록"
       },
       {
         title: "3. 반복 훈련을 통한 기본기 축적 (장기 지속력, 디테일)",
-        situation: "단기간에 눈에 띄는 성과가 나기 어려운 기술, 기초 역량 훈련 과정의 반복으로 꾸준함의 중요성을 깨닫게 됨.",
-        action: "중학교 시절 클래식 트럼펫 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.",
-        result: "흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.",
-        evidence: "장기 수련 경험과 주간 단위 학습·복기 기록 지속"
+        body: "상황: 단기간에 눈에 띄는 성과가 나기 어려운 기술, 기초 역량 훈련 과정의 반복으로 꾸준함의 중요성을 깨닫게 됨.\n행동: 중학교 시절 클래식 트럼펫 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.\n결과: 흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.\n근거: 장기 수련 경험과 주간 단위 학습·복기 기록 지속"
       }
     ]
   };
 
-  // 복습 전 범위 100문제 풀 (1~5주차 각 20문항)
+  // 1~5주차 복습 전 범위 100문항 풀
   const QUIZ_BANK_100 = [
-    // 1주차 (1~20)
     { id: 1, week: 1, q: "정보보안 3대 요소(CIA) 중 인가되지 않은 노출을 막는 성질은?", opts: ["기밀성", "무결성", "가용성", "부인방지"], ans: 0, exp: "기밀성은 허가된 대상만 정보에 접근하도록 보장합니다." },
     { id: 2, week: 1, q: "전송·저장 중 데이터 위·변조 없이 정확성을 유지하는 성질은?", opts: ["기밀성", "무결성", "가용성", "식별성"], ans: 1, exp: "무결성은 데이터의 정확성과 완전성을 뜻합니다." },
     { id: 3, week: 1, q: "인가된 사용자가 제때 정보와 시스템에 접근할 수 있게 하는 요소는?", opts: ["기밀성", "무결성", "가용성", "책임추적성"], ans: 2, exp: "가용성은 서비스의 지속적인 접근 가능성을 의미합니다." },
@@ -52,8 +42,6 @@
     { id: 18, week: 1, q: "행위자를 로그 등으로 추적할 수 있게 하는 보안 성질은?", opts: ["책임추적성", "가용성", "압축성", "휘발성"], ans: 0, exp: "누가 어떤 행동을 했는지 추적할 수 있는 성질이 책임추적성입니다." },
     { id: 19, week: 1, q: "10진수 100을 2진수로 변환한 것은?", opts: ["1100100", "1010100", "1110100", "1100010"], ans: 0, exp: "64 + 32 + 4 = 100 → 1100100(2)입니다." },
     { id: 20, week: 1, q: "제로 트러스트에서 정책 결정과 접근 제어를 담당하는 핵심 지점은?", opts: ["PDP(정책 결정)와 PEP(정책 집행)", "허브와 리피터", "모니터", "모뎀"], ans: 0, exp: "접근 요청을 판단하는 PDP와 실제 차단/허용을 수행하는 PEP입니다." },
-
-    // 2주차 (21~40)
     { id: 21, week: 2, q: "전송 계층(4계층)의 프로토콜 데이터 단위(PDU)는?", opts: ["프레임", "패킷", "세그먼트", "비트"], ans: 2, exp: "4계층 PDU는 세그먼트(TCP)/데이터그램(UDP)입니다." },
     { id: 22, week: 2, q: "네트워크 계층(3계층)의 주요 주소와 PDU는?", opts: ["MAC·프레임", "IP·패킷", "포트·세그먼트", "도메인·비트"], ans: 1, exp: "3계층은 IP 주소 기반 경로 설정을 하며 PDU는 패킷입니다." },
     { id: 23, week: 2, q: "상위 데이터가 하위 계층으로 내려가며 헤더가 붙는 과정은?", opts: ["캡슐화", "역캡슐화", "프래그멘테이션", "해제"], ans: 0, exp: "각 계층의 제어 정보가 추가되는 과정을 캡슐화라 합니다." },
@@ -74,8 +62,6 @@
     { id: 38, week: 2, q: "브로드캐스트 도메인을 논리적으로 분리하는 기술은?", opts: ["VLAN", "ARP", "DNS", "DHCP"], ans: 0, exp: "VLAN은 물리 스위치 포트를 논리 그룹으로 나눠 브로드캐스트 도메인을 분리합니다." },
     { id: 39, week: 2, q: "비트(0, 1) 물리 신호를 전송하는 계층은?", opts: ["1계층 물리 계층", "2계층 데이터 링크", "3계층 네트워크", "5계층 세션"], ans: 0, exp: "1계층은 물리 매체 위 비트 신호 전송을 담당합니다." },
     { id: 40, week: 2, q: "255.255.255.252의 CIDR 표기는?", opts: ["/28", "/29", "/30", "/31"], ans: 2, exp: "252(11111100)이므로 24 + 6 = /30입니다." },
-
-    // 3주차 (41~60)
     { id: 41, week: 3, q: "목적지 MAC이 테이블에 없을 때 스위치가 취하는 동작은?", opts: ["드롭", "플러딩", "라우팅", "NAT"], ans: 1, exp: "미등록 유니캐스트는 수신 포트를 뺀 같은 VLAN 포트로 플러딩합니다." },
     { id: 42, week: 3, q: "출발지 MAC과 수신 포트를 테이블에 기록하는 동작은?", opts: ["러닝(Learning)", "에이징", "필터링", "블로킹"], ans: 0, exp: "수신 프레임 출발지 MAC을 학습하는 과정이 Learning입니다." },
     { id: 43, week: 3, q: "802.1Q VLAN 태그의 길이는?", opts: ["2바이트", "4바이트", "8바이트", "16바이트"], ans: 1, exp: "802.1Q 태그는 4바이트입니다." },
@@ -96,8 +82,6 @@
     { id: 58, week: 3, q: "STP에서 실제 프레임 전달과 MAC 학습을 하는 상태는?", opts: ["Forwarding", "Blocking", "Listening", "Disabled"], ans: 0, exp: "Forwarding 상태에서만 정상 전달과 MAC 학습이 동작합니다." },
     { id: 59, week: 3, q: "트렁크 양단 Native VLAN 불일치 시 생길 수 있는 문제는?", opts: ["트래픽 섞임 및 연결 경고/보안 문제", "IPv6 비활성화", "MAC 64비트화", "DHCP 삭제"], ans: 0, exp: "Native VLAN이 다르면 비태그 프레임 해석 오류가 날 수 있습니다." },
     { id: 60, week: 3, q: "Cisco IOS 특권 모드 진입 명령어는?", opts: ["enable", "configure terminal", "show ip route", "ping"], ans: 0, exp: "`enable` 입력 시 특권 모드(`#`)로 전환됩니다." },
-
-    // 4주차 (61~80)
     { id: 61, week: 4, q: "여러 물리 링크를 하나의 논리 링크로 묶는 기술은?", opts: ["이더채널(EtherChannel)", "ARP 스푸핑", "Telnet", "SNMPv1"], ans: 0, exp: "이더채널은 다중 링크를 단일 논리 링크로 묶어 대역폭과 이중화를 제공합니다." },
     { id: 62, week: 4, q: "IEEE 표준 이더채널 협상 프로토콜은?", opts: ["LACP", "PAgP", "VTP", "CDP"], ans: 0, exp: "LACP는 IEEE 표준, PAgP는 시스코 독점 프로토콜입니다." },
     { id: 63, week: 4, q: "LACP에서 양쪽 모두 능동적으로 협상을 시작하는 조합은?", opts: ["Active - Active", "Passive - Passive", "On - Passive", "Desirable - Off"], ans: 0, exp: "최소 한쪽이 Active여야 LACP 협상이 시작됩니다." },
@@ -118,8 +102,6 @@
     { id: 78, week: 4, q: "라우터가 최장 일치(Longest Prefix Match)를 따르는 이유는?", opts: ["더 구체적인 경로를 우선 선택하기 위해", "항상 기본경로 우선", "랜덤 분산", "IP 삭제"], ans: 0, exp: "서브넷 마스크가 가장 긴(구체적인) 경로를 선택합니다." },
     { id: 79, week: 4, q: "10.1.4.130/25의 브로드캐스트 주소는?", opts: ["10.1.4.127", "10.1.4.255", "10.1.5.127", "10.1.4.191"], ans: 1, exp: "/25의 128~255 블록 브로드캐스트는 10.1.4.255입니다." },
     { id: 80, week: 4, q: "VLAN 목록과 포트 상태를 확인하는 명령어는?", opts: ["show vlan brief", "show ip nat translations", "show crypto ipsec sa", "debug ip icmp"], ans: 0, exp: "`show vlan brief`로 VLAN과 포트를 확인합니다." },
-
-    // 5주차 (81~100)
     { id: 81, week: 5, q: "Standard ACL 번호 범위로 옳은 것은?", opts: ["1~99 및 1300~1999", "100~199 및 2000~2699", "10~20만", "8000~9000"], ans: 0, exp: "Standard ACL은 1~99와 1300~1999 범위입니다." },
     { id: 82, week: 5, q: "Extended ACL 번호 범위로 옳은 것은?", opts: ["100~199 및 2000~2699", "1~99만", "10~50", "500~600"], ans: 0, exp: "Extended ACL은 100~199와 2000~2699 범위입니다." },
     { id: 83, week: 5, q: "출발지 IP만 보는 Standard ACL은 보통 어디에 가깝게 두는가?", opts: ["목적지(Destination) 근처", "콘솔 포트", "루프백만", "전원부"], ans: 0, exp: "목적지 가까이 배치해야 다른 경로 차단을 줄일 수 있습니다." },
@@ -142,37 +124,477 @@
     { id: 100, week: 5, q: "ESP가 AH와 다른 핵심 차이점은?", opts: ["ESP는 페이로드 암호화를 지원함", "AH가 암호화 지원", "ESP는 무결성 미지원", "L2 전용"], ans: 0, exp: "ESP는 페이로드 암호화를 지원하며 AH는 암호화가 없습니다." }
   ];
 
+  let posts = loadPosts();
+  let prologueData = loadPrologue();
   let currentWeek = "all";
   let searchQuery = "";
+  let activePostId = null;
+  let editingPostId = null;
+  let isAdminMode = false;
   let allStrengthsExpanded = true;
   let currentMiniQuestion = null;
   let miniCorrectCount = 0;
 
-  // 미니 퀴즈 위젯(#mini-quiz-section) 안에서만 작게 터지는 폭죽
+  function loadPosts() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_POSTS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return Array.isArray(window.INITIAL_POSTS) ? [...window.INITIAL_POSTS] : [];
+  }
+
+  function savePosts() {
+    try {
+      localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+    } catch (e) {}
+  }
+
+  function loadPrologue() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_PROLOGUE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.strengths) && parsed.strengths.length === 3) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_PROLOGUE));
+  }
+
+  function savePrologue() {
+    try {
+      localStorage.setItem(STORAGE_KEY_PROLOGUE, JSON.stringify(prologueData));
+    } catch (e) {}
+  }
+
+  function updateStats() {
+    const avgEl = document.getElementById("avg-accuracy");
+    const totalQEl = document.getElementById("total-questions");
+    const totalPEl = document.getElementById("total-posts");
+
+    let sumCorrect = 0;
+    let sumTotal = 0;
+    let scoreCount = 0;
+    let sumAccuracy = 0;
+
+    posts.forEach(function (post) {
+      const c = Number(post.correct);
+      const t = Number(post.total);
+      if (Number.isFinite(c) && Number.isFinite(t) && t > 0) {
+        sumCorrect += c;
+        sumTotal += t;
+        sumAccuracy += (c / t) * 100;
+        scoreCount += 1;
+      }
+    });
+
+    if (avgEl) avgEl.textContent = (scoreCount > 0 ? (sumAccuracy / scoreCount).toFixed(1) : "0.0") + "%";
+    if (totalQEl) totalQEl.textContent = sumCorrect + " / " + sumTotal;
+    if (totalPEl) totalPEl.textContent = posts.length + "건";
+  }
+
+  function renderCategories() {
+    const listEl = document.getElementById("category-list");
+    if (!listEl) return;
+
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    posts.forEach(function (post) {
+      const w = Number(post.week);
+      if (counts[w] !== undefined) counts[w] += 1;
+    });
+
+    const items = [
+      { key: "all", label: "전체보기", count: posts.length },
+      { key: "1", label: "1주차", count: counts[1] },
+      { key: "2", label: "2주차", count: counts[2] },
+      { key: "3", label: "3주차", count: counts[3] },
+      { key: "4", label: "4주차", count: counts[4] },
+      { key: "5", label: "5주차", count: counts[5] },
+      { key: "6", label: "6주차", count: counts[6] }
+    ];
+
+    listEl.innerHTML = "";
+    items.forEach(function (item) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat-btn" + (currentWeek === item.key ? " active" : "");
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = item.label;
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "cat-count";
+      countSpan.textContent = String(item.count);
+
+      btn.appendChild(labelSpan);
+      btn.appendChild(countSpan);
+      btn.addEventListener("click", function () {
+        currentWeek = item.key;
+        showListView();
+        renderCategories();
+        renderPosts();
+      });
+
+      li.appendChild(btn);
+      listEl.appendChild(li);
+    });
+  }
+
+  function renderPrologue() {
+    const introEl = document.getElementById("prologue-intro-text");
+    const accEl = document.getElementById("prologue-accordion");
+    const toggleAllBtn = document.getElementById("toggle-all-strengths-btn");
+    if (!accEl) return;
+
+    if (introEl) introEl.textContent = prologueData.intro || DEFAULT_PROLOGUE.intro;
+    if (toggleAllBtn) {
+      toggleAllBtn.textContent = allStrengthsExpanded ? "전체 접기 ▲" : "전체 펼치기 ▼";
+      toggleAllBtn.setAttribute("aria-expanded", String(allStrengthsExpanded));
+    }
+
+    accEl.innerHTML = "";
+    prologueData.strengths.forEach(function (item) {
+      const card = document.createElement("div");
+      card.className = "acc-card";
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "acc-trigger";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.textContent = item.title;
+
+      const arrowSpan = document.createElement("span");
+      arrowSpan.className = "acc-arrow";
+      arrowSpan.textContent = allStrengthsExpanded ? "▲" : "▼";
+
+      trigger.appendChild(titleSpan);
+      trigger.appendChild(arrowSpan);
+
+      const bodyDiv = document.createElement("div");
+      bodyDiv.className = "acc-body";
+      bodyDiv.textContent = item.body;
+      bodyDiv.hidden = !allStrengthsExpanded;
+
+      trigger.addEventListener("click", function () {
+        const nextOpen = bodyDiv.hidden;
+        bodyDiv.hidden = !nextOpen;
+        arrowSpan.textContent = nextOpen ? "▲" : "▼";
+      });
+
+      card.appendChild(trigger);
+      card.appendChild(bodyDiv);
+      accEl.appendChild(card);
+    });
+  }
+
+  function renderPosts() {
+    const listEl = document.getElementById("post-list");
+    const headingEl = document.getElementById("board-heading");
+    const countEl = document.getElementById("post-count-label");
+    if (!listEl) return;
+
+    if (headingEl) headingEl.textContent = currentWeek === "all" ? "전체보기" : currentWeek + "주차 학습 기록";
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = posts.filter(function (post) {
+      const weekOk = currentWeek === "all" || String(post.week) === String(currentWeek);
+      if (!weekOk) return false;
+      if (!q) return true;
+      const bodyText = Array.isArray(post.content) ? post.content.join(" ") : (post.content || "");
+      const hay = [post.title || "", post.summary || "", post.topic || "", bodyText].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (countEl) countEl.textContent = filtered.length + "개의 글";
+    listEl.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "조건에 맞는 학습 기록이 없습니다.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (post) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "post-row";
+
+      const meta = document.createElement("div");
+      meta.className = "post-row-meta";
+
+      const weekBadge = document.createElement("span");
+      weekBadge.className = "cat-badge";
+      weekBadge.textContent = post.week + "주차";
+      meta.appendChild(weekBadge);
+
+      if (post.topic) {
+        const subBadge = document.createElement("span");
+        subBadge.className = "subtopic-badge";
+        subBadge.textContent = post.topic;
+        meta.appendChild(subBadge);
+      }
+
+      if (Number(post.total) > 0) {
+        const pct = ((Number(post.correct) / Number(post.total)) * 100).toFixed(1);
+        const scoreBadge = document.createElement("span");
+        scoreBadge.className = "score-badge";
+        scoreBadge.textContent = post.correct + "/" + post.total + " (" + pct + "%)";
+        meta.appendChild(scoreBadge);
+      }
+
+      const dateSpan = document.createElement("span");
+      dateSpan.textContent = post.date || "";
+      meta.appendChild(dateSpan);
+
+      const titleH3 = document.createElement("h3");
+      titleH3.className = "post-row-title";
+      titleH3.textContent = post.title;
+
+      const summaryP = document.createElement("p");
+      summaryP.className = "post-row-summary";
+      summaryP.textContent = post.summary || "";
+
+      btn.appendChild(meta);
+      btn.appendChild(titleH3);
+      btn.appendChild(summaryP);
+      btn.addEventListener("click", function () {
+        openPostReader(post.id);
+      });
+
+      listEl.appendChild(btn);
+    });
+  }
+
+  function showListView() {
+    const boardSec = document.getElementById("board-section");
+    const readerSec = document.getElementById("reader-section");
+    const editorSec = document.getElementById("editor-section");
+    if (boardSec) boardSec.hidden = false;
+    if (readerSec) readerSec.hidden = true;
+    if (editorSec) editorSec.hidden = true;
+  }
+
+  function openPostReader(postId) {
+    const target = posts.find(function (p) { return p.id === postId; });
+    if (!target) return;
+    activePostId = target.id;
+
+    const boardSec = document.getElementById("board-section");
+    const readerSec = document.getElementById("reader-section");
+    const editorSec = document.getElementById("editor-section");
+    if (boardSec) boardSec.hidden = true;
+    if (editorSec) editorSec.hidden = true;
+    if (readerSec) readerSec.hidden = false;
+
+    const badgesEl = document.getElementById("reader-badges");
+    const titleEl = document.getElementById("reader-title");
+    const dateEl = document.getElementById("reader-date");
+    const bodyEl = document.getElementById("reader-body");
+    const adminActionsEl = document.getElementById("reader-admin-actions");
+
+    if (badgesEl) {
+      badgesEl.innerHTML = '<span class="cat-badge">' + target.week + "주차</span>";
+      if (target.topic) {
+        badgesEl.innerHTML += '<span class="subtopic-badge">' + target.topic + "</span>";
+      }
+      if (Number(target.total) > 0) {
+        const pct = ((Number(target.correct) / Number(target.total)) * 100).toFixed(1);
+        badgesEl.innerHTML += '<span class="score-badge">' + target.correct + "/" + target.total + " (" + pct + "%)</span>";
+      }
+    }
+    if (titleEl) titleEl.textContent = target.title;
+    if (dateEl) dateEl.textContent = "작성일: " + (target.date || "");
+    if (bodyEl) {
+      bodyEl.textContent = Array.isArray(target.content) ? target.content.join("\n\n") : (target.content || "");
+    }
+    if (adminActionsEl) adminActionsEl.hidden = !isAdminMode;
+
+    readerSec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function openPostEditor(existingPost) {
+    editingPostId = existingPost ? existingPost.id : null;
+    const boardSec = document.getElementById("board-section");
+    const readerSec = document.getElementById("reader-section");
+    const editorSec = document.getElementById("editor-section");
+    const headingEl = document.getElementById("editor-heading");
+    const statusEl = document.getElementById("editor-status");
+
+    if (boardSec) boardSec.hidden = true;
+    if (readerSec) readerSec.hidden = true;
+    if (editorSec) editorSec.hidden = false;
+    if (statusEl) statusEl.textContent = "";
+
+    const weekInput = document.getElementById("post-week");
+    const topicInput = document.getElementById("post-topic");
+    const titleInput = document.getElementById("post-title");
+    const dateInput = document.getElementById("post-date");
+    const correctInput = document.getElementById("post-correct");
+    const totalInput = document.getElementById("post-total");
+    const summaryInput = document.getElementById("post-summary");
+    const contentInput = document.getElementById("post-content");
+
+    if (existingPost) {
+      if (headingEl) headingEl.textContent = "학습 기록 수정";
+      if (weekInput) weekInput.value = String(existingPost.week || 5);
+      if (topicInput) topicInput.value = existingPost.topic || "";
+      if (titleInput) titleInput.value = existingPost.title || "";
+      if (dateInput) dateInput.value = existingPost.date || new Date().toISOString().slice(0, 10);
+      if (correctInput) correctInput.value = String(existingPost.correct || 0);
+      if (totalInput) totalInput.value = String(existingPost.total || 0);
+      if (summaryInput) summaryInput.value = existingPost.summary || "";
+      if (contentInput) {
+        contentInput.value = Array.isArray(existingPost.content) ? existingPost.content.join("\n\n") : (existingPost.content || "");
+      }
+    } else {
+      if (headingEl) headingEl.textContent = "새 학습 기록 작성";
+      if (weekInput) weekInput.value = currentWeek !== "all" ? String(currentWeek) : "5";
+      if (topicInput) topicInput.value = "";
+      if (titleInput) titleInput.value = "";
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+      if (correctInput) correctInput.value = "0";
+      if (totalInput) totalInput.value = "0";
+      if (summaryInput) summaryInput.value = "";
+      if (contentInput) contentInput.value = "";
+    }
+
+    editorSec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleSavePost(event) {
+    event.preventDefault();
+    const week = Number(document.getElementById("post-week").value) || 5;
+    const topic = document.getElementById("post-topic").value.trim();
+    const title = document.getElementById("post-title").value.trim();
+    const date = document.getElementById("post-date").value || new Date().toISOString().slice(0, 10);
+    const correct = Math.max(0, Number(document.getElementById("post-correct").value) || 0);
+    const total = Math.max(0, Number(document.getElementById("post-total").value) || 0);
+    const summary = document.getElementById("post-summary").value.trim();
+    const rawContent = document.getElementById("post-content").value.trim();
+    const statusEl = document.getElementById("editor-status");
+
+    if (!title) {
+      if (statusEl) statusEl.textContent = "제목을 입력해 주세요.";
+      return;
+    }
+
+    const contentArr = rawContent ? rawContent.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+
+    if (editingPostId) {
+      posts = posts.map(function (p) {
+        if (p.id !== editingPostId) return p;
+        return Object.assign({}, p, {
+          week: week,
+          topic: topic,
+          title: title,
+          date: date,
+          correct: correct,
+          total: total,
+          summary: summary,
+          content: contentArr
+        });
+      });
+    } else {
+      posts.unshift({
+        id: "post-" + Date.now(),
+        week: week,
+        topic: topic,
+        title: title,
+        date: date,
+        correct: correct,
+        total: total,
+        summary: summary,
+        content: contentArr
+      });
+    }
+
+    savePosts();
+    updateStats();
+    renderCategories();
+    renderPosts();
+    showListView();
+  }
+
+  function applyAdminMode(nextState) {
+    isAdminMode = Boolean(nextState);
+    const editProBtn = document.getElementById("edit-prologue-btn");
+    const adminActionsEl = document.getElementById("reader-admin-actions");
+    const secretBtn = document.getElementById("secret-admin-btn");
+    if (editProBtn) editProBtn.hidden = !isAdminMode;
+    if (adminActionsEl) adminActionsEl.hidden = !isAdminMode;
+    if (secretBtn) secretBtn.title = isAdminMode ? "관리자 모드 활성" : "관리자 모드 전환";
+  }
+
+  function openPrologueEditor() {
+    const viewEl = document.getElementById("prologue-view");
+    const editorEl = document.getElementById("prologue-editor");
+    const fieldsEl = document.getElementById("prologue-editor-fields");
+    if (!viewEl || !editorEl || !fieldsEl) return;
+
+    viewEl.hidden = true;
+    editorEl.hidden = false;
+    fieldsEl.innerHTML = "";
+
+    prologueData.strengths.forEach(function (item, idx) {
+      const block = document.createElement("div");
+      block.className = "pro-edit-block";
+
+      const titleInp = document.createElement("input");
+      titleInp.type = "text";
+      titleInp.value = item.title;
+      titleInp.dataset.index = String(idx);
+      titleInp.dataset.field = "title";
+
+      const bodyArea = document.createElement("textarea");
+      bodyArea.rows = 5;
+      bodyArea.value = item.body;
+      bodyArea.dataset.index = String(idx);
+      bodyArea.dataset.field = "body";
+
+      block.appendChild(titleInp);
+      block.appendChild(bodyArea);
+      fieldsEl.appendChild(block);
+    });
+  }
+
+  function savePrologueEditor() {
+    const fieldsEl = document.getElementById("prologue-editor-fields");
+    const viewEl = document.getElementById("prologue-view");
+    const editorEl = document.getElementById("prologue-editor");
+    if (!fieldsEl) return;
+
+    fieldsEl.querySelectorAll("[data-index]").forEach(function (el) {
+      const idx = Number(el.dataset.index);
+      const field = el.dataset.field;
+      if (prologueData.strengths[idx] && field) {
+        prologueData.strengths[idx][field] = el.value;
+      }
+    });
+
+    savePrologue();
+    renderPrologue();
+    if (editorEl) editorEl.hidden = true;
+    if (viewEl) viewEl.hidden = false;
+  }
+
+  // 위젯 내부 폭죽
   function launchWidgetFireworks() {
     const widget = document.getElementById("mini-quiz-section");
     if (!widget) return;
 
-    const computedPos = window.getComputedStyle(widget).position;
-    if (computedPos === "static") {
-      widget.style.position = "relative";
-    }
-    widget.style.overflow = "hidden";
-
-    const oldCanvas = document.getElementById("mini-quiz-fireworks-canvas");
+    const oldCanvas = widget.querySelector(".quiz-firework-canvas");
     if (oldCanvas) oldCanvas.remove();
 
     const canvas = document.createElement("canvas");
-    canvas.id = "mini-quiz-fireworks-canvas";
+    canvas.className = "quiz-firework-canvas";
     canvas.width = Math.max(widget.clientWidth, 120);
     canvas.height = Math.max(widget.clientHeight, 120);
-    canvas.style.position = "absolute";
-    canvas.style.left = "0";
-    canvas.style.top = "0";
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.pointerEvents = "none";
-    canvas.style.zIndex = "5";
     widget.appendChild(canvas);
 
     const ctx = canvas.getContext("2d");
@@ -181,41 +603,38 @@
     const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#eab308"];
     const particles = [];
 
-    function addBurst(x, y) {
-      for (let i = 0; i < 24; i++) {
-        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
-        const speed = 1.2 + Math.random() * 3.2;
+    function burst(x, y) {
+      for (let i = 0; i < 20; i++) {
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.1 + Math.random() * 2.8;
         particles.push({
           x: x,
           y: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          size: 2 + Math.random() * 2.5,
+          size: 2 + Math.random() * 2,
           color: colors[Math.floor(Math.random() * colors.length)],
           gravity: 0.08
         });
       }
     }
 
-    addBurst(canvas.width * 0.3, canvas.height * 0.35);
-    addBurst(canvas.width * 0.7, canvas.height * 0.35);
+    burst(canvas.width * 0.3, canvas.height * 0.35);
+    burst(canvas.width * 0.7, canvas.height * 0.35);
 
     let frame = 0;
     function step() {
       frame += 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (frame === 10) {
-        addBurst(canvas.width * 0.5, canvas.height * 0.5);
-      }
+      if (frame === 10) burst(canvas.width * 0.5, canvas.height * 0.5);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
         p.vy += p.gravity;
-        p.alpha -= 0.028;
+        p.alpha -= 0.03;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -229,7 +648,7 @@
         ctx.restore();
       }
 
-      if (particles.length > 0 && frame < 75) {
+      if (particles.length > 0 && frame < 70) {
         requestAnimationFrame(step);
       } else {
         canvas.remove();
@@ -239,84 +658,30 @@
     requestAnimationFrame(step);
   }
 
-  function ensureMiniQuizWidget() {
-    if (document.getElementById("mini-quiz-section")) return;
-
-    const categoryCard = document.getElementById("category-list")
-      ? document.getElementById("category-list").closest(".card, section")
-      : null;
-    const parentTarget = categoryCard && categoryCard.parentElement
-      ? categoryCard.parentElement
-      : document.querySelector("aside.sidebar, aside, .sidebar");
-    if (!parentTarget) return;
-
-    const sec = document.createElement("section");
-    sec.id = "mini-quiz-section";
-    sec.className = categoryCard ? categoryCard.className : "card";
-    sec.style.marginTop = "16px";
-    sec.style.padding = "14px";
-    sec.style.position = "relative";
-    sec.style.overflow = "hidden";
-
-    sec.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
-        '<strong style="font-size:13px;">미니 퀴즈 (1문항)</strong>' +
-        '<span id="mini-quiz-tag" style="font-size:11px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:700;">100문항 랜덤</span>' +
-      '</div>' +
-      '<div id="mini-quiz-streak" style="font-size:11px;color:#6b7280;margin-bottom:8px;">전 범위 100문항 중 랜덤 출제 · 정답 0회</div>' +
-      '<div id="mini-quiz-body"></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' +
-        '<button type="button" class="btn-primary" id="mini-quiz-check-btn">정답 확인</button>' +
-        '<button type="button" class="btn-secondary" id="mini-quiz-next-btn">다음 랜덤 문제</button>' +
-      '</div>' +
-      '<div id="mini-quiz-feedback" style="display:none;margin-top:8px;padding:8px;border-radius:8px;font-size:12px;"></div>';
-
-    if (categoryCard && categoryCard.nextSibling) {
-      parentTarget.insertBefore(sec, categoryCard.nextSibling);
-    } else {
-      parentTarget.appendChild(sec);
-    }
-  }
-
   function pickNextMiniQuestion() {
-    ensureMiniQuizWidget();
     const idx = Math.floor(Math.random() * QUIZ_BANK_100.length);
     currentMiniQuestion = QUIZ_BANK_100[idx];
 
     const tagEl = document.getElementById("mini-quiz-tag");
-    if (tagEl) {
-      tagEl.textContent = currentMiniQuestion.week + "주차 · #" + currentMiniQuestion.id;
-    }
-
-    const fbEl = document.getElementById("mini-quiz-feedback");
-    if (fbEl) {
-      fbEl.style.display = "none";
-      fbEl.textContent = "";
-    }
-
     const bodyEl = document.getElementById("mini-quiz-body");
-    if (!bodyEl) return;
-    bodyEl.innerHTML = "";
+    const fbEl = document.getElementById("mini-quiz-feedback");
 
+    if (tagEl) tagEl.textContent = currentMiniQuestion.week + "주차 · #" + currentMiniQuestion.id;
+    if (fbEl) fbEl.textContent = "";
+    if (!bodyEl) return;
+
+    bodyEl.innerHTML = "";
     const qP = document.createElement("p");
-    qP.style.margin = "0 0 8px 0";
-    qP.style.fontSize = "13px";
-    qP.style.fontWeight = "700";
+    qP.className = "quiz-question";
     qP.textContent = currentMiniQuestion.q;
     bodyEl.appendChild(qP);
 
     const optsWrap = document.createElement("div");
-    optsWrap.style.display = "flex";
-    optsWrap.style.flexDirection = "column";
-    optsWrap.style.gap = "5px";
+    optsWrap.className = "quiz-options";
 
     currentMiniQuestion.opts.forEach(function (optText, optIdx) {
       const label = document.createElement("label");
-      label.style.display = "flex";
-      label.style.alignItems = "flex-start";
-      label.style.gap = "6px";
-      label.style.fontSize = "12px";
-      label.style.cursor = "pointer";
+      label.className = "quiz-opt-label";
 
       const radio = document.createElement("input");
       radio.type = "radio";
@@ -342,416 +707,24 @@
     if (!fbEl) return;
 
     if (!selected) {
-      fbEl.style.display = "block";
-      fbEl.style.backgroundColor = "#fef2f2";
-      fbEl.style.color = "#7f1d1d";
-      fbEl.textContent = "보기를 먼저 선택해 주세요.";
+      fbEl.textContent = "보기를 하나 선택해 주세요.";
       return;
     }
 
-    const chosenIdx = Number(selected.value);
-    if (chosenIdx === currentMiniQuestion.ans) {
+    const chosen = Number(selected.value);
+    if (chosen === currentMiniQuestion.ans) {
       miniCorrectCount += 1;
-      if (streakEl) {
-        streakEl.textContent = "전 범위 100문항 중 랜덤 출제 · 정답 " + miniCorrectCount + "회";
-      }
-      fbEl.style.display = "block";
-      fbEl.style.backgroundColor = "#ecfdf5";
-      fbEl.style.color = "#14532d";
+      if (streakEl) streakEl.textContent = "정답 " + miniCorrectCount + "회";
       fbEl.textContent = "정답입니다! " + currentMiniQuestion.exp;
       launchWidgetFireworks();
     } else {
-      fbEl.style.display = "block";
-      fbEl.style.backgroundColor = "#fef2f2";
-      fbEl.style.color = "#7f1d1d";
       fbEl.textContent =
-        "오답입니다. 정답은 " +
+        "오답입니다. 정답: " +
         (currentMiniQuestion.ans + 1) +
         ") " +
         currentMiniQuestion.opts[currentMiniQuestion.ans] +
         " — " +
         currentMiniQuestion.exp;
-    }
-  }
-
-  function loadPosts() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_POSTS);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      // 저장소 접근 제한 시 기본값 사용
-    }
-    return Array.isArray(window.INITIAL_POSTS) ? [...window.INITIAL_POSTS] : [];
-  }
-
-  function savePosts(posts) {
-    try {
-      localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
-    } catch (e) {
-      // 무시
-    }
-  }
-
-  function loadPrologue() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_PROLOGUE);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.strengths) && parsed.strengths.length === 3) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      // 무시
-    }
-    return JSON.parse(JSON.stringify(DEFAULT_PROLOGUE));
-  }
-
-  function savePrologue(data) {
-    try {
-      localStorage.setItem(STORAGE_KEY_PROLOGUE, JSON.stringify(data));
-    } catch (e) {
-      // 무시
-    }
-  }
-
-  let posts = loadPosts();
-  let prologueData = loadPrologue();
-
-  function enableKeyboardActivation(el, handler) {
-    if (!el) return;
-    el.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        handler(event);
-      }
-    });
-  }
-
-  function updateStats() {
-    const avgEl = document.getElementById("avg-accuracy");
-    const totalQEl = document.getElementById("total-questions");
-    const totalPEl = document.getElementById("total-posts");
-
-    let sumCorrect = 0;
-    let sumTotal = 0;
-    let scoreCount = 0;
-    let sumAccuracy = 0;
-
-    posts.forEach(function (post) {
-      const c = Number(post.correct);
-      const t = Number(post.total);
-      if (Number.isFinite(c) && Number.isFinite(t) && t > 0) {
-        sumCorrect += c;
-        sumTotal += t;
-        sumAccuracy += (c / t) * 100;
-        scoreCount += 1;
-      }
-    });
-
-    if (avgEl) {
-      const avg = scoreCount > 0 ? (sumAccuracy / scoreCount).toFixed(1) : "0.0";
-      avgEl.textContent = avg + "%";
-    }
-    if (totalQEl) {
-      totalQEl.textContent = sumCorrect + " / " + sumTotal;
-    }
-    if (totalPEl) {
-      totalPEl.textContent = posts.length + "건";
-    }
-  }
-
-  function renderCategories() {
-    const listEl = document.getElementById("category-list");
-    if (!listEl) return;
-
-    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-    posts.forEach(function (post) {
-      const w = Number(post.week);
-      if (counts[w] !== undefined) {
-        counts[w] += 1;
-      }
-    });
-
-    const items = [
-      { key: "all", label: "전체보기", count: posts.length },
-      { key: "1", label: "1주차", count: counts[1] },
-      { key: "2", label: "2주차", count: counts[2] },
-      { key: "3", label: "3주차", count: counts[3] },
-      { key: "4", label: "4주차", count: counts[4] },
-      { key: "5", label: "5주차", count: counts[5] },
-      { key: "6", label: "6주차", count: counts[6] }
-    ];
-
-    listEl.innerHTML = "";
-    items.forEach(function (item) {
-      const li = document.createElement("li");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "category-btn" + (currentWeek === item.key ? " active" : "");
-      btn.setAttribute("data-week", item.key);
-
-      const leftSpan = document.createElement("span");
-      leftSpan.textContent = item.label;
-
-      const rightSpan = document.createElement("span");
-      rightSpan.textContent = String(item.count);
-
-      btn.appendChild(leftSpan);
-      btn.appendChild(rightSpan);
-
-      const selectWeek = function () {
-        currentWeek = item.key;
-        renderCategories();
-        renderPosts();
-      };
-
-      btn.addEventListener("click", selectWeek);
-      enableKeyboardActivation(btn, selectWeek);
-
-      li.appendChild(btn);
-      listEl.appendChild(li);
-    });
-  }
-
-  function renderStrengths() {
-    const section = document.getElementById("prologue-section");
-    if (!section) return;
-
-    const existingItems = section.querySelectorAll(".strength-item");
-    existingItems.forEach(function (node) {
-      node.remove();
-    });
-
-    const toggleBtn = document.getElementById("toggle-all-strengths-btn");
-    if (toggleBtn) {
-      toggleBtn.textContent = allStrengthsExpanded ? "전체 접기 ▲" : "전체 펼치기 ▼";
-      toggleBtn.setAttribute("aria-expanded", String(allStrengthsExpanded));
-    }
-
-    prologueData.strengths.forEach(function (item, idx) {
-      const article = document.createElement("article");
-      article.className = "strength-item";
-
-      const headerRow = document.createElement("div");
-      headerRow.style.display = "flex";
-      headerRow.style.justifyContent = "space-between";
-      headerRow.style.alignItems = "center";
-      headerRow.style.gap = "8px";
-
-      const h3 = document.createElement("h3");
-      h3.className = "strength-title";
-      h3.style.margin = "0";
-      h3.textContent = item.title;
-
-      const singleToggle = document.createElement("button");
-      singleToggle.type = "button";
-      singleToggle.className = "btn-secondary";
-      singleToggle.textContent = allStrengthsExpanded ? "접기" : "펼치기";
-
-      const bodyWrap = document.createElement("div");
-      bodyWrap.style.marginTop = "8px";
-      bodyWrap.style.display = allStrengthsExpanded ? "block" : "none";
-
-      const fields = [
-        ["상황", item.situation],
-        ["행동", item.action],
-        ["결과", item.result],
-        ["근거", item.evidence]
-      ];
-
-      fields.forEach(function (pair) {
-        const p = document.createElement("p");
-        const strong = document.createElement("strong");
-        strong.textContent = pair[0] + ": ";
-        p.appendChild(strong);
-        p.appendChild(document.createTextNode(pair[1]));
-        bodyWrap.appendChild(p);
-      });
-
-      const toggleSingle = function () {
-        const isOpen = bodyWrap.style.display !== "none";
-        bodyWrap.style.display = isOpen ? "none" : "block";
-        singleToggle.textContent = isOpen ? "펼치기" : "접기";
-      };
-
-      singleToggle.addEventListener("click", toggleSingle);
-      enableKeyboardActivation(singleToggle, toggleSingle);
-
-      headerRow.appendChild(h3);
-      headerRow.appendChild(singleToggle);
-      article.appendChild(headerRow);
-      article.appendChild(bodyWrap);
-      section.appendChild(article);
-    });
-  }
-
-  function renderPosts() {
-    const container = document.getElementById("posts-container");
-    const postsSection = document.getElementById("posts-section");
-    if (!container) return;
-
-    const q = searchQuery.trim().toLowerCase();
-
-    const filtered = posts.filter(function (post) {
-      const weekMatch = currentWeek === "all" || String(post.week) === String(currentWeek);
-      if (!weekMatch) return false;
-      if (!q) return true;
-      const hay = [
-        post.title || "",
-        post.summary || "",
-        post.topic || "",
-        Array.isArray(post.content) ? post.content.join(" ") : (post.content || "")
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
-    });
-
-    if (postsSection) {
-      const countLabel = postsSection.querySelector("p");
-      if (countLabel) {
-        countLabel.textContent = filtered.length + "개의 글";
-      }
-    }
-
-    container.innerHTML = "";
-
-    if (filtered.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "post-summary";
-      empty.style.marginTop = "12px";
-      empty.textContent = "조건에 맞는 학습 기록이 없습니다.";
-      container.appendChild(empty);
-      return;
-    }
-
-    filtered.forEach(function (post) {
-      const article = document.createElement("article");
-      article.className = "post-card";
-      article.setAttribute("data-week", String(post.week));
-
-      const meta = document.createElement("div");
-      meta.className = "post-meta";
-
-      const accText =
-        post.total && Number(post.total) > 0
-          ? " · 성취도 " + post.correct + "/" + post.total + " (" + ((Number(post.correct) / Number(post.total)) * 100).toFixed(1) + "%)"
-          : "";
-
-      const leftMeta = document.createElement("span");
-      leftMeta.textContent = post.week + "주차 · " + (post.topic || "") + accText;
-
-      const rightMeta = document.createElement("span");
-      rightMeta.textContent = post.date || "";
-
-      meta.appendChild(leftMeta);
-      meta.appendChild(rightMeta);
-
-      const h3 = document.createElement("h3");
-      h3.className = "post-title";
-      h3.textContent = post.title;
-
-      const summary = document.createElement("p");
-      summary.className = "post-summary";
-      summary.textContent = post.summary;
-
-      const detailBox = document.createElement("div");
-      detailBox.style.display = "none";
-      detailBox.style.marginTop = "10px";
-      detailBox.style.paddingTop = "10px";
-      detailBox.style.borderTop = "1px solid #e5e7eb";
-      detailBox.style.fontSize = "14px";
-
-      const paragraphs = Array.isArray(post.content) ? post.content : [post.content || ""];
-      paragraphs.forEach(function (text) {
-        if (!text) return;
-        const p = document.createElement("p");
-        p.style.margin = "0 0 8px 0";
-        p.textContent = text;
-        detailBox.appendChild(p);
-      });
-
-      const toggleBtn = document.createElement("button");
-      toggleBtn.type = "button";
-      toggleBtn.className = "btn-secondary";
-      toggleBtn.style.marginTop = "10px";
-      toggleBtn.textContent = "본문 보기";
-
-      const toggleDetail = function () {
-        const open = detailBox.style.display !== "none";
-        detailBox.style.display = open ? "none" : "block";
-        toggleBtn.textContent = open ? "본문 보기" : "본문 접기";
-      };
-
-      toggleBtn.addEventListener("click", toggleDetail);
-      enableKeyboardActivation(toggleBtn, toggleDetail);
-
-      article.appendChild(meta);
-      article.appendChild(h3);
-      article.appendChild(summary);
-      article.appendChild(toggleBtn);
-      article.appendChild(detailBox);
-
-      container.appendChild(article);
-    });
-  }
-
-  function handleNewPost(isReview) {
-    const weekInput = prompt("주차 번호를 입력하세요 (1~6):", "5");
-    if (!weekInput) return;
-    const weekNum = parseInt(weekInput, 10);
-    if (!Number.isFinite(weekNum) || weekNum < 1 || weekNum > 6) return;
-
-    const titleInput = prompt("글 제목을 입력하세요:", (isReview ? "[복습] " : "[" + weekNum + "주차] ") + "학습 기록");
-    if (!titleInput) return;
-
-    const summaryInput = prompt("한 줄 요약을 입력하세요:", "핵심 개념 및 퀴즈 복기 정리");
-    if (summaryInput === null) return;
-
-    const contentInput = prompt("본문 내용을 입력하세요:", "");
-    if (contentInput === null) return;
-
-    const newPost = {
-      id: "post-" + Date.now(),
-      week: weekNum,
-      date: new Date().toISOString().slice(0, 10),
-      topic: isReview ? "복습 기록" : weekNum + "주차 학습",
-      title: titleInput.trim(),
-      summary: summaryInput.trim(),
-      correct: 0,
-      total: 0,
-      content: contentInput.trim() ? [contentInput.trim()] : []
-    };
-
-    posts.unshift(newPost);
-    savePosts(posts);
-    updateStats();
-    renderCategories();
-    renderPosts();
-  }
-
-  function handleEditPrologue() {
-    const firstTitle = prompt("1번 장점 제목을 수정하려면 입력하세요:", prologueData.strengths[0].title);
-    if (firstTitle && firstTitle.trim()) {
-      prologueData.strengths[0].title = firstTitle.trim();
-      savePrologue(prologueData);
-      renderStrengths();
-    }
-  }
-
-  function handleChangePhoto() {
-    const img = document.getElementById("profile-img");
-    if (!img) return;
-    const nextSrc = prompt("프로필 이미지 경로를 입력하세요:", img.getAttribute("src") || "./스크린샷%202026-12-15%20142454.png");
-    if (nextSrc && nextSrc.trim()) {
-      img.style.display = "";
-      img.src = nextSrc.trim();
     }
   }
 
@@ -766,60 +739,103 @@
 
     const toggleAllBtn = document.getElementById("toggle-all-strengths-btn");
     if (toggleAllBtn) {
-      const toggleAll = function () {
+      toggleAllBtn.addEventListener("click", function () {
         allStrengthsExpanded = !allStrengthsExpanded;
-        renderStrengths();
-      };
-      toggleAllBtn.addEventListener("click", toggleAll);
-      enableKeyboardActivation(toggleAllBtn, toggleAll);
+        renderPrologue();
+      });
     }
 
-    const editPrologueBtn = document.getElementById("edit-prologue-btn");
-    if (editPrologueBtn) {
-      editPrologueBtn.addEventListener("click", handleEditPrologue);
-      enableKeyboardActivation(editPrologueBtn, handleEditPrologue);
+    const editProBtn = document.getElementById("edit-prologue-btn");
+    if (editProBtn) editProBtn.addEventListener("click", openPrologueEditor);
+
+    const saveProBtn = document.getElementById("save-prologue-btn");
+    if (saveProBtn) saveProBtn.addEventListener("click", savePrologueEditor);
+
+    const cancelProBtn = document.getElementById("cancel-prologue-btn");
+    if (cancelProBtn) {
+      cancelProBtn.addEventListener("click", function () {
+        document.getElementById("prologue-editor").hidden = true;
+        document.getElementById("prologue-view").hidden = false;
+      });
     }
+
+    const openEditorBtn = document.getElementById("open-editor-btn");
+    if (openEditorBtn) {
+      openEditorBtn.addEventListener("click", function () {
+        openPostEditor(null);
+      });
+    }
+
+    const inlineWriteBtn = document.getElementById("inline-write-btn");
+    if (inlineWriteBtn) {
+      inlineWriteBtn.addEventListener("click", function () {
+        openPostEditor(null);
+      });
+    }
+
+    const backBtns = [document.getElementById("back-to-list-btn"), document.getElementById("back-to-list-bottom-btn")];
+    backBtns.forEach(function (btn) {
+      if (btn) btn.addEventListener("click", showListView);
+    });
+
+    const editPostBtn = document.getElementById("edit-post-btn");
+    if (editPostBtn) {
+      editPostBtn.addEventListener("click", function () {
+        const target = posts.find(function (p) { return p.id === activePostId; });
+        if (target) openPostEditor(target);
+      });
+    }
+
+    const deletePostBtn = document.getElementById("delete-post-btn");
+    if (deletePostBtn) {
+      deletePostBtn.addEventListener("click", function () {
+        if (!activePostId) return;
+        posts = posts.filter(function (p) { return p.id !== activePostId; });
+        activePostId = null;
+        savePosts();
+        updateStats();
+        renderCategories();
+        renderPosts();
+        showListView();
+      });
+    }
+
+    const postForm = document.getElementById("post-form");
+    if (postForm) postForm.addEventListener("submit", handleSavePost);
+
+    const cancelEditorBtn = document.getElementById("cancel-editor-btn");
+    if (cancelEditorBtn) cancelEditorBtn.addEventListener("click", showListView);
 
     const changePhotoBtn = document.getElementById("change-photo-btn");
     if (changePhotoBtn) {
-      changePhotoBtn.addEventListener("click", handleChangePhoto);
-      enableKeyboardActivation(changePhotoBtn, handleChangePhoto);
+      changePhotoBtn.addEventListener("click", function () {
+        const img = document.getElementById("profile-img");
+        if (!img) return;
+        const nextSrc = prompt("프로필 이미지 경로를 입력하세요:", img.getAttribute("src") || "./스크린샷%202026-12-15%20142454.png");
+        if (nextSrc && nextSrc.trim()) {
+          img.style.display = "";
+          img.src = nextSrc.trim();
+        }
+      });
     }
 
-    const writePostBtn = document.getElementById("write-post-btn");
-    if (writePostBtn) {
-      const openWrite = function () {
-        handleNewPost(false);
-      };
-      writePostBtn.addEventListener("click", openWrite);
-      enableKeyboardActivation(writePostBtn, openWrite);
+    const secretBtn = document.getElementById("secret-admin-btn");
+    if (secretBtn) {
+      secretBtn.addEventListener("click", function () {
+        applyAdminMode(!isAdminMode);
+      });
     }
 
-    const reviewWriteBtn = document.getElementById("review-write-btn");
-    if (reviewWriteBtn) {
-      const openReviewWrite = function () {
-        handleNewPost(true);
-      };
-      reviewWriteBtn.addEventListener("click", openReviewWrite);
-      enableKeyboardActivation(reviewWriteBtn, openReviewWrite);
-    }
+    const miniCheckBtn = document.getElementById("mini-quiz-check-btn");
+    if (miniCheckBtn) miniCheckBtn.addEventListener("click", checkMiniQuestion);
+
+    const miniNextBtn = document.getElementById("mini-quiz-next-btn");
+    if (miniNextBtn) miniNextBtn.addEventListener("click", pickNextMiniQuestion);
 
     updateStats();
     renderCategories();
-    renderStrengths();
+    renderPrologue();
     renderPosts();
     pickNextMiniQuestion();
-
-    const miniCheckBtn = document.getElementById("mini-quiz-check-btn");
-    if (miniCheckBtn) {
-      miniCheckBtn.addEventListener("click", checkMiniQuestion);
-      enableKeyboardActivation(miniCheckBtn, checkMiniQuestion);
-    }
-
-    const miniNextBtn = document.getElementById("mini-quiz-next-btn");
-    if (miniNextBtn) {
-      miniNextBtn.addEventListener("click", pickNextMiniQuestion);
-      enableKeyboardActivation(miniNextBtn, pickNextMiniQuestion);
-    }
   });
 })();
