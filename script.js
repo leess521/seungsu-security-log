@@ -12,7 +12,7 @@
   const TOKEN_KEY = "seungsu_archive_github_token_v1";
   const ADMIN_KEY = "seungsu_archive_admin_mode_v1";
   const ADMIN_SINCE_KEY = "seungsu_archive_admin_since_v1";
-  const PHOTO_KEY = "seungsu_archive_profile_photo_v1";
+  const PHOTO_KEY = "seungsu_archive_profile_photo_v2";
   const ADMIN_TIMEOUT_MS = 30 * 60 * 1000;
   let adminTimer = null;
 
