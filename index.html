@@ -4,516 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>이승수 · 보안 학습 아카이빙</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background-color: #f4f6f8;
-      color: #1f2937;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-    [hidden] { display: none !important; }
-
-    /* 상단 바 */
-    .topbar {
-      background-color: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 16px;
-      white-space: nowrap;
-    }
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background-color: #16a34a;
-      display: inline-block;
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .nav-tab-btn {
-      background-color: transparent;
-      color: #374151;
-      border: 1px solid transparent;
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .nav-tab-btn:hover,
-    .nav-tab-btn:focus-visible {
-      background-color: #f3f4f6;
-      outline: 2px solid #2563eb;
-      outline-offset: 2px;
-    }
-    .nav-tab-btn.is-active {
-      background-color: #dcfce7;
-      color: #166534;
-      border-color: #86efac;
-    }
-    .status-badge {
-      font-size: 12px;
-      color: #4b5563;
-      background-color: #f3f4f6;
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .btn-primary {
-      background-color: #16a34a;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-primary:hover,
-    .btn-primary:focus-visible {
-      background-color: #15803d;
-      outline: 2px solid #16a34a;
-      outline-offset: 2px;
-    }
-    .secret-admin-btn {
-      position: fixed;
-      right: 10px;
-      bottom: 10px;
-      z-index: 30;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      background-color: transparent;
-      border: none;
-      border-radius: 50%;
-      font-size: 11px;
-      line-height: 1;
-      cursor: pointer;
-      opacity: 0.16;
-      filter: grayscale(1);
-    }
-    .secret-admin-btn:hover,
-    .secret-admin-btn:focus-visible {
-      opacity: 0.75;
-      filter: none;
-      outline: 2px solid #2563eb;
-      outline-offset: 2px;
-    }
-    .secret-admin-btn[aria-pressed="true"] {
-      opacity: 0.65;
-      filter: none;
-      background-color: #dcfce7;
-    }
-    button.status-badge {
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    button.status-badge:hover,
-    button.status-badge:focus-visible {
-      background-color: #e5e7eb;
-      outline: 2px solid #2563eb;
-      outline-offset: 2px;
-    }
-
-    /* 히어로 배너 */
-    .hero {
-      background-color: #1f2937;
-      color: #ffffff;
-      padding: 24px;
-    }
-    .hero-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .hero-kicker {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #4ade80;
-      margin: 0 0 6px 0;
-    }
-    .hero-title {
-      font-size: 26px;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-    }
-    .hero-subtitle {
-      font-size: 14px;
-      color: #d1d5db;
-      margin: 0;
-    }
-
-    /* 메인 레이아웃 */
-    .container {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 24px;
-      display: grid;
-      grid-template-columns: 300px minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .main-content {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .card {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 20px;
-    }
-
-    /* 프로필 카드 및 공개범위 */
-    .profile-top {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-    .profile-img {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid #e5e7eb;
-      flex-shrink: 0;
-    }
-    .profile-name {
-      margin: 0 0 4px 0;
-      font-size: 20px;
-      font-weight: 700;
-    }
-    .btn-secondary {
-      background-color: #ffffff;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-secondary:hover,
-    .btn-secondary:focus-visible {
-      background-color: #f9fafb;
-      outline: 2px solid #2563eb;
-      outline-offset: 2px;
-    }
-    .profile-bio {
-      margin: 0;
-      font-size: 14px;
-      color: #374151;
-    }
-    .scope-policy-box {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid #e5e7eb;
-      font-size: 13px;
-      color: #1f2937;
-    }
-    .scope-policy-box p {
-      margin: 0 0 8px 0;
-    }
-    .scope-policy-box ul {
-      margin: 0 0 12px 0;
-      padding-left: 18px;
-    }
-    .scope-policy-box ul:last-child {
-      margin-bottom: 0;
-    }
-    .scope-policy-box li {
-      margin-bottom: 4px;
-    }
-
-    /* 검색 및 카테고리 */
-    .section-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: #111827;
-      margin: 0 0 10px 0;
-    }
-    .search-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .category-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .category-btn {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      font-size: 13px;
-      color: #374151;
-      cursor: pointer;
-      text-align: left;
-    }
-    .category-btn.active,
-    .category-btn:hover {
-      background-color: #ecfdf5;
-      color: #15803d;
-      font-weight: 700;
-    }
-
-    /* 성취도 집계 */
-    .stats-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tag-pill {
-      display: inline-block;
-      background-color: #dcfce7;
-      color: #166534;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .stat-box {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px;
-      background-color: #fafafa;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: #6b7280;
-      margin-bottom: 4px;
-    }
-    .stat-value {
-      font-size: 22px;
-      font-weight: 700;
-      color: #16a34a;
-    }
-
-    /* 프롤로그 장점 3가지 */
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .card-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-    }
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .strength-item {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-top: 12px;
-      background-color: #ffffff;
-    }
-    .strength-title {
-      margin: 0 0 8px 0;
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .strength-item p {
-      margin: 0 0 8px 0;
-      font-size: 14px;
-    }
-    .strength-item p:last-child {
-      margin-bottom: 0;
-    }
-
-    /* 글 목록 */
-    .post-card {
-      display: block;
-      width: 100%;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 16px;
-      margin-top: 12px;
-      background-color: #ffffff;
-      font-family: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-    .post-card:hover,
-    .post-card:focus-visible {
-      border-color: #86efac;
-      outline: 2px solid #16a34a;
-      outline-offset: 2px;
-    }
-    .reader-body p {
-      margin: 0 0 14px 0;
-      font-size: 15px;
-      color: #1f2937;
-    }
-    .reader-body p:last-child {
-      margin-bottom: 0;
-    }
-    .editor-form {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .editor-form label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #111827;
-    }
-    .editor-form input,
-    .editor-form textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 400;
-      color: #1f2937;
-    }
-    .editor-form textarea {
-      resize: vertical;
-      line-height: 1.6;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .form-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .editor-status {
-      margin: 0;
-      font-size: 13px;
-      color: #166534;
-      min-height: 20px;
-    }
-    .empty-state {
-      margin-top: 12px;
-      padding: 24px 16px;
-      border: 1px dashed #d1d5db;
-      border-radius: 10px;
-      font-size: 14px;
-      color: #6b7280;
-      text-align: center;
-    }
-    @media (max-width: 700px) {
-      .form-grid, .form-grid-4 { grid-template-columns: 1fr; }
-    }
-    .post-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: #6b7280;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .post-title {
-      margin: 0 0 6px 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .post-summary {
-      margin: 0;
-      font-size: 14px;
-      color: #374151;
-    }
-
-    /* 푸터 */
-    .footer {
-      max-width: 1200px;
-      margin: 28px auto 40px auto;
-      padding: 16px 24px 0 24px;
-      border-top: 1px solid #e5e7eb;
-      font-size: 13px;
-      color: #6b7280;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <title>이승수 보안 학습 아카이빙</title>
+  <link rel="stylesheet" href="./style.css?v=20261217" />
 </head>
 <body>
   <header class="topbar">
     <a href="#top" id="top" class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
-      <span>이승수 · 보안 학습 아카이빙</span>
+      <span>이승수 보안 학습 아카이빙</span>
     </a>
-    <nav class="nav-actions" aria-label="주요 메뉴">
-      <button type="button" class="nav-tab-btn is-active" id="tab-prologue-btn" aria-pressed="true">프롤로그</button>
-      <button type="button" class="nav-tab-btn" id="tab-archive-btn" aria-pressed="false">아카이빙</button>
+    <nav class="nav-actions" aria-label="주요 메뉴" role="tablist">
+      <button type="button" class="nav-tab-btn is-active" id="tab-prologue-btn" role="tab" aria-selected="true" aria-controls="prologue-section">프롤로그</button>
+      <button type="button" class="nav-tab-btn" id="tab-archive-btn" role="tab" aria-selected="false" aria-controls="archive-section">아카이빙</button>
       <a href="#scope-policy-box" class="nav-tab-btn">공개범위</a>
       <button type="button" class="status-badge admin-only" id="autosave-settings-btn" hidden>자동저장 설정</button>
       <button type="button" class="btn-primary admin-only" id="write-post-btn" hidden>+ 글쓰기</button>
@@ -534,9 +36,9 @@
         <div class="profile-top">
           <img
             id="profile-img"
-            src="./d626f23c-c002-4d62-8ba9-7db3fcefd193.webp"
+            src="./profile.svg"
             alt="이승수 프로필 사진"
-            class="profile-img"
+            class="profile-img" width="72" height="72" loading="lazy" decoding="async"
             onerror="this.style.display='none'"
           />
           <div>
@@ -550,19 +52,19 @@
 
         <div id="scope-policy-box" class="scope-policy-box">
           <p>
-            <strong>대상·목적:</strong> 모의해킹과 취약점 진단을 목표로 학습 중인 보안 입문자로서, 주간 학습 기록과 퀴즈 성취도, 실습 정리 과정을 투명하게 보여 주기 위한 개인 학습 아카이빙 페이지입니다.
+            <strong>대상, 목적:</strong> 모의해킹과 취약점 진단을 목표로 학습 중인 보안 입문자로서, 주간 학습 기록과 퀴즈 성취도, 실습 정리 과정을 투명하게 보여 주기 위한 개인 학습 아카이빙 페이지입니다.
           </p>
           <p><strong>공개 정보 3가지</strong></p>
           <ul>
-            <li>주간 보안·네트워크 학습 기록 및 퀴즈 성취도 요약</li>
-            <li>11년 양식 주방 섹션 리더 경력 기반 소통·조율·실행 태도 및 자기소개</li>
-            <li>민감정보를 제외한 학습·실습 기록 및 아카이빙 결과물</li>
+            <li>주간 보안, 네트워크 학습 기록 및 퀴즈 성취도 요약</li>
+            <li>11년 양식 주방 섹션 리더 경력 기반 소통, 조율, 실행 태도 및 자기소개</li>
+            <li>민감정보를 제외한 학습, 실습 기록 및 아카이빙 결과물</li>
           </ul>
           <p><strong>비공개 정보 3가지</strong></p>
           <ul>
-            <li>개인 연락처(전화번호·이메일) 및 상세 주소</li>
-            <li>가족·지인·강사·동료 등 타인 실명 및 사적 정보</li>
-            <li>비밀번호·토큰·API 키·내부 시스템 설정값 등 보안 비밀값</li>
+            <li>개인 연락처(전화번호, 이메일) 및 상세 주소</li>
+            <li>가족, 지인, 강사, 동료 등 타인 실명 및 사적 정보</li>
+            <li>비밀번호, 토큰, API 키, 내부 시스템 설정값 등 보안 비밀값</li>
           </ul>
         </div>
       </section>
@@ -580,22 +82,14 @@
 
       <section class="card archive-only" id="sidebar-category-card" aria-label="주차별 카테고리" hidden>
         <h2 class="section-label">주차별 카테고리</h2>
-        <ul class="category-list" id="category-list">
-          <li><button type="button" class="category-btn active" data-week="all"><span>전체보기</span><span>5</span></button></li>
-          <li><button type="button" class="category-btn" data-week="1"><span>1주차</span><span>1</span></button></li>
-          <li><button type="button" class="category-btn" data-week="2"><span>2주차</span><span>1</span></button></li>
-          <li><button type="button" class="category-btn" data-week="3"><span>3주차</span><span>1</span></button></li>
-          <li><button type="button" class="category-btn" data-week="4"><span>4주차</span><span>1</span></button></li>
-          <li><button type="button" class="category-btn" data-week="5"><span>5주차</span><span>1</span></button></li>
-          <li><button type="button" class="category-btn" data-week="6"><span>6주차</span><span>0</span></button></li>
-        </ul>
+        <ul class="category-list" id="category-list"></ul>
       </section>
     </aside>
 
     <div class="main-content">
       <!-- 프롤로그 탭 화면 -->
-      <section class="card" id="prologue-section" aria-label="소개 및 근거로 보는 장점 3가지">
-        <span class="tag-pill">공지 · 프롤로그</span>
+      <section class="card" id="prologue-section" role="tabpanel" aria-labelledby="tab-prologue-btn">
+        <span class="tag-pill">공지, 프롤로그</span>
         <div class="card-header-row">
           <h2 class="card-title">소개 및 근거로 보는 장점 3가지</h2>
           <div class="btn-group">
@@ -609,33 +103,39 @@
 
         <div id="strengths-container">
           <article class="strength-item">
-            <h3 class="strength-title">1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통, 위기 대응, 문제 해결)</h3>
+            <h3 class="strength-title"><button type="button" class="strength-toggle" aria-expanded="true" aria-controls="strength-body-1"><span>1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통, 위기 대응, 문제 해결)</span><span aria-hidden="true">▲</span></button></h3>
+            <div class="strength-body" id="strength-body-1">
             <p><strong>상황:</strong> 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 음식 서비스 지연(한 테이블 당 20분 내에 서비스가 기준이었으나 그 이상 딜레이가 됨)이 발생했습니다.</p>
             <p><strong>행동:</strong> 주방 책임자로서 우선순위 기준을 세우고 협업이 필요한 파트의 경우 동선 최적화 및 전처리 작업량을 피크 시간대에 맞게 조절(기존 준비량에서 피크타임 대비 30% 증량하여 작업)하였습니다. 또한 예약자 현황에 맞춰 당일 서비스 특이사항을 체크하여 매일 서비스타임 시작 전 미팅을 통해 오퍼레이션이 원활할 수 있게 조율 하였습니다.</p>
             <p><strong>결과:</strong> 조리 동선이 정비되어 음식 서비스 흐름이 안정(20분 내로 모든 테이블 음식이 서비스)되었고, 전처리 작업량 기준 재확립으로 피크 타임 주방 근무 직원의 업무 가중화가 해결 되었습니다.</p>
             <p><strong>근거:</strong> 10년간의 주방 경력과 책임자 실무 경험</p>
+          </div>
           </article>
 
           <article class="strength-item">
-            <h3 class="strength-title">2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증, 기록화)</h3>
+            <h3 class="strength-title"><button type="button" class="strength-toggle" aria-expanded="true" aria-controls="strength-body-2"><span>2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증, 기록화)</span><span aria-hidden="true">▲</span></button></h3>
+            <div class="strength-body" id="strength-body-2">
             <p><strong>상황:</strong> IT 비전공 상태에서 정보보안 기초와 네트워크 기본 개념, 리눅스 활용법 등 기본적인 내용들의 전문성을 확립해야 했습니다.</p>
             <p><strong>행동:</strong> 수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 이동 시간과 쉬는 시간, 식사 시간까지 알뜰하게 활용하여 반복 학습 하였습니다.</p>
-            <p><strong>결과:</strong> 1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%·최종 평가 100%)와 2주차 네트워크, 서브네팅(85.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 196문항 기준 평균 정답률 83.7%를 달성했습니다.</p>
+            <p><strong>결과:</strong> 1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%, 최종 평가 100%)와 2주차 네트워크, 서브네팅(86.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 <span id="prologue-total">250 / 296</span>문항 기준 평균 정답률 <span id="prologue-accuracy">84.5%</span>를 기록하고 있습니다.</p>
             <p><strong>근거:</strong> 주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록</p>
+          </div>
           </article>
 
           <article class="strength-item">
-            <h3 class="strength-title">3. 반복 훈련을 통한 기본기 축적 (장기 지속력, 디테일)</h3>
+            <h3 class="strength-title"><button type="button" class="strength-toggle" aria-expanded="true" aria-controls="strength-body-3"><span>3. 반복 훈련을 통한 기본기 축적 (장기 지속력, 디테일)</span><span aria-hidden="true">▲</span></button></h3>
+            <div class="strength-body" id="strength-body-3">
             <p><strong>상황:</strong> 단기간에 눈에 띄는 성과가 나기 어려운 기술, 기초 역량 훈련 과정의 반복으로 꾸준함의 중요성을 깨닫게 됨.</p>
             <p><strong>행동:</strong> 중학교 시절 클래식 트럼펫 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.</p>
-            <p><strong>결과:</strong> 흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.</p>
-            <p><strong>근거:</strong> 장기 수련 경험과 주간 단위 학습·복기 기록 지속</p>
+            <p><strong>결과:</strong> 흔들리는 날에도 정해진 학습, 기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.</p>
+            <p><strong>근거:</strong> 장기 수련 경험과 주간 단위 학습, 복기 기록 지속</p>
+          </div>
           </article>
         </div>
       </section>
 
       <!-- 아카이빙 탭 화면 -->
-      <div id="archive-section" hidden>
+      <div id="archive-section" role="tabpanel" aria-labelledby="tab-archive-btn" hidden>
         <section class="card" aria-label="학습 성취도 집계">
           <span class="tag-pill">학습 성취도 집계</span>
           <div class="stats-header">
@@ -645,15 +145,15 @@
           <div class="stats-grid">
             <div class="stat-box">
               <div class="stat-label">평균 정답률</div>
-              <div class="stat-value" id="avg-accuracy">84.5%</div>
+              <div class="stat-value" id="avg-accuracy">-</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">누적 풀이 문항</div>
-              <div class="stat-value" id="total-questions">250 / 296</div>
+              <div class="stat-value" id="total-questions">-</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">기록된 학습 글</div>
-              <div class="stat-value" id="total-posts">5건</div>
+              <div class="stat-value" id="total-posts">-</div>
             </div>
           </div>
         </section>
@@ -662,55 +162,11 @@
           <div class="card-header-row">
             <div>
               <h2 class="card-title" id="board-heading">전체보기</h2>
-              <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;" id="post-count-text">5개의 글</p>
+              <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;" id="post-count-text">불러오는 중</p>
             </div>
             <button type="button" class="btn-secondary admin-only" id="review-write-btn" hidden>+ 복습 글쓰기</button>
           </div>
           <div id="posts-container">
-            <article class="post-card" data-week="5">
-              <div class="post-meta">
-                <span>5주차 · ACL, NAT와 PAT, GRE over IPsec · 성취도 24/30 (80.0%)</span>
-                <span>2026-12-15</span>
-              </div>
-              <h3 class="post-title">[5주차] ACL 필터링과 NAT 및 PAT, GRE over IPsec 터널링</h3>
-              <p class="post-summary">Standard 및 Extended ACL과 NAT와 PAT, GRE over IPsec 핵심 개념 및 퀴즈 복기 정리 (30문항 중 24정답)</p>
-            </article>
-
-            <article class="post-card" data-week="4">
-              <div class="post-meta">
-                <span>4주차 · 이더채널, 포트 보안, VLAN과 STP, EIGRP와 OSPF, 서브네팅 · 성취도 47/60 (78.3%)</span>
-                <span>2026-12-12</span>
-              </div>
-              <h3 class="post-title">[4주차] 이더채널과 포트 보안, VLAN 및 STP, EIGRP와 OSPF, 서브네팅</h3>
-              <p class="post-summary">이더채널과 포트 보안, VLAN과 STP, EIGRP와 OSPF 라우팅 및 서브네팅 정리 (채점 60문항 중 47정답)</p>
-            </article>
-
-            <article class="post-card" data-week="3">
-              <div class="post-meta">
-                <span>3주차 · 네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 등 Packet Tracer 기초 · 성취도 17/20 (85.0%)</span>
-                <span>2026-12-05</span>
-              </div>
-              <h3 class="post-title">[3주차] 네트워크 스위칭, VLAN·802.1Q 트렁킹, STP/RSTP 및 Packet Tracer 기초</h3>
-              <p class="post-summary">스위치 전달 방식·Transparent Bridging·VLAN·STP/RSTP 선출 및 Packet Tracer 토폴로지 실습 정리 (20문항 중 17정답)</p>
-            </article>
-
-            <article class="post-card" data-week="2">
-              <div class="post-meta">
-                <span>2주차 · OSI 7계층, 캡슐화, 이더넷/케이블, VLAN/광케이블, IPv4 서브네팅 · 성취도 86/100 (86.0%)</span>
-                <span>2026-12-01</span>
-              </div>
-              <h3 class="post-title">[2주차] OSI 7계층, 캡슐화, 이더넷·케이블, VLAN 및 IPv4 서브네팅</h3>
-              <p class="post-summary">계층별 캡슐화·이더넷·케이블 결선, 스위치/라우터/VLAN 및 서브네팅 블록 사이즈 정리 (100문항 중 86정답)</p>
-            </article>
-
-            <article class="post-card" data-week="1">
-              <div class="post-meta">
-                <span>1주차 · 정보보안 기초, 제로 트러스트, 네트워크, 진법 · 성취도 76/86 (88.4%)</span>
-                <span>2026-11-30</span>
-              </div>
-              <h3 class="post-title">[1주차] 정보보안 3대 요소(CIA), 위험 관리 및 네트워크 기초</h3>
-              <p class="post-summary">정보보안 핵심 원칙(CIA), 위험 관리, 제로 트러스트, 네트워크, 진법 원리 및 86문항 풀이 기록</p>
-            </article>
           </div>
         </section>
 
@@ -726,13 +182,13 @@
             <span id="reader-meta"></span>
             <span id="reader-date"></span>
           </div>
-          <h2 class="card-title" id="reader-title"></h2>
+          <h2 class="card-title" id="reader-title" tabindex="-1"></h2>
           <div class="reader-body" id="reader-body" style="margin-top: 14px;"></div>
         </section>
 
         <section class="card" id="editor-section" aria-label="학습 기록 작성" hidden>
           <div class="card-header-row">
-            <h2 class="card-title" id="editor-heading">새 학습 기록 작성</h2>
+            <h2 class="card-title" id="editor-heading" tabindex="-1">새 학습 기록 작성</h2>
             <button type="button" class="btn-secondary" id="cancel-editor-btn">취소</button>
           </div>
           <form class="editor-form" id="post-form">
@@ -773,13 +229,29 @@
   </main>
 
   <footer class="footer">
-    <span>© 이승수 · 보안 학습 아카이빙</span>
+    <span>© 이승수 보안 학습 아카이빙</span>
     <span>개인 연락처 및 상세 주소 비공개</span>
   </footer>
 
   <button type="button" class="secret-admin-btn" id="secret-admin-btn" title="관리자 모드 전환" aria-label="관리자 모드 전환" aria-pressed="false">🔑</button>
 
-  <script src="./posts.js?v=20261216"></script>
-  <script src="./script.js?v=20261216"></script>
+
+  <dialog class="token-dialog" id="token-dialog" aria-labelledby="token-dialog-title">
+    <h2 class="card-title" id="token-dialog-title">자동저장 설정</h2>
+    <p style="font-size: 14px; color: #4b5563;">이 저장소의 Contents 쓰기 권한만 있는 GitHub Fine-grained 토큰을 권장합니다. 토큰은 이 브라우저에만 저장됩니다.</p>
+    <form method="dialog" id="token-form">
+      <label>GitHub 토큰
+        <input type="password" id="token-input" autocomplete="off" placeholder="github_pat_..." />
+      </label>
+      <div class="btn-group">
+        <button type="submit" class="btn-primary" value="save">저장</button>
+        <button type="submit" class="btn-secondary" value="delete" id="token-delete-btn">저장된 토큰 삭제</button>
+        <button type="submit" class="btn-secondary" value="cancel" formnovalidate>취소</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./posts.js?v=20261217"></script>
+  <script src="./script.js?v=20261217"></script>
 </body>
 </html>
