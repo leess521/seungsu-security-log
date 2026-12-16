@@ -19,8 +19,8 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 14.5px;
+  line-height: 1.6;
   color: var(--text-main);
   background-color: var(--bg-page);
   word-break: keep-all;
@@ -47,7 +47,7 @@ textarea:focus-visible {
 
 .blog-wrap {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -62,7 +62,7 @@ textarea:focus-visible {
 }
 
 .header-inner {
-  height: 56px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -73,14 +73,14 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .brand-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -88,16 +88,17 @@ textarea:focus-visible {
 .header-links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .text-nav-btn {
   background: none;
   border: none;
-  padding: 6px 8px;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--text-sub);
   cursor: pointer;
   white-space: nowrap;
@@ -105,15 +106,21 @@ textarea:focus-visible {
 
 .text-nav-btn:hover {
   color: var(--accent-dark);
+  background: var(--bg-page);
+}
+
+.text-nav-btn.is-active {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
 }
 
 .write-nav-btn {
-  padding: 6px 12px;
+  padding: 5px 11px;
   border: 1px solid var(--accent-dark);
   border-radius: 4px;
   background: var(--accent-dark);
   color: #fff;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -123,7 +130,7 @@ textarea:focus-visible {
   background: #02843c;
 }
 
-/* 배너 */
+/* 배너 (컴팩트하게 축소) */
 .blog-banner {
   background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   color: #fff;
@@ -131,66 +138,66 @@ textarea:focus-visible {
 }
 
 .banner-content {
-  padding-top: 34px;
-  padding-bottom: 34px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
 .banner-eyebrow {
-  margin: 0 0 6px;
-  font-size: 12px;
+  margin: 0 0 2px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #86efac;
 }
 
 .banner-title {
-  margin: 0 0 6px;
-  font-size: 26px;
+  margin: 0 0 2px;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .banner-desc {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13px;
   color: #e2e8f0;
 }
 
 /* 레이아웃 & 사이드바 */
 .blog-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 24px;
-  padding-top: 26px;
-  padding-bottom: 60px;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 16px;
+  padding-bottom: 36px;
   align-items: start;
 }
 
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .side-box {
   background: var(--bg-paper);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 20px;
+  padding: 14px 16px;
 }
 
 .profile-top {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
 .profile-avatar {
   position: relative;
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
   background: var(--bg-page);
   border: 1px solid var(--border-strong);
   color: var(--text-light);
@@ -217,12 +224,12 @@ textarea:focus-visible {
 }
 
 .profile-upload-btn {
-  padding: 6px 10px;
+  padding: 4px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: #fff;
   color: var(--text-sub);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -234,33 +241,34 @@ textarea:focus-visible {
 }
 
 .profile-name {
-  margin: 0 0 6px;
-  font-size: 18px;
+  margin: 0 0 3px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .profile-bio {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--text-sub);
-  line-height: 1.65;
+  line-height: 1.45;
 }
 
 .scope-policy-box {
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.42;
   color: var(--text-main);
 }
 
 .scope-policy-box p {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
 }
 
 .scope-policy-box ul {
-  margin: 0 0 12px;
-  padding-left: 18px;
+  margin: 0 0 8px;
+  padding-left: 16px;
 }
 
 .scope-policy-box ul:last-child {
@@ -268,22 +276,22 @@ textarea:focus-visible {
 }
 
 .scope-policy-box li {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .side-title {
   display: block;
-  margin: 0 0 10px;
-  font-size: 13.5px;
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .search-input {
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .category-list {
@@ -292,7 +300,7 @@ textarea:focus-visible {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .cat-btn {
@@ -300,11 +308,11 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border: none;
   border-radius: 4px;
   background: transparent;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-main);
   cursor: pointer;
   text-align: left;
@@ -321,7 +329,7 @@ textarea:focus-visible {
 }
 
 .cat-count {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-light);
 }
 
@@ -333,7 +341,7 @@ textarea:focus-visible {
 .mini-quiz-box {
   position: relative;
   overflow: hidden;
-  padding: 16px;
+  padding: 14px 16px;
 }
 
 .quiz-firework-canvas {
@@ -356,11 +364,11 @@ textarea:focus-visible {
 }
 
 .quiz-badge {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--accent-dark);
   background: var(--accent-soft);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
 }
 
@@ -373,10 +381,10 @@ textarea:focus-visible {
   position: relative;
   z-index: 2;
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-main);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .quiz-options {
@@ -384,21 +392,21 @@ textarea:focus-visible {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .quiz-opt-label {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  padding: 6px 8px;
+  padding: 5px 8px;
   font-size: 12px;
   color: var(--text-main);
   background: var(--bg-page);
   border: 1px solid var(--border);
   border-radius: 4px;
   cursor: pointer;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .quiz-opt-label:hover {
@@ -416,7 +424,7 @@ textarea:focus-visible {
 }
 
 .quiz-next-btn {
-  padding: 6px 10px;
+  padding: 5px 10px;
   border: 1px solid var(--accent-dark);
   border-radius: 4px;
   background: var(--accent-dark);
@@ -433,11 +441,11 @@ textarea:focus-visible {
 .quiz-feedback {
   position: relative;
   z-index: 2;
-  min-height: 18px;
-  margin: 8px 0 0;
-  font-size: 12px;
+  min-height: 16px;
+  margin: 7px 0 0;
+  font-size: 11.5px;
   color: var(--text-sub);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 /* 본문 공통 */
@@ -449,72 +457,72 @@ textarea:focus-visible {
   background: var(--bg-paper);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 24px 28px;
-  margin-bottom: 20px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
 }
 
 .pin-badge {
   display: inline-block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--accent-dark);
   background: var(--accent-soft);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .box-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
 }
 
-/* 학습 성취도 집계 */
+/* 성취도 집계 */
 .stats-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .stats-sub {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-light);
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 10px;
 }
 
 .stat-card {
-  padding: 14px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .stat-label {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-sub);
   font-weight: 600;
 }
 
 .stat-value {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   color: var(--accent-dark);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
-/* 프롤로그 아코디언 */
+/* 프롤로그 화면 */
 .prologue-header {
   display: flex;
   justify-content: space-between;
@@ -530,12 +538,12 @@ textarea:focus-visible {
 }
 
 .toggle-btn {
-  padding: 7px 14px;
+  padding: 6px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: #fff;
   color: var(--text-main);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -548,21 +556,21 @@ textarea:focus-visible {
 }
 
 .prologue-content {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
 }
 
 .prologue-lead {
-  margin: 0 0 14px;
-  font-size: 14px;
+  margin: 0 0 10px;
+  font-size: 13px;
   color: var(--text-sub);
 }
 
 .prologue-accordion {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .acc-card {
@@ -577,12 +585,12 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   border: none;
   background: var(--bg-page);
   color: var(--text-main);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
@@ -594,50 +602,50 @@ textarea:focus-visible {
 }
 
 .acc-arrow {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-sub);
   flex-shrink: 0;
 }
 
 .acc-body {
-  padding: 14px 16px;
+  padding: 10px 14px;
   white-space: pre-line;
-  font-size: 14.5px;
-  line-height: 1.75;
+  font-size: 12.5px;
+  line-height: 1.5;
   border-top: 1px solid var(--border);
 }
 
 .prologue-editor {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .prologue-editor-fields {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .pro-edit-block {
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pro-edit-block input,
 .pro-edit-block textarea {
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* 게시판 */
@@ -647,7 +655,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 2px solid var(--text-main);
   margin-bottom: 4px;
 }
@@ -655,11 +663,11 @@ textarea:focus-visible {
 .board-title-group {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .count-label {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-sub);
 }
 
@@ -668,7 +676,7 @@ textarea:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: #fff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -690,7 +698,7 @@ textarea:focus-visible {
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--border);
-  padding: 18px 6px;
+  padding: 14px 4px;
   cursor: pointer;
 }
 
@@ -703,15 +711,15 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 12.5px;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
   color: var(--text-light);
 }
 
 .cat-badge {
   display: inline-block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--accent-dark);
   background: var(--accent-soft);
@@ -721,7 +729,7 @@ textarea:focus-visible {
 
 .subtopic-badge {
   display: inline-block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-sub);
   background: var(--bg-page);
@@ -731,7 +739,7 @@ textarea:focus-visible {
 
 .score-badge {
   display: inline-block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #0f766e;
   background: #f0fdfa;
@@ -741,23 +749,23 @@ textarea:focus-visible {
 }
 
 .post-row-title {
-  margin: 0 0 6px;
-  font-size: 17px;
+  margin: 0 0 4px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-main);
 }
 
 .post-row-summary {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--text-sub);
 }
 
 .empty-state {
-  padding: 40px 0;
+  padding: 32px 0;
   text-align: center;
   color: var(--text-light);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 /* 읽기 & 에디터 */
@@ -766,7 +774,7 @@ textarea:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .reader-badges {
@@ -777,12 +785,12 @@ textarea:focus-visible {
 }
 
 .back-btn {
-  padding: 7px 12px;
+  padding: 6px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: #fff;
   color: var(--text-main);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -792,8 +800,8 @@ textarea:focus-visible {
 }
 
 .reader-title {
-  margin: 0 0 8px;
-  font-size: 24px;
+  margin: 0 0 6px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.35;
 }
@@ -808,7 +816,7 @@ textarea:focus-visible {
 
 .reader-date {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-light);
 }
 
@@ -818,12 +826,12 @@ textarea:focus-visible {
 }
 
 .small-btn {
-  padding: 5px 10px;
+  padding: 5px 9px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: #fff;
   color: var(--text-main);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -844,14 +852,14 @@ textarea:focus-visible {
 .reader-divider {
   border: none;
   border-top: 1px solid var(--border);
-  margin: 20px 0 24px;
+  margin: 16px 0 20px;
 }
 
 .reader-images {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .reader-images:empty {
@@ -860,51 +868,51 @@ textarea:focus-visible {
 
 .reader-body {
   white-space: pre-line;
-  font-size: 15.5px;
-  line-height: 1.85;
+  font-size: 15px;
+  line-height: 1.8;
 }
 
 .reader-footer {
-  margin-top: 36px;
-  padding-top: 20px;
+  margin-top: 28px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 
 .editor-guide {
-  margin: 10px 0 22px;
-  padding: 12px 14px;
+  margin: 8px 0 18px;
+  padding: 10px 12px;
   background: var(--bg-page);
   border-radius: 6px;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-sub);
 }
 
 .post-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .form-row-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 12px;
 }
 
 .form-row-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 12px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .form-group label {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -912,23 +920,23 @@ textarea:focus-visible {
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 11px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 14px;
   background: #fff;
 }
 
 .form-group textarea {
   resize: vertical;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .editor-status {
   margin: 0;
-  min-height: 22px;
-  font-size: 13.5px;
+  min-height: 20px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--accent-dark);
 }
@@ -936,16 +944,16 @@ textarea:focus-visible {
 .form-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .primary-btn {
-  padding: 10px 18px;
+  padding: 8px 15px;
   border: none;
   border-radius: 4px;
   background: var(--accent-dark);
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -955,12 +963,12 @@ textarea:focus-visible {
 }
 
 .secondary-btn {
-  padding: 10px 16px;
+  padding: 8px 14px;
   border: 1px solid var(--accent-dark);
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--accent-dark);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -969,8 +977,8 @@ textarea:focus-visible {
 .blog-footer {
   border-top: 1px solid var(--border);
   background: var(--bg-paper);
-  padding: 20px 0;
-  font-size: 13px;
+  padding: 16px 0;
+  font-size: 12.5px;
   color: var(--text-light);
 }
 
@@ -1004,7 +1012,7 @@ textarea:focus-visible {
   outline: none;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 820px) {
   .blog-layout,
   .form-row-2,
   .form-row-3,
@@ -1013,19 +1021,19 @@ textarea:focus-visible {
   }
 
   .blog-layout {
-    padding-top: 16px;
+    padding-top: 14px;
   }
 
   .banner-title {
-    font-size: 22px;
+    font-size: 18px;
   }
 
   .paper-box {
-    padding: 20px 18px;
+    padding: 16px;
   }
 
   .reader-title {
-    font-size: 20px;
+    font-size: 19px;
   }
 
   .footer-inner {
