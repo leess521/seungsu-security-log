@@ -1,82 +1,73 @@
 window.INITIAL_POSTS = [
   {
-    id: "week-5",
-    week: 5,
-    date: "2026-12-15",
-    topic: "ACL, NAT와 PAT, GRE over IPsec",
-    title: "[5주차] ACL 필터링과 NAT 및 PAT, GRE over IPsec 터널링",
-    summary: "Standard 및 Extended ACL과 NAT와 PAT, GRE over IPsec 핵심 개념 및 퀴즈 복기 정리 (30문항 중 24정답)",
-    correct: 24,
-    total: 30,
-    content: [
-      "Standard ACL(1~99, 1300~1999)은 출발지 IP 기준으로 필터링하므로 목적지 가까이 배치하고, Extended ACL(100~199, 2000~2699)은 출발지/목적지 IP와 프로토콜, 포트까지 세밀하게 제어하므로 출발지 가까이 배치하는 원칙을 정리했습니다.",
-      "Static NAT는 1:1 고정 매핑, Dynamic NAT는 풀(Pool) 기반 동적 매핑, PAT(NAT Overload)는 공인 IP 하나와 포트 번호 조합으로 다수 내부 호스트를 변환하는 구조를 복습했습니다.",
-      "GRE 터널은 다양한 프로토콜과 멀티캐스트, 라우팅 패킷을 캡슐화하지만 자체 암호화가 없으므로, IPsec(ESP 등)과 결합한 GRE over IPsec로 기밀성과 무결성을 함께 확보하는 흐름을 정리했습니다.",
-      "퀴즈 복기: 30문항 중 24정답(80.0%). 와일드카드 마스크 계산과 NAT 변환 방향(inside/outside source/destination) 구분을 중심으로 오답을 점검했습니다."
+    "id": "week-5",
+    "week": 5,
+    "date": "2026-12-15",
+    "topic": "ACL, NAT와 PAT, GRE over IPsec",
+    "title": "[5주차] ACL 필터링과 NAT 및 PAT, GRE over IPsec 터널링",
+    "summary": "Standard 및 Extended ACL과 NAT와 PAT, GRE over IPsec 핵심 개념 및 퀴즈 복기 정리 (30문항 중 24정답)",
+    "correct": 24,
+    "total": 30,
+    "content": [
+      "1. 핵심 개념 정리\n- ACL 필터링: 출발지 IP 중심의 Standard ACL 배치 위치와 방향, 프로토콜과 포트 번호까지 제어하는 Extended ACL, 단일 호스트 매칭용 0.0.0.0 와일드카드 마스크, 목록 끝의 묵시적 거부 동작 정리.\n- NAT와 PAT: 사설 IP와 공인 IP 간 1대1 매핑을 제공하는 Static NAT, 다수 내부 호스트가 하나의 공인 IP와 출발지 포트 번호로 세션을 구분해 통신하는 PAT, Inside Local과 Outside Global 주소 용어 구분.\n- GRE over IPsec: 기본 GRE 터널 헤더가 암호화를 제공하지 않는 한계를 보완하기 위해 GRE 캡슐화와 IPsec의 암호화, 인증, 무결성 보호 기능을 결합하는 구조 정리.",
+      "2. 퀴즈 풀이 및 오답 복기\n- 총 2회차 30문항 중 24문항 정답 (종합 정답률 80.0%).\n- 5주차 네트워크 퀴즈 10문항: 6문항 정답 (60.0%) — Static NAT, PAT, Outside Global 및 GRE over IPsec 역할 오답 복기.\n- 5주차 네트워크 20문항 퀴즈: 18문항 정답 (90.0%) — Static NAT 적용 상황과 PAT 세션 구분용 출발지 포트 번호 개념 재점검.\n- 복기 포인트: Standard ACL과 Extended ACL의 적용 조건 차이, NAT 주소 용어 구분, GRE 단독 사용 시 기밀성 한계와 IPsec 결합 목적 복습."
     ]
   },
   {
-    id: "week-4",
-    week: 4,
-    date: "2026-12-12",
-    topic: "이더채널, 포트 보안, VLAN과 STP, EIGRP와 OSPF, 서브네팅",
-    title: "[4주차] 이더채널과 포트 보안, VLAN 및 STP, EIGRP와 OSPF, 서브네팅",
-    summary: "이더채널과 포트 보안, VLAN과 STP, EIGRP와 OSPF 라우팅 및 서브네팅 정리 (채점 60문항 중 47정답)",
-    correct: 47,
-    total: 60,
-    content: [
-      "이더채널(LACP, PAgP)은 여러 물리 링크를 하나의 논리 링크로 묶어 대역폭과 가용성을 높이며, 포트 보안(Port Security)은 MAC 주소 제한과 위반 동작(Protect, Restrict, Shutdown)으로 무단 접근을 제어합니다.",
-      "STP(802.1D)와 RSTP(802.1w)에서 Root Bridge 선출 기준(Bridge ID = Priority + System ID Extension + MAC)과 포트 역할, 상태를 비교 복습했습니다.",
-      "EIGRP(DUAL 알고리즘, Feasibility Condition)와 OSPF(링크 상태, Area 0 백본, DR/BDR 선출)의 동작 차이와 IPv4 서브네팅 계산을 함께 정리했습니다.",
-      "퀴즈 복기: 60문항 중 47정답(78.3%). 오답 복기 후 재풀이 과정을 통해 약점 문항을 반복 점검했습니다."
+    "id": "week-4",
+    "week": 4,
+    "date": "2026-12-12",
+    "topic": "이더채널, 포트 보안, VLAN과 STP, EIGRP와 OSPF, 서브네팅",
+    "title": "[4주차] 이더채널과 포트 보안, VLAN 및 STP, EIGRP와 OSPF, 서브네팅",
+    "summary": "이더채널과 포트 보안, VLAN과 STP, EIGRP와 OSPF 라우팅 및 서브네팅 정리 (채점 60문항 중 47정답)",
+    "correct": 47,
+    "total": 60,
+    "content": [
+      "1. 핵심 개념 정리\n- 이더채널과 부하 분산: PAgP(desirable과 auto 또는 desirable)와 LACP(active와 active 또는 active와 passive) 협상 원리, 링크 장애 시 남은 활성 링크로 트래픽 자동 재분배, 출발지와 목적지 MAC 또는 IP 또는 포트 해시 기준 링크 분산 정리.\n- 포트 보안: 최대 허용 개수 설정, 위반 모드(shutdown은 err-disabled 전환 후 shutdown과 no shutdown으로 복구, protect는 폐기만 하고 로그와 카운터 미기록, restrict는 폐기하면서 로그와 카운터 기록), sticky MAC 주소 및 시작 구성 저장 확인.\n- VLAN과 트렁킹, STP와 RSTP: 브로드캐스트 도메인 분리와 L3 라우팅(서브인터페이스 또는 SVI), 802.1Q 태그와 네이티브 VLAN 미태깅 전송, show interfaces trunk 확인, 루트 브리지 선출(우선순위 비교 뒤 낮은 MAC 주소), RSTP 빠른 수렴과 PortFast, BPDU Guard 정리.\n- EIGRP와 OSPF, 서브네팅: EIGRP Successor와 Feasible Successor, Feasible Condition(RD가 FD보다 작음), variance 비등가 부하 분산, [AD/FD] 표기, delay 조정; OSPF Area 0과 SPF 알고리즘, router-id 변경 후 clear ip ospf process, passive-interface, virtual-link; 서브넷 분할, 블록 크기, 가용 호스트 계산 및 ACL, NAT, GRE over IPsec 연계 복습.",
+      "2. 퀴즈 풀이 및 오답 복기\n- 채점 기록 기준 총 3세트(60문항) 중 47문항 정답 (78.3%), 복습 회차 20/20 (100.0%) 기록 확보.\n- 네트워크 핵심 20문항 퀴즈: 7/20 (35.0%) — src-dst-port 분산 조건, clear ip ospf process, 서브넷 경계(192.168.40.64/27, 10.12.5.128/26, /28), Extended ACL과 와일드카드 0.0.0.0, 묵시적 거부, Static NAT, PAT, Inside Local 오답 복기.\n- 4주차 네트워크 20문항 퀴즈(v2): 20/20 (100.0%)\n- 4주차 네트워크 퀴즈(v3): 20/20 (100.0%)\n- 복기 포인트: EIGRP variance 상한(Successor FD 곱하기 variance 미만)과 Feasible Condition 동시 충족 여부, clear ip ospf process 명령, 서브넷 블록 경계와 가용 IP 계산, Standard(out)와 Extended ACL, Static NAT와 PAT 및 GRE over IPsec 역할 구분."
     ]
   },
   {
-    id: "week-3",
-    week: 3,
-    date: "2026-12-05",
-    topic: "네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 등 Packet Tracer 기초",
-    title: "[3주차] 네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 및 Packet Tracer 기초",
-    summary: "스위치 전달 방식, Transparent Bridging, VLAN, STP/RSTP 선출 및 Packet Tracer 토폴로지 실습 정리 (20문항 중 17정답)",
-    correct: 17,
-    total: 20,
-    content: [
-      "스위치는 MAC 주소 테이블(CAM 테이블)을 학습해 필요한 포트로만 프레임을 전달하며, 미등록 유니캐스트는 플러딩(Flooding)으로 처리됩니다.",
-      "VLAN은 브로드캐스트 도메인을 분리하고, 802.1Q 트렁킹은 프레임에 4바이트 태그를 삽입해 여러 VLAN 트래픽을 단일 링크로 전달합니다.",
-      "Cisco Packet Tracer 토폴로지 실습으로 스위치 포트 모드(access/trunk), VLAN 할당, 기본 연결성을 직접 확인했습니다.",
-      "퀴즈 복기: 20문항 중 17정답(85.0%)."
+    "id": "week-3",
+    "week": 3,
+    "date": "2026-12-05",
+    "topic": "네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 등 Packet Tracer 기초",
+    "title": "[3주차] 네트워크 스위칭, VLAN, 802.1Q 트렁킹, STP/RSTP 및 Packet Tracer 기초",
+    "summary": "스위치 전달 방식, Transparent Bridging, VLAN, STP/RSTP 선출 및 Packet Tracer 토폴로지 실습 정리 (20문항 중 17정답)",
+    "correct": 17,
+    "total": 20,
+    "content": [
+      "1. 핵심 개념 정리\n- 스위치 동작 원리 및 전달 방식 (1교시): 라우터(3계층)는 라우팅 테이블에 없는 목적지 IP 패킷을 드롭하고, 스위치(2계층)는 MAC 테이블 미등록 시 수신 포트 제외 전 포트로 플러딩. Transparent Bridging 5단계(Learning -> Flooding -> Forwarding -> Filtering -> Aging) 및 전달 방식(Store-and-Forward: 전체 수신, FCS 검사, Cut-Through: 목적지 MAC 확인 즉시 전달, Fragment-Free: 64바이트 확인 후 전달) 정리.\n- VLAN, 802.1Q 트렁킹 및 STP/RSTP (2교시): VLAN으로 논리적 브로드캐스트 도메인 분리, 802.1Q 4바이트 태그 삽입. BPDU 기반 Bridge ID 비교로 루트 브리지, RP, DP 선출(기본 우선순위 32768 + 확장 시스템 ID -> 32769), 타이머와 포트 LED(주황색 -> 초록색) 상태 전이 확인.\n- Packet Tracer 기초 설정과 케이블 연결 (3~4교시): 버전 확인 및 글꼴, 인터페이스 설정, 라우터, 스위치, PC, 서버 토폴로지 구성. 이기종 장비(스위치-PC, 스위치-라우터) 다이렉트 케이블, 동종 장비 크로스오버 케이블 연결 및 PC IP 주소, 서브넷 마스크 부여.",
+      "2. 퀴즈 풀이 및 오답 복기\n- 1~2교시 합산 시험(스위칭 원리, 트렁킹, VLAN, STP/RSTP 전범위, 20문항): 17/20 (85.0%)\n- 3~4교시 Packet Tracer 실습: 토폴로지 구성, 다이렉트/크로스오버 케이블 연결 및 PC IP 설정 점검 완료.\n- 복기 포인트: 스위치 MAC 플러딩 vs 라우터 IP 패킷 드롭 차이, 기본 우선순위 32768 + VLAN 확장 ID(32769) 구조, 케이블 규격 오결선 및 STP 타이머에 따른 포트 LED 변화 재확인."
     ]
   },
   {
-    id: "week-2",
-    week: 2,
-    date: "2026-12-01",
-    topic: "OSI 7계층, 캡슐화, 이더넷/케이블, VLAN/광케이블, IPv4 서브네팅",
-    title: "[2주차] OSI 7계층, 캡슐화, 이더넷, 케이블, VLAN 및 IPv4 서브네팅",
-    summary: "계층별 캡슐화, 이더넷, 케이블 결선, 스위치/라우터/VLAN 및 서브네팅 블록 사이즈 정리 (100문항 중 86정답)",
-    correct: 86,
-    total: 100,
-    content: [
-      "OSI 7계층과 TCP/IP 모델의 데이터 단위(Data, Segment, Packet, Frame, Bit)와 송수신 측 캡슐화, 역캡슐화 흐름을 정리했습니다.",
-      "이더넷 프레임 구조, UTP 케이블 규격, 배선 표준, 광케이블 특성, 스위치와 라우터의 역할 차이 및 VLAN 기초 개념을 복습했습니다.",
-      "IPv4 클래스와 CIDR(/24~/30 등), 서브넷 마스크 및 블록 사이즈 계산으로 네트워크 주소, 브로드캐스트 주소, 사용 가능 호스트 범위를 도출했습니다.",
-      "퀴즈 복기: 100문항 중 86정답(86.0%)."
+    "id": "week-2",
+    "week": 2,
+    "date": "2026-12-01",
+    "topic": "OSI 7계층, 캡슐화, 이더넷/케이블, VLAN/광케이블, IPv4 서브네팅",
+    "title": "[2주차] OSI 7계층, 캡슐화, 이더넷, 케이블, VLAN 및 IPv4 서브네팅",
+    "summary": "계층별 캡슐화, 이더넷, 케이블 결선, 스위치/라우터/VLAN 및 서브네팅 블록 사이즈 정리 (100문항 중 86정답)",
+    "correct": 86,
+    "total": 100,
+    "content": [
+      "1. 핵심 개념 정리\n- OSI 7계층 & 캡슐화/프로토콜 (1~2교시): 1~2계층 물리 구간 전달, 3~7계층 논리적 종단 간 통신. 페이로드가 아래로 내려가며 세그먼트(4계층 포트), 패킷(3계층 IP), 프레임(2계층 MAC, FCS)으로 캡슐화되고 1계층 비트 전송(수신 측은 역캡슐화). HTTP 비연결, 무상태 보완용 세션(서버)/쿠키(클라이언트), 포트, DNS 역할 정리.\n- 이더넷 & 케이블, 주소 변화 (2~4교시): 반이중(CSMA/CD 충돌, Jam, Backoff) vs 전이중(충돌 없음). 이더넷 프레임 맨 앞 Preamble, 헤더는 목적지 MAC -> 출발지 MAC 순서. UTP/STP, RJ-45 결선(다이렉트 vs 크로스오버, 100Mbps PoE 활용 vs 기가비트 8가닥 전량 데이터 사용). 라우터 통과 시 IP 유지, 홉별 MAC 재작성.\n- 네트워크 장비, VLAN, 광케이블 (5~6교시): 허브(1계층, 충돌, 브로드캐스트 도메인 공유) vs 스위치(2계층, MAC 테이블, 충돌 도메인 분리) vs 라우터(3계층, IP 라우팅, 브로드캐스트 차단), L3 스위치. VLAN으로 논리적 브로드캐스트 도메인 분리, 장거리, 고대역폭 광케이블(FTTC, FTTH) 활용.\n- IPv4 클래스 & 서브네팅 (7~8교시): A, B, C 클래스 및 멀티캐스트(224.0.0.0~239.255.255.255) 구분. 블록 사이즈 = 256 - (분할 옥텟 마스크 값), 가용 호스트 IP = N - 2 (네트워크, 브로드캐스트 주소 제외).",
+      "2. 퀴즈 풀이 및 오답 복기\n- 총 8회차(100문항) 중 86문항 정답 (종합 정답률 86.0%).\n- 1교시 퀴즈 (OSI 7계층, 세션/쿠키, 캡슐화, PDU, DNS, 10문항): 9/10 (90.0%)\n- 2교시 핵심 퀴즈 (반/전이중, CSMA/CD, 계층 매핑, 10문항): 9/10 (90.0%)\n- 3교시 퀴즈 (이더넷 프레임, 주소 순서, 장비, 10문항): 8/10 (80.0%)\n- 4교시 퀴즈 (UTP/STP, RJ-45, T568A/B, PoE, 기가비트 핀, 10문항): 9/10 (90.0%)\n- 오전 전체 종합 퀴즈 (1~4교시 전범위, 20문항): 17/20 (85.0%) — 오전 1~4교시 누계 50문항 중 44/50 (88.0%)\n- 5, 6교시 퀴즈 (허브, 스위치, 라우터, L3 스위치, VLAN, 광케이블, 10문항): 7/10 (70.0%)\n- 7, 8교시 서브네팅 퀴즈 (IP 클래스, 서브넷 마스크, 블록 사이즈, 가용 IP, 20문항): 17/20 (85.0%)\n- 복기 포인트: 이더넷 프레임 헤더의 목적지 MAC 선행 배치, 라우터 통과 시 홉별 MAC 갱신, 기가비트 이더넷 8가닥 사용, 블록 사이즈(256 - 마스크) 및 가용 IP(N - 2) 산식 재점검."
     ]
   },
   {
-    id: "week-1",
-    week: 1,
-    date: "2026-11-30",
-    topic: "정보보안 기초, 제로 트러스트, 네트워크, 진법",
-    title: "[1주차] 정보보안 3대 요소(CIA), 위험 관리 및 네트워크 기초",
-    summary: "정보보안 핵심 원칙(CIA), 위험 관리, 제로 트러스트, 네트워크, 진법 원리 및 86문항 풀이 기록",
-    correct: 76,
-    total: 86,
-    content: [
-      "기밀성(Confidentiality), 무결성(Integrity), 가용성(Availability)의 의미와 상호 트레이드오프 관계를 정보보안 기본 원칙으로 정리했습니다.",
-      "위험 식별, 평가, 대응(수용, 완화, 전가, 회피) 흐름과 '절대 신뢰하지 않고 항상 검증한다(Never Trust, Always Verify)'는 제로 트러스트 핵심 원칙을 학습했습니다.",
-      "2진수, 8진수, 10진수, 16진수 변환 원리와 비트/바이트 단위 계산, 기초 네트워크 개념을 정리했습니다.",
-      "퀴즈 복기: 86문항 중 76정답(88.4%)."
+    "id": "week-1",
+    "week": 1,
+    "date": "2026-11-30",
+    "topic": "정보보안 기초, 제로 트러스트, 네트워크, 진법",
+    "title": "[1주차] 정보보안 3대 요소(CIA), 위험 관리 및 네트워크 기초",
+    "summary": "정보보안 핵심 원칙(CIA), 위험 관리, 제로 트러스트, 네트워크, 진법 원리 및 86문항 풀이 기록",
+    "correct": 76,
+    "total": 86,
+    "content": [
+      "1. 핵심 개념 정리\n- 정보보안 핵심(CIA & 추가 요소) : 데이터 보호가 궁극적 목적. 기밀성(인가된 접근, 암호화), 무결성(무단 변경 방지, 해시/전자서명), 가용성(정상 서비스, 이중화/백업) 및 인증성, 책임 추적성, 부인 방지, 신뢰성.\n- 위험 관리 : 자산, 취약점, 위협 관계와 위험(가능성 x 영향도). 관리적, 물리적, 기술적 대책 및 PDCA 기반 관리 흐름(자산 식별 -> 위험 분석 -> 대책 수립 -> 구현/운영 -> 점검/모니터링 -> 개선).\n- 제로 트러스트: Never Trust, Always Verify, 최소 권한(명시적 검증, 최소 권한, 침해 가정). PDP(정책 결정)와 PEP(정책 시행), IAM, MFA, ZTNA, PAM, NAC, EDR, SIEM, 마이크로 세그멘테이션.\n- 네트워크 & 진법 원리 : LAN/WAN(스위치 vs 라우터/ISP), 유니캐스트, 브로드캐스트(255.255.255.255 / FF-FF-FF-FF-FF-FF, 라우터 차단), 멀티캐스트, MAC/IP와 ARP(Request 브로드캐스트 -> Reply 유니캐스트 -> ARP 캐시).\n- OSI 7계층 & TCP/IP 4계층 : 7응용(HTTP, DNS, DHCP)/6표현/5세션 -> 응용 계층, 4전송(TCP/UDP) -> 전송 계층, 3네트워크(IP, 라우터) -> 인터넷 계층, 2데이터 링크(Ethernet 802.3, HDLC, MAC, 스위치)/1물리 -> 네트워크 접속 계층. 위->아래 캡슐화, 아래->위 역캡슐화.\n- 10진수, 16진수 원리 : 16진수(0~9, A~F)는 16개마다 자릿올림(오른쪽 낱개, 왼쪽 16개 묶음; 예: 2B = 16x2+11 = 43, FF = 255). 0도 기록된 데이터 값이며, 16진수 1자리는 2진수 4비트와 대응.",
+      "2. 퀴즈 풀이 및 오답 복기",
+      "- 총 9회차(86문항) 중 76문항 정답 (종합 정답률 88.4%), 이론 전범위 최종 평가 15/15 (100.0%).\n- 1회차 (정보보안 기초 기본, 10문항): 9/10 (90.0%)\n- 2회차 (제로 트러스트 기본, 10문항): 10/10 (100.0%)\n- 3회차 (정보보안 기초+제로 트러스트 중상, 20문항): 20/20 (100.0%)\n- 4회차 (네트워크 3.1~3.4 중상, 10문항): 8/10 (80.0%)\n- 5회차 (OSI 7계층, TCP/IP 4계층 집중, 10문항): 8/10 (80.0%)\n- 6회차 (전범위 1~3.5 종합 실전, 15문항): 15/15 (100.0%)\n- 진법 심화 1 (16진수->10진수 기본, 3문항): 0/3 (0.0%) — 16진수 묶음 단위 착오\n- 진법 심화 2 (0의 데이터 관점 변환, 2문항): 2/2 (100.0%)\n- 진법 심화 3 (10진수<->16진수 실전 응용, 6문항): 4/6 (66.7%)"
     ]
   }
 ];

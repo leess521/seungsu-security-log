@@ -639,3 +639,5 @@ textarea:focus-visible {
   position: relative; z-index: 2; min-height: 16px; margin: 8px 0 0;
   font-size: 12.5px; color: #4b5563; line-height: 1.4;
 }
+
+.reader-body p { white-space: pre-line; }
