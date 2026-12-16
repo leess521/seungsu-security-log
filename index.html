@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>이승수 보안 학습 아카이빙</title>
-  <link rel="stylesheet" href="./style.css?v=20261217-2" />
+  <link rel="stylesheet" href="./style.css?v=20261217-3" />
 </head>
 <body>
   <header class="topbar">
@@ -225,6 +225,20 @@
           </form>
         </section>
       </div>
+
+      <section class="card mini-quiz-box" id="mini-quiz-section" aria-label="미니 퀴즈">
+        <div class="quiz-header">
+          <span class="quiz-badge" id="mini-quiz-tag">100문항 랜덤</span>
+          <span class="quiz-step" id="mini-quiz-streak">정답 0회</span>
+        </div>
+        <h2 class="card-title" style="font-size: 17px; margin-bottom: 8px;">미니 퀴즈</h2>
+        <div id="mini-quiz-body"></div>
+        <div class="quiz-actions">
+          <button type="button" class="quiz-next-btn" id="mini-quiz-check-btn">정답 확인</button>
+          <button type="button" class="btn-secondary" id="mini-quiz-next-btn">다음 랜덤 문제</button>
+        </div>
+        <p class="quiz-feedback" id="mini-quiz-feedback" role="status"></p>
+      </section>
     </div>
   </main>
 
@@ -252,6 +266,7 @@
   </dialog>
 
   <script src="./posts.js?v=20261217"></script>
-  <script src="./script.js?v=20261217"></script>
+  <script src="./quiz-bank.js?v=20261217"></script>
+  <script src="./script.js?v=20261217-2"></script>
 </body>
 </html>

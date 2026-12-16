@@ -190,6 +190,26 @@
     });
   }
 
+  function appendPostBadges(container, post) {
+    const weekBadge = document.createElement("span");
+    weekBadge.className = "cat-badge";
+    weekBadge.textContent = post.week + "주차";
+    container.appendChild(weekBadge);
+    if (post.topic) {
+      const subBadge = document.createElement("span");
+      subBadge.className = "subtopic-badge";
+      subBadge.textContent = post.topic;
+      container.appendChild(subBadge);
+    }
+    if (Number(post.total) > 0) {
+      const pct = ((Number(post.correct) / Number(post.total)) * 100).toFixed(1);
+      const scoreBadge = document.createElement("span");
+      scoreBadge.className = "score-badge";
+      scoreBadge.textContent = "성취도 " + post.correct + "/" + post.total + " (" + pct + "%)";
+      container.appendChild(scoreBadge);
+    }
+  }
+
   function postMetaText(post) {
     const parts = [post.week + "주차"];
     if (post.topic) parts.push(post.topic);
@@ -235,11 +255,10 @@
 
       const meta = document.createElement("div");
       meta.className = "post-meta";
-      const metaLeft = document.createElement("span");
-      metaLeft.textContent = postMetaText(post);
+      appendPostBadges(meta, post);
       const metaRight = document.createElement("span");
+      metaRight.className = "date-badge";
       metaRight.textContent = post.date || "";
-      meta.appendChild(metaLeft);
       meta.appendChild(metaRight);
 
       const title = document.createElement("h3");
@@ -286,7 +305,7 @@
     const dateEl = document.getElementById("reader-date");
     const titleEl = document.getElementById("reader-title");
     const bodyEl = document.getElementById("reader-body");
-    if (metaEl) metaEl.textContent = postMetaText(target);
+    if (metaEl) { metaEl.innerHTML = ""; appendPostBadges(metaEl, target); }
     if (dateEl) dateEl.textContent = target.date || "";
     if (titleEl) titleEl.textContent = target.title;
     if (bodyEl) {
@@ -595,6 +614,135 @@
     }
   }
 
+
+  let currentMiniQuestion = null;
+  let miniCorrectCount = 0;
+  let miniAnswered = false;
+  const recentMiniIds = [];
+
+  function launchWidgetFireworks() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const widget = document.getElementById("mini-quiz-section");
+    if (!widget) return;
+    const oldCanvas = widget.querySelector(".quiz-firework-canvas");
+    if (oldCanvas) oldCanvas.remove();
+    const canvas = document.createElement("canvas");
+    canvas.className = "quiz-firework-canvas";
+    canvas.width = Math.max(widget.clientWidth, 120);
+    canvas.height = Math.max(widget.clientHeight, 120);
+    widget.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#eab308"];
+    const particles = [];
+    function burst(x, y) {
+      for (let i = 0; i < 20; i++) {
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.1 + Math.random() * 2.8;
+        particles.push({
+          x: x, y: y,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          alpha: 1, size: 2 + Math.random() * 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          gravity: 0.08
+        });
+      }
+    }
+    burst(canvas.width * 0.3, canvas.height * 0.35);
+    burst(canvas.width * 0.7, canvas.height * 0.35);
+    let frame = 0;
+    function step() {
+      frame += 1;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (frame === 10) burst(canvas.width * 0.5, canvas.height * 0.5);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.alpha -= 0.03;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (particles.length > 0 && frame < 70) requestAnimationFrame(step);
+      else canvas.remove();
+    }
+    requestAnimationFrame(step);
+  }
+
+  function pickNextMiniQuestion() {
+    const bank = Array.isArray(window.QUIZ_BANK_100) ? window.QUIZ_BANK_100 : [];
+    const bodyEl = document.getElementById("mini-quiz-body");
+    if (!bank.length || !bodyEl) return;
+    let next = null;
+    for (let tries = 0; tries < 20; tries++) {
+      const candidate = bank[Math.floor(Math.random() * bank.length)];
+      if (!recentMiniIds.includes(candidate.id)) { next = candidate; break; }
+      next = candidate;
+    }
+    currentMiniQuestion = next;
+    miniAnswered = false;
+    recentMiniIds.push(next.id);
+    if (recentMiniIds.length > 10) recentMiniIds.shift();
+
+    const tagEl = document.getElementById("mini-quiz-tag");
+    const fbEl = document.getElementById("mini-quiz-feedback");
+    if (tagEl) tagEl.textContent = next.week + "주차 / #" + next.id;
+    if (fbEl) fbEl.textContent = "";
+    bodyEl.innerHTML = "";
+    const qP = document.createElement("p");
+    qP.className = "quiz-question";
+    qP.textContent = next.q;
+    bodyEl.appendChild(qP);
+    const optsWrap = document.createElement("div");
+    optsWrap.className = "quiz-options";
+    next.opts.forEach(function (optText, optIdx) {
+      const label = document.createElement("label");
+      label.className = "quiz-opt-label";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "mini-quiz-choice";
+      radio.value = String(optIdx);
+      const span = document.createElement("span");
+      span.textContent = (optIdx + 1) + ") " + optText;
+      label.appendChild(radio);
+      label.appendChild(span);
+      optsWrap.appendChild(label);
+    });
+    bodyEl.appendChild(optsWrap);
+  }
+
+  function checkMiniQuestion() {
+    if (!currentMiniQuestion || miniAnswered) return;
+    const selected = document.querySelector('input[name="mini-quiz-choice"]:checked');
+    const fbEl = document.getElementById("mini-quiz-feedback");
+    const streakEl = document.getElementById("mini-quiz-streak");
+    if (!fbEl) return;
+    if (!selected) {
+      fbEl.textContent = "보기를 하나 선택해 주세요.";
+      return;
+    }
+    miniAnswered = true;
+    const chosen = Number(selected.value);
+    document.querySelectorAll(".quiz-opt-label").forEach(function (label, idx) {
+      if (idx === currentMiniQuestion.ans) label.classList.add("is-correct");
+      else if (idx === chosen) label.classList.add("is-wrong");
+    });
+    if (chosen === currentMiniQuestion.ans) {
+      miniCorrectCount += 1;
+      if (streakEl) streakEl.textContent = "정답 " + miniCorrectCount + "회";
+      fbEl.textContent = "정답입니다. " + currentMiniQuestion.exp;
+      launchWidgetFireworks();
+    } else {
+      fbEl.textContent =
+        "오답입니다. 정답은 " + (currentMiniQuestion.ans + 1) + ") " +
+        currentMiniQuestion.opts[currentMiniQuestion.ans] + "입니다. " + currentMiniQuestion.exp;
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     const proTabBtn = document.getElementById("tab-prologue-btn");
     const arcTabBtn = document.getElementById("tab-archive-btn");
@@ -717,6 +865,12 @@
       if (savedPhoto && profileImg) profileImg.src = savedPhoto;
     } catch (e) {}
     applyAdminMode(adminSaved);
+    const miniCheckBtn = document.getElementById("mini-quiz-check-btn");
+    if (miniCheckBtn) miniCheckBtn.addEventListener("click", checkMiniQuestion);
+    const miniNextBtn = document.getElementById("mini-quiz-next-btn");
+    if (miniNextBtn) miniNextBtn.addEventListener("click", pickNextMiniQuestion);
+    pickNextMiniQuestion();
+
     switchTab("prologue");
     renderAll();
   });
