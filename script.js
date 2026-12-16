@@ -3,19 +3,19 @@
   const STORAGE_KEY_PROLOGUE = "seungsu_security_log_prologue_v1";
 
   const DEFAULT_PROLOGUE = {
-    intro: "화려한 포장보다 매일 쌓이는 기록과 검증을 믿습니다. 각 항목을 눌러 세부 내용을 확인하실 수 있습니다.",
+    intro: "프롤로그에서는 핵심 소개와 근거로 보는 장점 3가지를 한눈에 보고, 아카이빙 탭에서 주차별 기록·퀴즈·성취도를 확인합니다.",
     strengths: [
       {
         title: "1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통, 위기 대응, 문제 해결)",
-        body: "상황: 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 음식 서비스 지연(한 테이블 당 20분 내에 서비스가 기준이었으나 그 이상 딜레이가 됨)이 발생했습니다.\n행동: 주방 책임자로서 우선순위 기준을 세우고 협업이 필요한 파트의 경우 동선 최적화 및 전처리 작업량을 피크 시간대에 맞게 조절(기존 준비량에서 피크타임 대비 30% 증량하여 작업)하였습니다. 또한 예약자 현황에 맞춰 당일 서비스 특이사항을 체크하여 매일 서비스타임 시작 전 미팅을 통해 오퍼레이션이 원활할 수 있게 조율 하였습니다.\n결과: 조리 동선이 정비되어 음식 서비스 흐름이 안정(20분 내로 모든 테이블 음식이 서비스)되었고, 전처리 작업량 기준 재확립으로 피크 타임 주방 근무 직원의 업무 가중화가 해결 되었습니다.\n근거: 10년간의 주방 경력과 책임자 실무 경험"
+        body: "상황: 주문 집중 시 서비스 지연 발생 · 행동: 동선 정비, 피크 전처리량 30% 증량, 서비스 전 미팅 조율 · 결과: 20분 내 서비스 안정 및 현장 업무 부하 완화 · 근거: 10년 주방 경력 및 책임자 실무"
       },
       {
-        title: "2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증, 기록화)",
-        body: "상황: IT 비전공 상태에서 정보보안 기초와 네트워크 기본 개념, 리눅스 활용법 등 기본적인 내용들의 전문성을 확립해야 했습니다.\n행동: 수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 이동 시간과 쉬는 시간, 식사 시간까지 알뜰하게 활용하여 반복 학습 하였습니다.\n결과: 1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%·최종 평가 100%)와 2주차 네트워크, 서브네팅(85.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 196문항 기준 평균 정답률 83.7%를 달성했습니다.\n근거: 주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록"
+        title: "2. 자체 문제 출제와 보고서화 기반 자기주도 학습 (검증, 기록화)",
+        body: "상황: 비전공 보안·네트워크·리눅스 기초 확립 필요 · 행동: 학습 보고서화, 자작 문제 풀이, 오디오 스크립트 반복 복습 · 결과: 1주차 88.4%, 2주차 85.0%, 4~5주차 재풀이 96.7%(누적 196문항 83.7%) · 근거: 주차별 아카이빙 기록"
       },
       {
         title: "3. 반복 훈련을 통한 기본기 축적 (장기 지속력, 디테일)",
-        body: "상황: 단기간에 눈에 띄는 성과가 나기 어려운 기술, 기초 역량 훈련 과정의 반복으로 꾸준함의 중요성을 깨닫게 됨.\n행동: 중학교 시절 클래식 트럼펫 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.\n결과: 흔들리는 날에도 정해진 학습·기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.\n근거: 장기 수련 경험과 주간 단위 학습·복기 기록 지속"
+        body: "상황: 단기 성과가 어려운 기초 역량 훈련 과정 · 행동: 중학교 트럼펫·주짓수 수련의 반복 루틴을 학습과 운동에 적용 · 결과: 흔들리는 날에도 정해진 학습·기록 단위 유지 · 근거: 장기 수련 경험과 주간 기록 지속"
       }
     ]
   };
@@ -126,6 +126,7 @@
 
   let posts = loadPosts();
   let prologueData = loadPrologue();
+  let activeTab = "prologue";
   let currentWeek = "all";
   let searchQuery = "";
   let activePostId = null;
@@ -167,6 +168,37 @@
     try {
       localStorage.setItem(STORAGE_KEY_PROLOGUE, JSON.stringify(prologueData));
     } catch (e) {}
+  }
+
+  function switchTab(nextTab) {
+    activeTab = nextTab === "archive" ? "archive" : "prologue";
+
+    const proBtn = document.getElementById("tab-prologue-btn");
+    const arcBtn = document.getElementById("tab-archive-btn");
+    const proView = document.getElementById("view-prologue");
+    const arcView = document.getElementById("view-archive");
+    const archiveSidebarBoxes = document.querySelectorAll(".archive-only-box");
+
+    const isArchive = activeTab === "archive";
+
+    if (proBtn) {
+      proBtn.classList.toggle("is-active", !isArchive);
+      proBtn.setAttribute("aria-pressed", String(!isArchive));
+    }
+    if (arcBtn) {
+      arcBtn.classList.toggle("is-active", isArchive);
+      arcBtn.setAttribute("aria-pressed", String(isArchive));
+    }
+    if (proView) proView.hidden = isArchive;
+    if (arcView) arcView.hidden = !isArchive;
+
+    archiveSidebarBoxes.forEach(function (box) {
+      box.hidden = !isArchive;
+    });
+
+    if (isArchive) {
+      showListView();
+    }
   }
 
   function updateStats() {
@@ -233,6 +265,7 @@
       btn.appendChild(countSpan);
       btn.addEventListener("click", function () {
         currentWeek = item.key;
+        switchTab("archive");
         showListView();
         renderCategories();
         renderPosts();
@@ -381,6 +414,7 @@
   }
 
   function openPostReader(postId) {
+    switchTab("archive");
     const target = posts.find(function (p) { return p.id === postId; });
     if (!target) return;
     activePostId = target.id;
@@ -419,7 +453,9 @@
   }
 
   function openPostEditor(existingPost) {
+    switchTab("archive");
     editingPostId = existingPost ? existingPost.id : null;
+
     const boardSec = document.getElementById("board-section");
     const readerSec = document.getElementById("reader-section");
     const editorSec = document.getElementById("editor-section");
@@ -552,7 +588,7 @@
       titleInp.dataset.field = "title";
 
       const bodyArea = document.createElement("textarea");
-      bodyArea.rows = 5;
+      bodyArea.rows = 4;
       bodyArea.value = item.body;
       bodyArea.dataset.index = String(idx);
       bodyArea.dataset.field = "body";
@@ -729,6 +765,32 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    const proTabBtn = document.getElementById("tab-prologue-btn");
+    const arcTabBtn = document.getElementById("tab-archive-btn");
+    const goArchiveBtn = document.getElementById("go-archive-from-prologue-btn");
+    const brandHomeLink = document.getElementById("brand-home-link");
+
+    if (proTabBtn) {
+      proTabBtn.addEventListener("click", function () {
+        switchTab("prologue");
+      });
+    }
+    if (arcTabBtn) {
+      arcTabBtn.addEventListener("click", function () {
+        switchTab("archive");
+      });
+    }
+    if (goArchiveBtn) {
+      goArchiveBtn.addEventListener("click", function () {
+        switchTab("archive");
+      });
+    }
+    if (brandHomeLink) {
+      brandHomeLink.addEventListener("click", function () {
+        switchTab("prologue");
+      });
+    }
+
     const searchInput = document.getElementById("search-input");
     if (searchInput) {
       searchInput.addEventListener("input", function (e) {
@@ -832,6 +894,7 @@
     const miniNextBtn = document.getElementById("mini-quiz-next-btn");
     if (miniNextBtn) miniNextBtn.addEventListener("click", pickNextMiniQuestion);
 
+    switchTab("prologue");
     updateStats();
     renderCategories();
     renderPrologue();
