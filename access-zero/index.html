@@ -61,6 +61,8 @@
   .stat .value{ display:block; font-size:17px; font-weight:900; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stat .value.warn{ color:var(--amber); }
   .stat .value.bad{ color:var(--red); }
+  .stat .sub{ display:block; color:var(--muted); font-size:10.5px; font-weight:800; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat .sub.bad{ color:#ff8a8e; }
   .warn-pips{ display:inline-flex; gap:4px; vertical-align:middle; margin-left:6px; }
   .warn-pips i{ width:11px; height:11px; display:inline-block; background:#24384a; border:1px solid var(--line); }
   .warn-pips i.on{ background:var(--red); border-color:#ffb3b5; box-shadow:0 0 8px rgba(255,90,95,.7); }
@@ -3304,6 +3306,49 @@ var PINPOINT_PAY_EARLY = 500;
 var PINPOINT_MAX_EARLY = 1000;
 var PINPOINT_PAY = 1000;
 var PINPOINT_MAX = 2000;
+/* 경제 밸런스입니다. 마이너스 한도는 -120,000원이고, 잔액이 마이너스인 밤은
+   2일차 밤부터 셉니다. 연속 3일이면 패배 엔딩으로 가고, 잔액이 0원 이상으로
+   회복되면 카운트는 초기화됩니다. 1일차 밤은 월세 때문에 마이너스가 정상이라
+   세지 않습니다.
+   적금은 하루 10,000원입니다. 정산 시점 잔액이 마이너스면 그날 적금을 전액
+   유예하고, 잔액이 양수여도 오늘 적금과 유예 누적분을 다 내면 마이너스가
+   되는 경우에는 잔액이 0원으로 남는 범위까지만 내고 나머지를 유예합니다.
+   유예분은 사라지지 않고 잔액이 회복된 밤에 따라잡으므로, 완벽 플레이
+   4일차 밤 잔액 69,400원과 가장 싼 소품 68,000원 구매 가능 조건이 유지됩니다.
+   수입 감소는 심사 수당에만 적용합니다. 기본 수당과 콤보와 직급 수당과
+   구금 수당과 지목 보너스와 돌발 경보 대응 수당이 대상이고, 특근수당 같은
+   고정 이벤트 수입과 제안 수령금은 줄지 않습니다. 1일차부터 4일차까지는
+   감소가 없고, 5일차부터 15%, 8일차부터 30%, 11일차부터 45% 줄어듭니다. */
+var OVERDRAFT_LIMIT = -120000;
+var SAVINGS_DAILY = 10000;
+var DEFICIT_START_DAY = 2;
+var DEFICIT_LIMIT_DAYS = 3;
+function incomeCutRate(day){
+  if(day >= 11) return 0.45;
+  if(day >= 8) return 0.30;
+  if(day >= 5) return 0.15;
+  return 0;
+}
+function cutPay(amount, day){
+  if(amount <= 0) return amount;
+  var rate = incomeCutRate(day === undefined ? state.day : day);
+  if(!rate) return amount;
+  return Math.round(amount * (1 - rate) / 10) * 10;
+}
+function deficitStreak(){ return state.flags.deficitStreak || 0; }
+/* 밤 선택으로 잔액이 0원 이상으로 회복되면 그날 밤 적자 카운트를 되돌립니다.
+   담보물 판매와 주식 매도와 비상금 수령이 여기에 해당합니다. 구매는 잔액이
+   가격 이상일 때만 가능해 잔액을 마이너스로 만들지 않습니다. */
+function nightMoneyChanged(){
+  if(state.phase !== "night") return;
+  if(state.money >= 0 && state.flags.deficitCountedDay === state.day &&
+     deficitStreak() > 0){
+    state.flags.deficitStreak = 0;
+    state.flags.deficitCountedDay = 0;
+    if(state.nightLedger)
+      state.nightLedger.rows.push({label:"잔액 회복, 적자 카운트 초기화", amount:0});
+  }
+}
 var ROOM_ZONES = {
   wall:    {name:"벽",           x0:0, x1:8,  y0:0, y1:3},
   window:  {name:"창가",         x0:8, x1:11, y0:1, y1:3, bottom:4},
@@ -3433,10 +3478,10 @@ var TEST_PRESETS = {
   1:{money:0, appraisal:60, credits:0, rank:0, savings:0, processed:0, detained:0,
      earned:0, detentionBonus:0, rankAllowance:0, pinpointBonus:0, pinpointAccrued:0,
      stock:"none", holdings:0, stockDay:0, room:[]},
-  2:{money:-41200, appraisal:63, credits:1, rank:0, savings:10000, processed:10, detained:0,
+  2:{money:-31200, appraisal:63, credits:1, rank:0, savings:0, deferred:10000, deficit:0, processed:10, detained:0,
      earned:64200, detentionBonus:0, rankAllowance:5000, pinpointBonus:3000, pinpointAccrued:3000,
      stock:"none", holdings:0, stockDay:0, room:[]},
-  3:{money:-12500, appraisal:66, credits:0, rank:0, savings:20000, processed:21, detained:0,
+  3:{money:0, appraisal:66, credits:0, rank:0, savings:7500, deferred:12500, deficit:0, processed:21, detained:0,
      earned:135000, detentionBonus:0, rankAllowance:10500, pinpointBonus:7000, pinpointAccrued:7000,
      stock:"none", holdings:0, stockDay:0, room:[]},
   4:{money:25200, appraisal:70, credits:0, rank:0, savings:30000, processed:33, detained:4,
@@ -3579,7 +3624,7 @@ function defaultState(){
     streak:0, timeLeft:165, savings:0,
     room:{owned:{}, pos:{}, outfit:"basic", ownedOutfits:{basic:true},
       secret:{found:false, totalFound:0, noteReads:0}},
-    flags:{collateral:"none", stock:"none", georgeDay1:"", hangyeol:"", exec:"", execPenaltyApplied:false, wanted:"", tailgate:"", usb5:"", bribe:"", bereaved:"", auditor:"", seojin:"", georgeUsb:"", stockResolved:false, savingsPaid:0, pinpointAccrued:0, stockHoldings:0, stockTradedDay:0, stockLastMove:0, testMode:false, testDay:0, bag9:"", lineCutResult:"", nightCallChoice:"", seize10:"", hangyeol10:"", bigBribe:"", chain12:"", order13:"", george13:"", finalChoice:"", ending:"", promoGagLeft:0, promoGagRank:0, promoGagUsed:[], promoGagKey:"", promoGagLine:-1, recentFirstLines:[], firstLineKey:"", firstLineText:"", recentExitLines:[], firedEarly:false},
+    flags:{collateral:"none", stock:"none", georgeDay1:"", hangyeol:"", exec:"", execPenaltyApplied:false, wanted:"", tailgate:"", usb5:"", bribe:"", bereaved:"", auditor:"", seojin:"", georgeUsb:"", stockResolved:false, savingsPaid:0, pinpointAccrued:0, stockHoldings:0, stockTradedDay:0, stockLastMove:0, testMode:false, testDay:0, bag9:"", lineCutResult:"", nightCallChoice:"", seize10:"", hangyeol10:"", bigBribe:"", chain12:"", order13:"", george13:"", finalChoice:"", ending:"", promoGagLeft:0, promoGagRank:0, promoGagUsed:[], promoGagKey:"", promoGagLine:-1, recentFirstLines:[], firstLineKey:"", firstLineText:"", recentExitLines:[], firedEarly:false, deficitStreak:0, deficitCountedDay:0, savingsDeferred:0, bankruptEarly:false, bankruptReason:""},
     stats:{correct:0,wrong:0,partial:0,detained:0,processed:0,earned:0,penalties:0,detentionBonus:0,rankAllowance:0,pinpointBonus:0,bribe:0},
     dayStats:null, nightLedger:null, nightChoiceDone:false,
     feedback:null, asked:{}, dialogue:null,
@@ -3728,7 +3773,7 @@ function clearSave(){
 function saveStatusText(saved){
   if(!saved) return "저장된 진행 상황이 없습니다.";
   var when = saved.savedAt ? new Date(saved.savedAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
-  var where = saved.phase === "complete" ? (saved.flags && saved.flags.firedEarly ? saved.day + "일차 조기 해고 엔딩" : saved.day >= 14 ? "최종 엔딩 완료" : saved.day >= 8 ? "여드레 근무 완료, 9일차 이어하기 가능" : "사흘 근무 완료, 4일차 이어하기 가능") :
+  var where = saved.phase === "complete" ? (saved.flags && saved.flags.bankruptEarly ? saved.day + "일차 패배 엔딩" : saved.flags && saved.flags.firedEarly ? saved.day + "일차 조기 해고 엔딩" : saved.day >= 14 ? "최종 엔딩 완료" : saved.day >= 8 ? "여드레 근무 완료, 9일차 이어하기 가능" : "사흘 근무 완료, 4일차 이어하기 가능") :
               saved.phase === "night" ? saved.day + "일차 밤 정산" :
               saved.phase === "commute" ? saved.day + "일차 퇴근 중" :
               saved.phase === "briefing" ? saved.day + "일차 근무 시작 전" :
@@ -4815,6 +4860,18 @@ function promotionHTML(){
     '<div class="promo-caption"><span><b>' + rank.name + '</b> 수당 ' + won(rank.allowance) + '</span>' +
     '<span>' + right + ' / 정답 누적 ' + (state.appraisalCredits || 0) + '/3</span></div></div>';
 }
+function balanceSubHTML(){
+  var parts = [];
+  var rate = incomeCutRate(state.day);
+  if(deficitStreak() > 0)
+    parts.push("적자 " + deficitStreak() + "/" + DEFICIT_LIMIT_DAYS + "일");
+  if(rate) parts.push("수당 -" + Math.round(rate * 100) + "%");
+  if(state.flags.savingsDeferred > 0)
+    parts.push("적금 유예 " + won(state.flags.savingsDeferred));
+  if(!parts.length) return "";
+  return '<span class="sub' + (deficitStreak() > 0 ? " bad" : "") + '">' +
+    parts.join(" / ") + '</span>';
+}
 function hudHTML(){
   var warnPips = "";
   for(var i=0;i<3;i++) warnPips += '<i class="' + (i < state.warningsDay ? "on" : "") + '"></i>';
@@ -4828,7 +4885,7 @@ function hudHTML(){
         (state.discipline === 1 ? ", 다음 징계 시 해고" : state.discipline >= 2 ? ", 해고 확정" : "") + '</span></div>' +
     '<div class="hud-box stats">' +
       '<div class="stat"><span class="label" id="hud-time-label">' + (offDuty ? "근무 상태" : state.timeLeft <= 0 && state.phase === "game" ? "마지막 심사" : "남은 시간") + '</span><span class="value mono' + (state.timeLeft <= 30 ? " bad" : "") + '" id="hud-time">' + timeText + '</span></div>' +
-      '<div class="stat"><span class="label">잔액</span><span class="value ' + (state.money<0?"bad":"") + '">' + won(state.money) + '</span></div>' +
+      '<div class="stat"><span class="label">잔액</span><span class="value ' + (state.money<0?"bad":"") + '">' + won(state.money) + '</span>' + balanceSubHTML() + '</div>' +
       '<div class="stat"><span class="label">오늘 경고</span><span class="value ' + (state.warningsDay?"warn":"") + '">' + state.warningsDay + '/3<span class="warn-pips">' + warnPips + '</span></span></div>' +
       '<div class="stat"><span class="label">인사고과</span><span class="value">' + state.appraisal + '점</span>' + promotionHTML() + '</div>' +
     '</div>' +
@@ -4896,7 +4953,11 @@ function rulesHTML(){
       rulesExpanded + '" aria-controls="rules-body">' +
       (rulesExpanded ? "접기" : "규칙 펼치기") + '</button>' +
     '<div class="rules-body" id="rules-body">' + chips + verdict +
-    '<span class="rule-chip">지목 보너스, 처음 두 칸만 인정</span></div></div>';
+    '<span class="rule-chip">지목 보너스, 처음 두 칸만 인정</span>' +
+    '<span class="rule-chip">적자 3일 연속이면 패배, 2일차 밤부터 셈</span>' +
+    (incomeCutRate(state.day) ?
+      '<span class="rule-chip">심사 수당 ' + Math.round(incomeCutRate(state.day) * 100) + '% 감소 중</span>' : "") +
+    '</div></div>';
 }
 function sealHTML(seal){
   if(seal.shape === "missing") return '<div class="seal missing" data-field="seal">직인<br>없음</div>';
@@ -5018,7 +5079,7 @@ function renderIntro(){
       '<small class="save-line">' + esc(saveStatusShort(saved)) + '</small></button>' :
     '<button class="intro-start' + (introConfirmNew && saved ? " confirm" : "") + '" data-action="new-game">' +
       (introConfirmNew && saved ? '정말 처음부터 시작할까요?<small>기존 저장이 삭제됩니다. 한 번 더 누르면 시작합니다.</small>' :
-       '근무 시작하기<small>잔액 0원, 14일 근무, 엔딩 5종</small>') + '</button>';
+       '근무 시작하기<small>잔액 0원, 14일 근무, 엔딩 6종</small>') + '</button>';
   var stampProp =
     '<svg viewBox="0 0 100 118" aria-hidden="true">' +
       '<rect x="38" y="4" width="24" height="14" fill="#8a5a36"/>' +
@@ -5099,6 +5160,7 @@ function renderIntro(){
             '<p><b>징계 2회면 그날로 조기 해고</b> 엔딩입니다. 인사고과는 정답 누적 3건마다 1점 오르고, 85점에서 주임, 95점에서 대리로 승진합니다. 일반 오판은 경고와 벌금으로 남고 인사고과는 깎이지 않습니다.</p></div>' +
           '<div class="howto-card"><h3>밤 정산과 조작</h3>' +
             '<p>밤에는 월세와 축의금과 주식 앞에서 버티고, 남은 돈으로 방 소품과 정장을 삽니다. 구매는 4일차 밤부터 열립니다.</p>' +
+            '<p><b>잔액이 마이너스인 밤이 2일차 밤부터 연속 3일이면 패배</b> 엔딩으로 갑니다. 잔액이 0원 이상으로 회복되면 카운트는 초기화되고, 마이너스 한도는 -120,000원입니다. 적자일 때는 하루 10,000원 적금 자동이체가 유예되며, 유예분은 잔액이 회복된 밤에 따라잡습니다. 심사 수당은 5일차부터 15%, 8일차부터 30%, 11일차부터 45% 줄어 지급됩니다.</p>' +
             '<p>일반 도장은 숫자키 1 거부, 2 구금, 3 통과이고 방향키는 왼쪽 거부, 아래 구금, 오른쪽 통과입니다. 구금이 없는 날과 특수 선택은 화면 버튼의 숫자 배지를 따르세요. 효과음과 배경음은 따로 끌 수 있습니다. 진행 상황은 이 브라우저에 자동 저장됩니다.</p></div>' +
         '</div></div>' +
       '</div>' +
@@ -5129,7 +5191,7 @@ function briefingData(day){
     title:"2일차, 출입 금지 부서",
     person:{skin:"#d99a6c",hairColor:"#201914",hair:"bun",shape:"round",glasses:false,beard:false,clothes:"#31435c",tie:"#ffb84d"},
     name:"보안 공지", role:"사내 메신저",
-    notice:"서버실 점검으로 오늘 <b>외주팀 출입을 금지</b>합니다. 얼굴과 만료일이 맞아도 외주팀이면 거부하세요. 부서 칸을 짚어 질문하면 지목 보너스도 붙습니다.",
+    notice:"서버실 점검으로 오늘 <b>외주팀 출입을 금지</b>합니다. 얼굴과 만료일이 맞아도 외주팀이면 거부하세요. 부서 칸을 짚어 질문하면 지목 보너스도 붙습니다. 또 오늘 밤부터 <b>잔액이 마이너스인 밤</b>을 셉니다. 연속 3일이면 패배하고, 잔액이 0원 이상으로 회복되면 카운트는 초기화됩니다. 적자일 때는 적금 자동이체가 유예되고, 마이너스 한도는 -120,000원입니다.",
     dialogue:"공지 아래에 작은 글씨가 붙어 있습니다. “예외는 없습니다. 임원 지인이라도요.”",
     button:"2일차 근무 시작"
   };
@@ -5145,7 +5207,7 @@ function briefingData(day){
     title:"5일차, 임시 출입증과 USB",
     person:{skin:"#d99a6c",hairColor:"#201914",hair:"bun",shape:"round",glasses:false,beard:false,clothes:"#31435c",tie:"#ffb84d"},
     name:"보안 공지", role:"사내 메신저",
-    notice:"크리스마스 특근입니다. <b>임시 출입증은 발급 당일만 유효</b>합니다. 어제 발급받은 임시증은 오늘 쓸 수 없습니다. 또 서버 구역으로 <b>USB 메모리 반입과 전달을 금지</b>합니다. USB는 불법 소지품이라 사원증이 정상이어도 <b>구금</b> 대상입니다. 소지품 스캔 대상은 접수 트레이의 <b>X-ray 스캔</b>으로 소지품 실루엣을 직접 눌러 확인할 수 있습니다.",
+    notice:"크리스마스 특근입니다. <b>임시 출입증은 발급 당일만 유효</b>합니다. 어제 발급받은 임시증은 오늘 쓸 수 없습니다. 또 서버 구역으로 <b>USB 메모리 반입과 전달을 금지</b>합니다. 연말 수당 단가가 조정돼 오늘부터 <b>심사 수당이 15% 줄어</b> 지급됩니다. USB는 불법 소지품이라 사원증이 정상이어도 <b>구금</b> 대상입니다. 소지품 스캔 대상은 접수 트레이의 <b>X-ray 스캔</b>으로 소지품 실루엣을 직접 눌러 확인할 수 있습니다.",
     dialogue:"공지 아래 작은 글씨입니다. “산타 복장도 심사는 받습니다. 선물은 로비에서 맡기세요.”",
     button:"5일차 근무 시작"
   };
@@ -5169,7 +5231,7 @@ function briefingData(day){
     title:"8일차, 외주 전면 금지",
     person:{skin:"#e8b088",hairColor:"#777777",hair:"short",shape:"square",glasses:true,beard:false,clothes:"#172635",tie:"#57b8ff"},
     name:"강 팀장", role:"CISO / 직속 상급자",
-    notice:"연말 보안 점검으로 오늘은 <b>외주팀과 협력업체와 파견직 출입을 전면 금지</b>합니다. 동행자가 있어도, 어제 들어갔어도 예외 없습니다. 아는 얼굴의 부탁도, USB 전달 부탁도 규정대로 처리하세요. 연말 점검 마지막 날입니다.",
+    notice:"연말 보안 점검으로 오늘은 <b>외주팀과 협력업체와 파견직 출입을 전면 금지</b>합니다. 수당 단가가 한 번 더 조정돼 오늘부터 <b>심사 수당이 30% 줄어</b> 지급됩니다. 동행자가 있어도, 어제 들어갔어도 예외 없습니다. 아는 얼굴의 부탁도, USB 전달 부탁도 규정대로 처리하세요. 연말 점검 마지막 날입니다.",
     dialogue:"“일주일 넘게 로비가 많이 시끄러웠지. 마지막 날까지 기록은 남아. 송년회는 끝나고 가자.”",
     button:"8일차 근무 시작"
   };
@@ -5182,7 +5244,7 @@ function briefingData(day){
         notice:"오늘부터 <b>보안팀을 포함해 누구도 압수령에서 예외가 아닙니다</b>. USB와 금지 물품은 직급과 소속을 가리지 않고 압수하고, 반입자는 구금 대상입니다. 한편 한결이 정식 등록을 마치고 복귀합니다. 등록 노트북은 정상 소지품입니다.",
         dialogue:"공지 아래 작은 글씨입니다. “박 반장님도 예외 아닙니다. 본인이 그렇게 쓰셨습니다.”",button:"10일차 근무 시작"},
       11:{title:"11일차, 전 직원 압수와 고액 자금 제안",name:"강 팀장",role:"CISO / 직속 상급자",
-        notice:"압수령이 <b>전 직원</b>으로 확대됐습니다. 소지품 스캔에서 나온 금지 물품은 전부 압수하고 반입자는 구금하세요. 연말을 틈타 <b>고액 자금 제안</b>이 들어올 수 있습니다. 액수가 커져도 받는 순간 기록에 남습니다.",
+        notice:"압수령이 <b>전 직원</b>으로 확대됐습니다. 수당 단가가 마지막으로 조정돼 오늘부터 <b>심사 수당이 45% 줄어</b> 지급됩니다. 소지품 스캔에서 나온 금지 물품은 전부 압수하고 반입자는 구금하세요. 연말을 틈타 <b>고액 자금 제안</b>이 들어올 수 있습니다. 액수가 커져도 받는 순간 기록에 남습니다.",
         dialogue:"“오늘 제안은 봉투 두께가 다를 거야. 그래서 더 위험해.”",button:"11일차 근무 시작"},
       12:{title:"12일차, 연쇄 침입과 주식 폭락",name:"박 반장",role:"물리보안 반장",
         notice:"새해 첫날부터 <b>연쇄 침입 시도</b>가 예고됐습니다. 수배자와 위조와 테일게이팅이 한꺼번에 몰릴 수 있으니 한 명씩 끊어 심사하세요. 시장은 연초 폭락 소식이 돌고 있습니다. 밤 정산에서 보유 주식이 크게 흔들릴 수 있습니다.",
@@ -5234,6 +5296,9 @@ function missionHTML(){
   var m = DAY_MISSIONS[state.day] || DAY_MISSIONS[14];
   var alert = state.discipline >= 1 ?
     '<div class="discipline-alert">징계 ' + state.discipline + '회가 기록돼 있습니다. 오늘 또 경고 3회가 쌓이면 징계 2회로 그날 조기 해고됩니다.</div>' : "";
+  if(deficitStreak() > 0)
+    alert += '<div class="discipline-alert">적자 ' + deficitStreak() + '일째입니다. 오늘 밤 정산 뒤에도 잔액이 마이너스면 ' +
+      (deficitStreak() + 1) + '일째가 되고, ' + DEFICIT_LIMIT_DAYS + '일째 밤에는 패배 엔딩으로 갑니다. 잔액을 0원 이상으로 되돌리면 카운트는 초기화됩니다.</div>';
   return '<div class="mission-card"><div class="mission-head">' +
     '<span class="mission-label">오늘의 미션</span>' +
     '<span class="mission-time">' + DATES[state.day] + ' 08:40 로비 인수인계</span></div>' +
@@ -5881,14 +5946,17 @@ function finishAlert(wonAlert){
   if(alertSession.tickTimer){ clearInterval(alertSession.tickTimer); alertSession.tickTimer = null; }
   if(alertSession.spawnTimer){ clearTimeout(alertSession.spawnTimer); alertSession.spawnTimer = null; }
   if(wonAlert){
-    state.money += 3000;
+    var alertPay = cutPay(3000);
+    state.money += alertPay;
     state.alerts.wins = (state.alerts.wins || 0) + 1;
     if(state.dayStats){
-      state.dayStats.earned += 3000;
-      state.dayStats.alertBonus = (state.dayStats.alertBonus || 0) + 3000;
+      state.dayStats.earned += alertPay;
+      state.dayStats.alertBonus = (state.dayStats.alertBonus || 0) + alertPay;
     }
-    if(state.stats) state.stats.earned += 3000;
-    alertSession.msg = "경보 해제 완료. 보안 경보 대응 수당 " + won(3000) + "이 붙었습니다. 심사로 돌아갑니다.";
+    if(state.stats) state.stats.earned += alertPay;
+    alertSession.msg = "경보 해제 완료. 보안 경보 대응 수당 " + won(alertPay) + "이 붙었습니다." +
+      (incomeCutRate(state.day) ? " 수당 단가 조정으로 " + Math.round(incomeCutRate(state.day) * 100) + "% 줄어 지급됐습니다." : "") +
+      " 심사로 돌아갑니다.";
     sfx("cash");
   }else{
     alertSession.msg = "경보가 보안팀으로 넘어갔습니다. 경고 없이 심사로 돌아갑니다.";
@@ -9043,6 +9111,7 @@ function openMouseDoor(){
   state.money += SECRET_ENVELOPE_PAY;
   if(state.nightLedger)
     state.nightLedger.rows.push({label:"작은 문 속 비상금", amount:SECRET_ENVELOPE_PAY});
+  nightMoneyChanged();
   secretLetterOpen = true;
   save(false);
   sfx("secret");
@@ -9584,7 +9653,15 @@ function renderNight(){
   var needChoice = (state.day === 2 && state.flags.collateral === "held") ||
                    (state.day === 3 && state.flags.stock === "none") ||
                    (state.day === 9 && state.flags.nightCallChoice !== "cut" && state.flags.nightCallChoice !== "listened");
-  var nextLabel = state.day < 14 ? (state.day+1) + "일차로 가기" : "최종 엔딩 보기";
+  var bankruptPending = state.money < OVERDRAFT_LIMIT || deficitStreak() >= DEFICIT_LIMIT_DAYS;
+  var nextLabel = bankruptPending ? "패배 엔딩 보기" :
+    state.day < 14 ? (state.day+1) + "일차로 가기" : "최종 엔딩 보기";
+  var deficitWarn = state.money < OVERDRAFT_LIMIT ?
+      ' <b style="color:#ff8a8e">마이너스 한도 ' + won(OVERDRAFT_LIMIT) + '을 넘었습니다. 밤 선택으로 잔액을 한도 안으로 되돌리지 못하면 다음으로 넘어갈 때 패배 엔딩으로 갑니다.</b>' :
+    deficitStreak() >= DEFICIT_LIMIT_DAYS ?
+      ' <b style="color:#ff8a8e">적자 ' + deficitStreak() + '일째 밤입니다. 밤 선택으로 잔액을 0원 이상으로 되돌리지 못하면 다음으로 넘어갈 때 패배 엔딩으로 갑니다.</b>' :
+    deficitStreak() > 0 ?
+      ' <b style="color:#ff8a8e">적자 ' + deficitStreak() + '/' + DEFICIT_LIMIT_DAYS + '일째 밤입니다. 잔액이 0원 이상으로 회복되면 카운트는 초기화됩니다.</b>' : "";
   var phoneTime = {1:"21:47",2:"22:15",3:"22:38",4:"22:04",5:"21:52",6:"21:33",7:"21:48",8:"22:01",9:"22:05",10:"22:02",11:"22:09",12:"21:58",13:"22:04",14:"21:36"}[state.day] || "22:00";
   var bankNotif = notifHTML("은","#175a8f","은행 앱",phoneTime,"오늘의 정산",
     '<p>받은 돈은 영수증으로, 나갈 돈은 고지서로 나눠 정리했습니다.</p>' + rows +
@@ -9603,7 +9680,8 @@ function renderNight(){
         (state.dayStats.partial ? ', 구금 놓친 부분 성공 ' + state.dayStats.partial + '건' : '') +
         (state.dayStats.detained ? ', 구금 ' + state.dayStats.detained + '건' : '') +
         '입니다. 인사고과는 ' + state.appraisal + '점입니다. 알림이 쌓여 있습니다.' +
-        (state.discipline >= 1 ? ' <b style="color:#ff8a8e">징계 ' + state.discipline + '회가 기록돼 있어, 다음 징계에서는 조기 해고됩니다.</b>' : '') + '</p>' +
+        (state.discipline >= 1 ? ' <b style="color:#ff8a8e">징계 ' + state.discipline + '회가 기록돼 있어, 다음 징계에서는 조기 해고됩니다.</b>' : '') +
+        deficitWarn + '</p>' +
       /* 핸드폰 알림 확인이 밤 화면 맨 위입니다. 방 꾸미기보다 먼저 보이고,
          알림 안에서도 사건 알림이 정산 알림보다 먼저 나옵니다. */
       '<div class="phone" style="margin-top:16px">' +
@@ -9677,6 +9755,14 @@ function flagSummary(){
       won(state.room.secret.totalFound || SECRET_ENVELOPE_PAY) +
       "을 찾았고, 문은 열린 채로 남았습니다.");
   if(SHOW_TEST_MODE && state.flags.testMode) lines.push("테스트모드로 " + (state.flags.testDay || 4) + "일차부터 시작했습니다.");
+  if(state.flags.bankruptEarly)
+    lines.push(state.flags.bankruptReason === "limit" ?
+      "잔액이 마이너스 한도 " + won(OVERDRAFT_LIMIT) + "을 넘어 패배 엔딩으로 갔습니다." :
+      "잔액이 마이너스인 밤이 연속 " + DEFICIT_LIMIT_DAYS + "일이 되어 패배 엔딩으로 갔습니다.");
+  else if(deficitStreak() > 0)
+    lines.push("적자 카운트 " + deficitStreak() + "/" + DEFICIT_LIMIT_DAYS + "일인 상태로 근무를 마쳤습니다.");
+  if(state.flags.savingsDeferred > 0)
+    lines.push("적금 유예 누적 " + won(state.flags.savingsDeferred) + "은 끝내 따라잡지 못했습니다.");
   var placedNames = placedProps().map(function(p){ return p.name; });
   lines.push(placedNames.length ? "방에 배치한 소품 " + placedNames.length + "개: " + placedNames.join(", ") : "방은 아직 비어 있습니다.");
   lines.push("착용 의상: " + currentOutfit().name + " / " + (state.flags.savingsPaid ? "적금 만기 환급 " + won(state.flags.savingsPaid) : "적금 누적 " + won(state.savings || 0)));
@@ -9757,9 +9843,15 @@ function renderComplete(){
   stopTimer(); clearTransientTimers();
   var saved = loadSave();
   var firedEarly = !!state.flags.firedEarly;
-  var done14 = state.day >= 14 && !firedEarly;
-  var done8 = state.day >= 8 && !done14 && !firedEarly;
-  var ending = firedEarly ? {id:"fired-early", title:"조기 해고, 징계 2회",
+  var bankruptEarly = !!state.flags.bankruptEarly;
+  var done14 = state.day >= 14 && !firedEarly && !bankruptEarly;
+  var done8 = state.day >= 8 && !done14 && !firedEarly && !bankruptEarly;
+  var ending = bankruptEarly ? {id:"bankrupt", title:"패배 엔딩, 적자 3일",
+    lead:(state.flags.bankruptReason === "limit" ?
+      state.day + "일차 밤 정산에서 잔액 " + won(state.money) + "으로 마이너스 한도 " + won(OVERDRAFT_LIMIT) + "을 넘었습니다. 은행 앱 알림이 마지막으로 떴고, 로비 심사관 자리는 다음 신입에게 넘어갔습니다." :
+      state.day + "일차 밤까지 잔액이 마이너스인 밤이 연속 " + DEFICIT_LIMIT_DAYS + "일이 됐습니다. 최종 잔액은 " + won(state.money) + "입니다. 도장은 정확했어도 생활비가 먼저 무너졌고, 열나흘 근무는 여기서 끝납니다.") +
+      " 처음부터 다시 하면 오판을 줄이고 적자 카운트를 초기화하며 버틸 수 있습니다."} :
+    firedEarly ? {id:"fired-early", title:"조기 해고, 징계 2회",
     lead:state.day + "일차에 경고 3회가 다시 쌓여 누적 징계 2회가 됐습니다. 강 팀장은 말없이 도장을 회수했고, 로비 심사관 자리는 다음 신입에게 넘어갔습니다. 열나흘 근무는 여기서 끝납니다. 처음부터 다시 하면 다른 엔딩을 볼 수 있습니다."} :
     done14 ? endingData() : null;
   if(ending){
@@ -9770,7 +9862,7 @@ function renderComplete(){
   }
   app.innerHTML = hudHTML() + rulesHTML() +
     '<section class="screen complete">' +
-      '<div class="kicker">' + (firedEarly ? state.day + "일차, 근무 종료 통보" : done14 ? "열나흘 근무 완료, 최종 감사 종료" : done8 ? "여드레 근무 완료" : "사흘 근무 완료") + '</div><h2>' +
+      '<div class="kicker">' + (bankruptEarly ? state.day + "일차 밤, 정산 종료 통보" : firedEarly ? state.day + "일차, 근무 종료 통보" : done14 ? "열나흘 근무 완료, 최종 감사 종료" : done8 ? "여드레 근무 완료" : "사흘 근무 완료") + '</div><h2>' +
         (ending ? esc(ending.title) : done8 ? "여드레를 버텼습니다" : "사흘을 버텼습니다") + '</h2>' +
       '<p class="lead">' + (ending ? esc(ending.lead) : done8 ?
         '수배자와 테일게이팅, 임시 출입증과 USB, 소지품 스캔과 현금 봉투, 감사와 유족, 외주 전면 금지와 서진의 부탁과 조지의 USB까지 지나왔습니다. 다음은 수상한 가방과 압수령, 고액 제안과 연쇄 침입, 마지막 지령과 최종 감사입니다.' :
@@ -9789,21 +9881,23 @@ function renderComplete(){
           OUTFITS.filter(function(item){ return state.room.ownedOutfits && state.room.ownedOutfits[item.id]; }).length +
           ' / ' + OUTFITS.length + '개</div><div class="cap">보유 의상</div></div>' +
       '</div>' +
-      '<div class="room-wrap"><h3 class="shop-title">' + (firedEarly ? "해고된 날의 내 방" : done14 ? "열나흘 뒤 내 방" : done8 ? "여드레 뒤 내 방" : "사흘 뒤 내 방") + '</h3>' +'<p class="shop-sub">가구를 누르면 캐릭터가 다가가 써 봅니다.</p>' + roomSceneHTML(false) + '</div>' +
+      '<div class="room-wrap"><h3 class="shop-title">' + (bankruptEarly ? "패배한 날의 내 방" : firedEarly ? "해고된 날의 내 방" : done14 ? "열나흘 뒤 내 방" : done8 ? "여드레 뒤 내 방" : "사흘 뒤 내 방") + '</h3>' +'<p class="shop-sub">가구를 누르면 캐릭터가 다가가 써 봅니다.</p>' + roomSceneHTML(false) + '</div>' +
       '<div class="flag-list">' + (done14 ?
         '<b>최종 등급 ' + gradeOf() + '</b> / 정답률 ' +
         (state.stats.processed ? Math.round((state.stats.correct - (state.stats.partial || 0) * 0.5) / state.stats.processed * 100) : 0) +
         '% / 부분 성공 ' + (state.stats.partial || 0) + '건 / 구금 ' + state.stats.detained + '건 / 지목 보너스 ' + won(state.stats.pinpointBonus || 0) + '<br>' : '') +
         flagSummary().map(function(l){return "• " + esc(l);}).join("<br>") + '</div>' +
       '<div class="locked"><b>이어하기 저장 상태</b><br>' + esc(saveStatusText(saved || state)) +
-        '<br>' + (firedEarly ? "조기 해고 엔딩입니다. 처음부터 다시 해 다른 엔딩을 볼 수 있습니다." +
+        '<br>' + (bankruptEarly ? "패배 엔딩입니다. 처음부터 다시 해 다른 엔딩을 볼 수 있습니다." +
+          (SHOW_TEST_MODE ? " 테스트모드로 원하는 날짜부터 시작할 수도 있습니다." : "") :
+          firedEarly ? "조기 해고 엔딩입니다. 처음부터 다시 해 다른 엔딩을 볼 수 있습니다." +
           (SHOW_TEST_MODE ? " 테스트모드로 원하는 날짜부터 시작할 수도 있습니다." : "") :
           done14 ? "열나흘이 끝났습니다. 처음부터 다시 해 다른 엔딩을 볼 수 있습니다." +
           (SHOW_TEST_MODE ? " 테스트모드로 원하는 날짜부터 시작할 수도 있습니다." : "") +
-          " 엔딩은 최종 선택과 인사고과와 징계와 제안 수령 기록으로 5종으로 갈립니다." :
+          " 엔딩은 최종 선택과 인사고과와 징계와 제안 수령 기록과 잔액 기록으로 6종으로 갈립니다." :
           done8 ? "이 저장 상태 그대로 9일차부터 마지막 근무를 이어서 진행할 수 있습니다." :
           "이 저장 상태 그대로 4일차부터 다음 근무를 이어서 진행할 수 있습니다.") + '</div>' +
-      (firedEarly || done14 ? "" :
+      (bankruptEarly || firedEarly || done14 ? "" :
        done8 ? '<button class="big-btn" data-action="continue-section3">9일차부터 이어하기</button>' :
        '<button class="big-btn" data-action="continue-section2">4일차부터 이어하기</button>') +
       '<button class="big-btn blue" data-action="title">타이틀로 돌아가기</button>' +
@@ -9895,6 +9989,8 @@ function startTestDay(day){
     f.exec = "rejected";
     f.execPenaltyApplied = true;
   }
+  f.savingsDeferred = preset.deferred || 0;
+  f.deficitStreak = preset.deficit || 0;
   f.stock = preset.stock;
   f.stockHoldings = preset.holdings;
   f.stockTradedDay = preset.stockDay;
@@ -10074,19 +10170,22 @@ function decide(actionRaw){
   if(correct){
     if(missedDetain) state.streak = 0; else state.streak++;
     var comboBonus = (!missedDetain && state.streak >= 3) ? COMBO_PAY : 0;
-    rankAllowanceEarned = RANKS[rankBefore].allowance;
+    rankAllowanceEarned = cutPay(RANKS[rankBefore].allowance);
     /* 1일차부터 4일차까지는 칸당 500원 적립이라 0원 아래로 내려가지 않지만,
        5일차부터는 칸당 1,000원씩 대칭으로 붙고 차감됩니다. */
     var pinpointPay = state.day <= 4 ? PINPOINT_PAY_EARLY : PINPOINT_PAY;
     var pinpointCap = state.day <= 4 ? PINPOINT_MAX_EARLY : PINPOINT_MAX;
     pinpointBonus = Math.max(state.day >= 5 ? -PINPOINT_MAX : 0, Math.min(pinpointCap,
       (pinpointFields.length - pinpointWrong) * pinpointPay));
+    /* 지목 보너스도 심사 수당이라 수입 감소를 적용합니다. 틀린 칸 차감은
+       수입이 아니므로 줄이지 않고 그대로 차감합니다. */
+    if(pinpointBonus > 0) pinpointBonus = cutPay(pinpointBonus);
     /* 1일차부터 4일차까지 지목 보너스는 잔액에 바로 넣지 않고 적립합니다.
        5일차 밤 정산에 한꺼번에 지급되어, 지목 실력이 4일차 밤 잔액을 흔들지 않습니다. */
     var pinpointDeferred = state.day <= 4 ? pinpointBonus : 0;
     if(pinpointDeferred)
       state.flags.pinpointAccrued = (state.flags.pinpointAccrued || 0) + pinpointDeferred;
-    moneyDelta = BASE_PAY + comboBonus + rankAllowanceEarned + pinpointBonus - pinpointDeferred;
+    moneyDelta = cutPay(BASE_PAY + comboBonus) + rankAllowanceEarned + pinpointBonus - pinpointDeferred;
     /* 인사고과는 정답 3건 누적마다 1점 오릅니다. 구금 미흡은 부분 성공이라
        누적 없이 1점이 깎입니다. */
     appraisalCreditsGain = missedDetain ? 0 : 1;
@@ -10098,7 +10197,7 @@ function decide(actionRaw){
       title = "거부 처리, 구금은 아닙니다";
       reason = issueReasonText(v) + " 구금 사유가 없어 박 반장이 거부로 돌려보냈습니다.";
     }else if(action === "detain"){
-      var detBonus = detentionBonusFor(v);
+      var detBonus = cutPay(detentionBonusFor(v));
       moneyDelta += detBonus;
       state.stats.detained++; state.dayStats.detained++;
       state.stats.detentionBonus += detBonus; state.dayStats.detentionBonus += detBonus;
@@ -10159,6 +10258,8 @@ function decide(actionRaw){
     if(pinpointBonus < 0) reason += " 틀린 칸을 짚어 지목 차감 " + won(-pinpointBonus) + "이 적용됐습니다.";
     if(comboBonus) reason += " " + state.streak + "연속 정답 콤보 수당이 붙었습니다.";
     reason += " " + RANKS[rankBefore].name + " 직급 수당 " + won(rankAllowanceEarned) + "이 붙었습니다.";
+    if(incomeCutRate(state.day))
+      reason += " 수당 단가 조정으로 심사 수당이 " + Math.round(incomeCutRate(state.day) * 100) + "% 줄어 지급됐습니다.";
     setTimeout(function(){ sfx(action === "approve" ? "gate" : "good"); }, 220);
   }else{
     state.streak = 0;
@@ -10447,11 +10548,26 @@ function endDay(earlyReason){
     }
   }
   /* 돈이 너무 쉽게 모이지 않도록 세금과 적금을 먼저 뺍니다.
-     남은 돈으로 방 소품과 의상을 사는 구조입니다. */
+     남은 돈으로 방 소품과 의상을 사는 구조입니다.
+     적금은 정산 시점 잔액이 마이너스면 유예합니다. 잔액이 양수여도 오늘
+     적금과 유예 누적분을 다 내면 마이너스가 되면, 잔액이 0원으로 남는
+     범위까지만 내고 나머지를 유예합니다. 유예분은 잔액이 회복된 밤에
+     따라잡으므로 완벽 플레이 4일차 밤 잔액 69,400원이 유지됩니다. */
   var tax = Math.round(state.dayStats.earned * 0.10 / 100) * 100;
   if(tax > 0) expenses.push({label:"소득세 원천징수 10%", amount:-tax});
-  expenses.push({label:"적금 자동이체", amount:-10000});
-  state.savings = (state.savings || 0) + 10000;
+  var projected = state.money + pinpointPayout +
+    expenses.reduce(function(sum,e){ return sum + e.amount; }, 0);
+  var savingsDue = SAVINGS_DAILY + (state.flags.savingsDeferred || 0);
+  var savingsPay = projected < 0 ? 0 : Math.min(savingsDue, projected);
+  state.flags.savingsDeferred = savingsDue - savingsPay;
+  if(savingsPay > 0){
+    expenses.push({label:(savingsPay > SAVINGS_DAILY ?
+      "적금 자동이체 (유예분 따라잡기 포함)" : "적금 자동이체"), amount:-savingsPay});
+    state.savings = (state.savings || 0) + savingsPay;
+  }
+  if(state.flags.savingsDeferred > 0)
+    expenses.push({label:"적금 유예 누적 " + won(state.flags.savingsDeferred) +
+      ", 잔액이 회복되면 따라잡습니다", amount:0});
   /* 열나흘 적금은 마지막 밤에 이자 5%를 붙여 만기 환급됩니다.
      마지막 밤 방 꾸미기에 쓸 수 있는 마지막 목돈입니다. */
   if(state.day === 14 && state.savings > 0){
@@ -10466,6 +10582,24 @@ function endDay(earlyReason){
     state.money += e.amount;
   });
   if(state.day === 12) state.flags.chain12 = state.dayStats.wrong === 0 ? "blocked" : "breached";
+  /* 적자 카운트는 2일차 밤부터 셉니다. 정산 뒤 잔액이 마이너스면 1일 늘고,
+     0원 이상이면 초기화됩니다. 밤 선택으로 잔액이 회복되면 그날 카운트는
+     nightMoneyChanged에서 되돌립니다. 패배 확정은 밤을 떠나는 nextDay에서
+     하므로, 담보물 판매나 주식 매도로 되돌릴 기회가 남습니다. */
+  if(state.day >= DEFICIT_START_DAY){
+    if(state.money < 0){
+      state.flags.deficitStreak = deficitStreak() + 1;
+      state.flags.deficitCountedDay = state.day;
+      rows.push({label:"적자 " + state.flags.deficitStreak + "/" + DEFICIT_LIMIT_DAYS +
+        "일째 밤, 연속 " + DEFICIT_LIMIT_DAYS + "일이면 패배합니다", amount:0});
+    }else if(deficitStreak() > 0){
+      state.flags.deficitStreak = 0;
+      state.flags.deficitCountedDay = 0;
+      rows.push({label:"잔액 회복, 적자 카운트 초기화", amount:0});
+    }
+  }
+  if(state.money < OVERDRAFT_LIMIT)
+    rows.push({label:"마이너스 한도 " + won(OVERDRAFT_LIMIT) + " 초과", amount:0});
   state.nightLedger = {rows:rows,total:state.money};
   /* 징계 2회면 열나흘을 기다리지 않고 그날 조기 해고 엔딩으로 갑니다. */
   if(state.discipline >= 2 && state.day < 14){
@@ -10541,6 +10675,7 @@ function chooseCollateral(choice){
   if(choice === "sold"){
     state.money += 45000;
     state.nightLedger.rows.push({label:"한결 담보물 판매",amount:45000});
+    nightMoneyChanged();
     sfx("cash");
   }else{
     state.nightLedger.rows.push({label:"한결 담보물 보관",amount:0});
@@ -10562,6 +10697,7 @@ function chooseStock(choice){
     if(!(state.flags.stockHoldings > 0)){ toast("팔 보유 종목이 없습니다."); return; }
     state.money += state.flags.stockHoldings;
     state.nightLedger.rows.push({label:"주식 전량 매도",amount:state.flags.stockHoldings});
+    nightMoneyChanged();
     state.flags.stockHoldings = 0;
     state.flags.stock = "sold";
   }else{
@@ -10576,6 +10712,17 @@ function chooseStock(choice){
 function nextDay(){
   clearTransientTimers();
   resetRoomChar();
+  /* 밤을 떠나는 시점에 패배를 확정합니다. 마이너스 한도를 넘었거나 적자
+     카운트가 3일에 닿았으면 다음 날로 가지 않고 패배 엔딩으로 갑니다. */
+  if(state.money < OVERDRAFT_LIMIT || deficitStreak() >= DEFICIT_LIMIT_DAYS){
+    state.flags.bankruptEarly = true;
+    state.flags.bankruptReason = state.money < OVERDRAFT_LIMIT ? "limit" : "deficit";
+    state.phase = "complete";
+    save(false);
+    renderComplete();
+    scrollTop();
+    return;
+  }
   if(state.day < 14){
     state.phase = "briefing";
     prepareDay(state.day + 1);
