@@ -4128,6 +4128,7 @@ function drawPerson(canvas, p, handDrawn, expr){
     px(6,7,2,3,hair); px(16,7,2,3,hair);
   }
   /* face */
+  var brow = p.pretty && !p.beard ? "#8a5a1e" : hair;
   if(expr && expr.nervous){
     /* 긴장한 눈: 동공이 작아지고 좌우로 흔들리며, 눈꺼풀이 떨리다 가끔 깜빡입니다.
        흰자 위치와 크기는 평소 눈과 같게 두어 도트 얼굴에 자연스럽게 녹입니다. */
@@ -4137,8 +4138,8 @@ function drawPerson(canvas, p, handDrawn, expr){
     var dx = gaze[phase];
     var dy = (phase === 11 || phase === 12) ? 0.42 : 0.1;
     /* 안쪽이 올라간 눈썹 */
-    rpx(8,8.72,1,0.55,hair); rpx(9,8.5,1,0.55,hair); rpx(10,8.28,1,0.55,hair);
-    rpx(13,8.28,1,0.55,hair); rpx(14,8.5,1,0.55,hair); rpx(15,8.72,1,0.55,hair);
+    rpx(8,8.72,1,0.55,brow); rpx(9,8.5,1,0.55,brow); rpx(10,8.28,1,0.55,brow);
+    rpx(13,8.28,1,0.55,brow); rpx(14,8.5,1,0.55,brow); rpx(15,8.72,1,0.55,brow);
     px(8,10,3,2,"#ffffff"); px(13,10,3,2,"#ffffff");
     /* 눈 밑 긴장선 */
     rpx(8.25,12.08,2.5,0.26,"rgba(0,0,0,.17)");
@@ -4163,13 +4164,28 @@ function drawPerson(canvas, p, handDrawn, expr){
     rpx(8,10+lid,3,0.2,"rgba(0,0,0,.3)");
     rpx(13,10+lid,3,0.2,"rgba(0,0,0,.3)");
   }else{
-    px(8,9,3,1,hair); px(13,9,3,1,hair);
+    px(8,9,3,1,brow); px(13,9,3,1,brow);
     px(8,10,3,2,"#ffffff"); px(13,10,3,2,"#ffffff");
     px(9,10,1,2,"#17212b"); px(14,10,1,2,"#17212b");
   }
   px(11,12,2,2,skinShadow);
   px(10,15,4,1,"#8a4b3a");
   px(7,13,2,1,"rgba(230,120,110,.35)"); px(15,13,2,1,"rgba(230,120,110,.35)");
+  if(p.pretty && !p.beard){
+    /* 이혜진 전용 모습입니다. 노란 긴 머리에 밝은 결을 넣고, 속눈썹과
+       입술과 볼터치와 귀걸이와 머리 장식으로 여성 얼굴을 또렷하게 합니다.
+       사원증 사진도 같은 얼굴을 복제하므로 대조 판정은 그대로입니다. */
+    px(6,7,1,12,"#ffe08a"); px(17,7,1,12,"#ffe08a");
+    px(8,3,5,1,"#ffe08a"); px(5,18,3,1,"#d99a26"); px(16,18,3,1,"#d99a26");
+    px(16,5,2,2,"#ff7aa2"); px(16,5,1,1,"#ffd1de");
+    px(7,10,1,1,"#3a2a1c"); px(16,10,1,1,"#3a2a1c");
+    rpx(8,9.68,3,0.32,"#3a2a1c"); rpx(13,9.68,3,0.32,"#3a2a1c");
+    px(7,13,2,1,"rgba(240,110,140,.55)"); px(15,13,2,1,"rgba(240,110,140,.55)");
+    px(10,15,1,1,"#e87a92"); px(11,15,2,1,"#d94f70"); px(13,15,1,1,"#e87a92");
+    px(6,15,1,1,"#ffd94d"); px(17,15,1,1,"#ffd94d");
+    px(11,21,2,6,"#fff5f7"); px(10,21,1,1,"#f2c94c"); px(13,21,1,1,"#f2c94c");
+    px(11,22,2,1,"#ffd94d");
+  }
   if(p.beard){
     px(7,14,10,4,hair); px(8,18,8,1,hair);
     px(10,15,4,1,"#8a4b3a"); px(9,14,6,1,skin);
@@ -4303,6 +4319,12 @@ function generatedVisitor(day, rand, issue, usedNames){
 }
 function seojinFace(){
   return {skin:"#f6d3ae",hairColor:"#201914",hair:"long",shape:"oval",glasses:false,beard:false,clothes:"#5e2440",tie:"#d9a0b8"};
+}
+function hyejinFace(){
+  /* 이혜진은 모습만 고정합니다. 노란 긴 머리의 여성 얼굴이고,
+     사원번호와 부서와 직급은 등장할 때마다 생성된 값을 씁니다. */
+  return {skin:"#f6d3ae",hairColor:"#f2c230",hair:"long",shape:"round",
+    glasses:false,beard:false,clothes:"#a83a5c",tie:"#f2a7bb",pretty:true};
 }
 function bereavedFace(){
   return {skin:"#e8b98d",hairColor:"#555555",hair:"bun",shape:"round",glasses:true,beard:false,clothes:"#3c4a59",tie:"#8a97a3"};
@@ -4645,8 +4667,23 @@ function buildVisitors(day){
     list = general.map(function(item){ return item.v; })
       .concat(events.map(function(ev){ return ev.v; }));
   }
+  /* 이혜진은 매일 정상 방문객 한 명으로 등장합니다. 전체 인원과 판정
+     비율은 그대로 두고, 그 방문객에게 생성된 사원번호를 그대로 써서
+     사원번호는 매번 다르게 나옵니다. 부서도 내부 부서 중에서 뽑고,
+     모습만 노란 긴 머리로 고정합니다. 첫 방문객은 제외합니다. */
+  var hyejinCandidates = [];
+  list.forEach(function(v, idx){
+    if(idx > 0 && !v.scripted && !v.issue && !v.badge) hyejinCandidates.push(v);
+  });
+  if(hyejinCandidates.length){
+    var hyejin = hyejinCandidates[Math.floor(rand() * hyejinCandidates.length)];
+    hyejin.name = "이혜진";
+    hyejin.dept = pick(rand, ["인프라팀","보안팀","개발팀","인사팀","재무팀","시설팀","데이터팀"]);
+    hyejin.face = hyejinFace();
+    hyejin.photo = cloneFace(hyejin.face);
+  }
   /* 개그 이름은 고정 순번이 아니라 조건을 만족하는 일반 방문객 중
-     무작위 한 명에게 붙입니다. 첫 방문객은 제외합니다. */
+     무작위 한 명에게 붙입니다. 첫 방문객과 이혜진은 제외합니다. */
   var funnyNames = ["신입사","최야근","임원실","박월급","나퇴사","고구마","김치찌개","사원증","대표님"];
   function assignFunName(v, name, line){
     if(!v) return;
@@ -4657,7 +4694,7 @@ function buildVisitors(day){
   function pickGagVisitor(predicate){
     var eligible = [];
     list.forEach(function(v, idx){
-      if(idx > 0 && !v.scripted && !v.funName && predicate(v)) eligible.push(v);
+      if(idx > 0 && !v.scripted && !v.funName && v.name !== "이혜진" && predicate(v)) eligible.push(v);
     });
     return eligible.length ? eligible[Math.floor(rand() * eligible.length)] : null;
   }
@@ -5356,6 +5393,7 @@ var CODEX_PEOPLE = [
   {id:"seominjae", name:"서민재", role:"개발팀, 줄 끊기", desc:"대기열을 끊고 게이트 앞으로 새치기한 사람입니다.", face:function(){ return makeFace(rng(hashCode("seominjae"))); }},
   {id:"parkbanjang", name:"박 반장", role:"보안팀 반장", desc:"구금 인계와 수당을 맡는 보안팀 반장입니다. 본인 USB도 압수령 예외가 없습니다.", face:function(){ return {skin:"#c9855a",hairColor:"#111111",hair:"bald",shape:"square",glasses:false,beard:true,clothes:"#3a2f22",tie:"#ffb84d"}; }},
   {id:"santa", name:"산타클로스", role:"크리스마스 방문객", desc:"선물 배달을 주장하는 방문객입니다. 산타 복장도 심사는 받습니다.", face:function(){ return makeFace(rng(hashCode("santa"))); }},
+  {id:"hyejin", name:"이혜진", role:"직원, 단골 방문객", desc:"노란 긴 머리의 직원입니다. 사원번호는 방문할 때마다 다르게 찍혀 나옵니다.", face:function(){ return hyejinFace(); }},
   {id:"generic", name:"일반 방문객", role:"이름 없는 다수", desc:"매일 로비를 지나는 직원과 방문객들입니다. 얼굴과 사원증 대조가 기본입니다.", face:null}
 ];
 var CODEX_ITEMS = [
@@ -5398,6 +5436,7 @@ function codexPersonIdFor(v){
   if(s === "seize10") return "parkbanjang";
   if(s === "order13" || hasIssue(v,"wanted")) return "muntaesik";
   if(v.name === "산타클로스") return "santa";
+  if(v.name === "이혜진") return "hyejin";
   return "generic";
 }
 function recordCodex(v, action, seizePass){
