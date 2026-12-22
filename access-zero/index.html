@@ -4173,17 +4173,25 @@ function drawPerson(canvas, p, handDrawn, expr){
   px(7,13,2,1,"rgba(230,120,110,.35)"); px(15,13,2,1,"rgba(230,120,110,.35)");
   if(p.pretty && !p.beard){
     /* 이혜진 전용 모습입니다. 노란 긴 머리에 밝은 결을 넣고, 속눈썹과
-       입술과 볼터치와 귀걸이와 머리 장식으로 여성 얼굴을 또렷하게 합니다.
+       입술과 볼터치와 귀걸이와 검정 머리 장식으로 여성 얼굴을 또렷하게 합니다.
+       의상은 겉옷과 안쪽 상의까지 검정으로 통일합니다.
        사원증 사진도 같은 얼굴을 복제하므로 대조 판정은 그대로입니다. */
     px(6,7,1,12,"#ffe08a"); px(17,7,1,12,"#ffe08a");
     px(8,3,5,1,"#ffe08a"); px(5,18,3,1,"#d99a26"); px(16,18,3,1,"#d99a26");
-    px(16,5,2,2,"#ff7aa2"); px(16,5,1,1,"#ffd1de");
+    px(16,5,2,2,"#111114"); px(16,5,1,1,"#33333a");
     px(7,10,1,1,"#3a2a1c"); px(16,10,1,1,"#3a2a1c");
     rpx(8,9.68,3,0.32,"#3a2a1c"); rpx(13,9.68,3,0.32,"#3a2a1c");
     px(7,13,2,1,"rgba(240,110,140,.55)"); px(15,13,2,1,"rgba(240,110,140,.55)");
     px(10,15,1,1,"#e87a92"); px(11,15,2,1,"#d94f70"); px(13,15,1,1,"#e87a92");
     px(6,15,1,1,"#ffd94d"); px(17,15,1,1,"#ffd94d");
-    px(11,21,2,6,"#fff5f7"); px(10,21,1,1,"#f2c94c"); px(13,21,1,1,"#f2c94c");
+    /* 검정 의상입니다. 공통 흰 셔츠가 비치지 않게 겉옷과 안쪽 상의와
+       칼라까지 검정 계열로 덮고, 어두운 회색 라펠 결만 남겨 실루엣이
+       배경에 묻히지 않게 합니다. 사원 배지와 작은 금 목걸이는 그대로 둡니다. */
+    px(5,20,14,2,"#0b0b0e"); px(4,21,16,7,"#0b0b0e");
+    px(9,20,6,8,"#050506"); px(10,20,4,1,"#1a1a1f");
+    px(7,20,2,8,"#17171c"); px(15,20,2,8,"#17171c");
+    px(16,23,3,2,"#f2c94c"); px(16,23,3,1,"#fff3c4");
+    px(10,21,1,1,"#f2c94c"); px(13,21,1,1,"#f2c94c");
     px(11,22,2,1,"#ffd94d");
   }
   if(p.beard){
@@ -4321,10 +4329,10 @@ function seojinFace(){
   return {skin:"#f6d3ae",hairColor:"#201914",hair:"long",shape:"oval",glasses:false,beard:false,clothes:"#5e2440",tie:"#d9a0b8"};
 }
 function hyejinFace(){
-  /* 이혜진은 모습만 고정합니다. 노란 긴 머리의 여성 얼굴이고,
+  /* 이혜진은 모습만 고정합니다. 노란 긴 머리의 여성 얼굴에 검정 의상이고,
      사원번호와 부서와 직급은 등장할 때마다 생성된 값을 씁니다. */
   return {skin:"#f6d3ae",hairColor:"#f2c230",hair:"long",shape:"round",
-    glasses:false,beard:false,clothes:"#a83a5c",tie:"#f2a7bb",pretty:true};
+    glasses:false,beard:false,clothes:"#0b0b0e",tie:"#050506",pretty:true};
 }
 function bereavedFace(){
   return {skin:"#e8b98d",hairColor:"#555555",hair:"bun",shape:"round",glasses:true,beard:false,clothes:"#3c4a59",tie:"#8a97a3"};
@@ -5393,7 +5401,7 @@ var CODEX_PEOPLE = [
   {id:"seominjae", name:"서민재", role:"개발팀, 줄 끊기", desc:"대기열을 끊고 게이트 앞으로 새치기한 사람입니다.", face:function(){ return makeFace(rng(hashCode("seominjae"))); }},
   {id:"parkbanjang", name:"박 반장", role:"보안팀 반장", desc:"구금 인계와 수당을 맡는 보안팀 반장입니다. 본인 USB도 압수령 예외가 없습니다.", face:function(){ return {skin:"#c9855a",hairColor:"#111111",hair:"bald",shape:"square",glasses:false,beard:true,clothes:"#3a2f22",tie:"#ffb84d"}; }},
   {id:"santa", name:"산타클로스", role:"크리스마스 방문객", desc:"선물 배달을 주장하는 방문객입니다. 산타 복장도 심사는 받습니다.", face:function(){ return makeFace(rng(hashCode("santa"))); }},
-  {id:"hyejin", name:"이혜진", role:"직원, 단골 방문객", desc:"노란 긴 머리의 직원입니다. 사원번호는 방문할 때마다 다르게 찍혀 나옵니다.", face:function(){ return hyejinFace(); }},
+  {id:"hyejin", name:"이혜진", role:"직원, 단골 방문객", desc:"노란 긴 머리에 검정 의상을 입은 직원입니다. 사원번호는 방문할 때마다 다르게 찍혀 나옵니다.", face:function(){ return hyejinFace(); }},
   {id:"generic", name:"일반 방문객", role:"이름 없는 다수", desc:"매일 로비를 지나는 직원과 방문객들입니다. 얼굴과 사원증 대조가 기본입니다.", face:null}
 ];
 var CODEX_ITEMS = [
