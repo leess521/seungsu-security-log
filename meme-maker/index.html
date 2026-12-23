@@ -128,7 +128,15 @@
     min-height: 36px;
   }
   .template-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-  .template-card .name { display: block; padding: 7px 9px 8px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .template-card .name { display: block; padding: 7px 9px 2px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .template-card .en { display: block; padding: 0 9px 8px; font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .template-fallback {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    width: 100%; aspect-ratio: 1; padding: 10px;
+    background: var(--panel); color: var(--muted);
+    font-size: 13px; font-weight: 700; line-height: 1.5;
+    border-bottom: 1px dashed var(--line);
+  }
   .template-card:hover { border-color: #4a4a58; }
   .template-card.active { border-color: var(--accent); }
   .empty-note { font-size: 13px; color: var(--muted); line-height: 1.6; padding: 10px 2px; }
@@ -191,6 +199,24 @@
     border-radius: 6px;
   }
   #overlayCanvas.dragging { cursor: grabbing; }
+  .empty-drop {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 24px; text-align: center;
+    background: #17171d; color: var(--text);
+    border: 2px dashed #4a4a58; border-radius: 6px;
+    cursor: pointer; line-height: 1.5;
+  }
+  .empty-drop:hover { border-color: var(--accent); }
+  .empty-drop.dragover { border-color: var(--accent); background: #23231a; }
+  .empty-drop .plus {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 2px dashed #6a6a7a; color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 300; line-height: 1;
+  }
+  .empty-drop .title { font-size: clamp(20px, 4vw, 30px); font-weight: 800; }
+  .empty-drop .sub { font-size: 14px; color: var(--muted); max-width: 340px; }
   .stage-bar {
     display: flex;
     flex-wrap: wrap;
@@ -395,8 +421,8 @@
   <aside class="panel panel-left" aria-label="템플릿">
     <section>
       <h2>템플릿</h2>
-      <p class="sub">직접 그린 샘플 장면입니다. 눌러서 바로 자막을 얹어 보세요.</p>
-      <input class="search" id="templateSearch" type="search" placeholder="템플릿 검색, 예: 야근, 고양이" aria-label="템플릿 검색" />
+      <p class="sub">외국 밈에 널리 쓰이는 대표 템플릿입니다. 고르면 그 밈짤의 원래 자막 자리와 폰트와 효과가 그대로 대입됩니다. 이미지는 Imgflip CDN에서 불러옵니다.</p>
+      <input class="search" id="templateSearch" type="search" placeholder="템플릿 검색, 예: drake, 고양이, 선택" aria-label="템플릿 검색" />
       <div class="template-grid" id="templateGrid"></div>
       <p class="empty-note" id="templateEmpty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
     </section>
@@ -418,11 +444,16 @@
       <div class="canvas-box">
         <canvas id="memeCanvas" width="1080" height="1080" aria-label="밈 미리보기 캔버스"></canvas>
         <canvas id="overlayCanvas" width="1080" height="1080" tabindex="0" aria-label="자막 위치 조절 영역입니다. 자막을 끌어 옮기고, 선택한 자막은 방향키로도 옮길 수 있습니다."></canvas>
+        <button class="empty-drop" id="emptyDrop" type="button">
+          <span class="plus" aria-hidden="true">+</span>
+          <span class="title" id="emptyDropTitle">사진을 넣어주세요</span>
+          <span class="sub" id="emptyDropSub">클릭하거나 사진을 끌어다 놓으세요. 왼쪽에서 밈 템플릿을 골라도 됩니다.</span>
+        </button>
       </div>
     </div>
     <div id="statusBar" role="status" aria-live="polite"></div>
     <div class="stage-bar">
-      <span class="hint">자막을 끌어 옮겨 보세요. 미리보기와 저장 파일은 같은 캔버스로 그립니다.</span>
+      <span class="hint">빈 공간을 눌러 사진을 넣거나 왼쪽 템플릿을 골라 보세요. 자막은 끌어 옮길 수 있고, 미리보기와 저장 파일은 같은 캔버스로 그립니다.</span>
       <span id="saveStatus">자동 저장 준비 중입니다</span>
     </div>
   </main>
@@ -430,7 +461,7 @@
   <aside class="panel panel-right" aria-label="자막과 저장">
     <section>
       <h2>자막</h2>
-      <p class="sub">자막 칸은 빈 상태로 시작합니다. 카드마다 프리셋을 한 번에 적용한 뒤 글꼴과 크기와 색상을 따로 조절할 수 있습니다.</p>
+      <p class="sub">자막 칸은 빈 상태로 시작하고, 옅은 예시는 그 밈에서 원래 쓰이는 멘트 자리입니다. 템플릿을 고르면 자리와 폰트와 효과가 고정돼 대입되며, 이후에는 카드마다 따로 조절할 수 있습니다.</p>
       <details class="preset-spec">
         <summary>프리셋 기준 보기</summary>
         <ul>
@@ -468,7 +499,7 @@
         </button>
         <input class="file-hidden" id="importJsonInput" type="file" accept="application/json,.json" />
         <button class="btn" id="resetBtn" type="button">
-          <span>새로 시작하기<span class="desc">샘플 템플릿과 빈 자막 두 칸으로 되돌립니다</span></span>
+          <span>새로 시작하기<span class="desc">빈 캔버스와 빈 자막 두 칸으로 되돌립니다</span></span>
         </button>
       </div>
     </section>
@@ -502,7 +533,7 @@ var CANVAS_W = 1080;
 var RATIOS = { "1:1": 1080, "4:5": 1350, "9:16": 1920 };
 var MAX_IMAGE_SIDE = 1600;
 var MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
-var DRAFT_KEY = "mim-meikeo-draft-v1";
+var DRAFT_KEY = "mim-meikeo-draft-v2";
 var TEMPLATES_KEY = "mim-meikeo-templates-v1";
 var TESTS_KEY = "mim-meikeo-test-results-v1";
 
@@ -539,373 +570,129 @@ function uid() {
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function $(id) { return document.getElementById(id); }
 
-/* ===== 샘플 장면 그리기 =====
-   외부 이미지를 쓰지 않고 캔버스 도형으로만 그립니다. */
-function rr(ctx, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-function circle(ctx, x, y, r, fill) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-function face(ctx, x, y, r, skin, mood) {
-  circle(ctx, x, y, r, skin);
-  ctx.strokeStyle = "#23232b";
-  ctx.lineWidth = r * 0.07;
-  ctx.lineCap = "round";
-  var ex = r * 0.36, ey = y - r * 0.12;
-  if (mood === "sleep") {
-    ctx.beginPath(); ctx.moveTo(x - ex - r * 0.16, ey); ctx.lineTo(x - ex + r * 0.16, ey); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + ex - r * 0.16, ey); ctx.lineTo(x + ex + r * 0.16, ey); ctx.stroke();
-  } else if (mood === "x") {
-    [[x - ex], [x + ex]].forEach(function (p) {
-      ctx.beginPath();
-      ctx.moveTo(p[0] - r * 0.15, ey - r * 0.15); ctx.lineTo(p[0] + r * 0.15, ey + r * 0.15);
-      ctx.moveTo(p[0] + r * 0.15, ey - r * 0.15); ctx.lineTo(p[0] - r * 0.15, ey + r * 0.15);
-      ctx.stroke();
-    });
-  } else {
-    circle(ctx, x - ex, ey, r * 0.09, "#23232b");
-    circle(ctx, x + ex, ey, r * 0.09, "#23232b");
-  }
-  ctx.beginPath();
-  if (mood === "happy") ctx.arc(x, y + r * 0.22, r * 0.34, 0.15 * Math.PI, 0.85 * Math.PI);
-  else if (mood === "sad") ctx.arc(x, y + r * 0.72, r * 0.32, 1.15 * Math.PI, 1.85 * Math.PI);
-  else { ctx.moveTo(x - r * 0.22, y + r * 0.42); ctx.lineTo(x + r * 0.22, y + r * 0.42); }
-  ctx.stroke();
-  circle(ctx, x - r * 0.58, y + r * 0.3, r * 0.16, "rgba(255,130,150,.55)");
-  circle(ctx, x + r * 0.58, y + r * 0.3, r * 0.16, "rgba(255,130,150,.55)");
-}
-function bg(ctx, w, h, top, bottom) {
-  var g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, top);
-  g.addColorStop(1, bottom);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-}
-
-var SCENES = {
-  coding: function (ctx, w, h) {
-    bg(ctx, w, h, "#141a33", "#232c52");
-    circle(ctx, w * 0.84, h * 0.16, w * 0.055, "#f5eeda");
-    circle(ctx, w * 0.815, h * 0.145, w * 0.048, "#1a2142");
-    for (var i = 0; i < 40; i++) {
-      circle(ctx, (i * 173) % w, (i * 97) % (h * 0.5), 3, "rgba(255,255,255,.7)");
-    }
-    ctx.fillStyle = "#0d1020";
-    ctx.fillRect(0, h * 0.78, w, h * 0.22);
-    rr(ctx, w * 0.24, h * 0.3, w * 0.52, h * 0.38, 18);
-    ctx.fillStyle = "#0b2b26"; ctx.fill();
-    ctx.strokeStyle = "#3ddc97"; ctx.lineWidth = 6; ctx.stroke();
-    var lines = [0.4, 0.3, 0.44, 0.26, 0.38, 0.2];
-    lines.forEach(function (len, idx) {
-      rr(ctx, w * (0.29 + (idx % 2) * 0.05), h * (0.36 + idx * 0.05), w * len, h * 0.022, 8);
-      ctx.fillStyle = idx % 3 === 0 ? "#ffd23f" : "#3ddc97";
-      ctx.fill();
-    });
-    rr(ctx, w * 0.46, h * 0.68, w * 0.08, h * 0.1, 6); ctx.fillStyle = "#39406b"; ctx.fill();
-    face(ctx, w * 0.5, h * 0.86, w * 0.085, "#f2c49b", "sleep");
-    ctx.fillStyle = "#2b335c";
-    ctx.beginPath(); ctx.arc(w * 0.5, h * 1.02, w * 0.17, Math.PI, 0); ctx.fill();
-  },
-  meeting: function (ctx, w, h) {
-    bg(ctx, w, h, "#cfe8e2", "#9fd0c4");
-    rr(ctx, w * 0.08, h * 0.1, w * 0.84, h * 0.34, 20); ctx.fillStyle = "#ffffff"; ctx.fill();
-    [0.2, 0.34, 0.26].forEach(function (len, idx) {
-      rr(ctx, w * 0.14, h * (0.17 + idx * 0.09), w * len * 1.6, h * 0.035, 10);
-      ctx.fillStyle = idx === 0 ? "#1f7a6d" : "#b9d8d1"; ctx.fill();
-    });
-    ctx.fillStyle = "#7a4a2b";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.06, h * 0.98); ctx.lineTo(w * 0.2, h * 0.66);
-    ctx.lineTo(w * 0.8, h * 0.66); ctx.lineTo(w * 0.94, h * 0.98);
-    ctx.closePath(); ctx.fill();
-    face(ctx, w * 0.26, h * 0.58, w * 0.085, "#f2c49b", "flat");
-    face(ctx, w * 0.5, h * 0.55, w * 0.095, "#e8a97e", "sleep");
-    face(ctx, w * 0.74, h * 0.58, w * 0.085, "#f7d3ae", "happy");
-    rr(ctx, w * 0.58, h * 0.36, w * 0.2, h * 0.11, 26); ctx.fillStyle = "#ffffff"; ctx.fill();
-    [0.64, 0.68, 0.72].forEach(function (x) { circle(ctx, w * x, h * 0.415, w * 0.014, "#7a8a86"); });
-  },
-  payday: function (ctx, w, h) {
-    bg(ctx, w, h, "#ffe9a8", "#ffd23f");
-    for (var i = 0; i < 14; i++) {
-      circle(ctx, (i * 211 + 60) % w, (i * 149 + 40) % h, w * 0.045, "#f7b731");
-      circle(ctx, (i * 211 + 60) % w, (i * 149 + 40) % h, w * 0.033, "#ffd95e");
-    }
-    rr(ctx, w * 0.18, h * 0.34, w * 0.64, h * 0.4, 42); ctx.fillStyle = "#6b3f22"; ctx.fill();
-    rr(ctx, w * 0.18, h * 0.34, w * 0.64, h * 0.12, 42); ctx.fillStyle = "#8a5a33"; ctx.fill();
-    rr(ctx, w * 0.6, h * 0.48, w * 0.22, h * 0.14, 30); ctx.fillStyle = "#54300f"; ctx.fill();
-    circle(ctx, w * 0.71, h * 0.55, w * 0.032, "#ffd23f");
-    rr(ctx, w * 0.3, h * 0.16, w * 0.4, h * 0.2, 14); ctx.fillStyle = "#7ec850"; ctx.fill();
-    circle(ctx, w * 0.5, h * 0.26, w * 0.055, "#a8e063");
-    face(ctx, w * 0.5, h * 0.88, w * 0.08, "#f2c49b", "happy");
-  },
-  coffee: function (ctx, w, h) {
-    bg(ctx, w, h, "#ffd9c9", "#ffb59a");
-    circle(ctx, w * 0.5, h * 0.52, w * 0.36, "rgba(255,255,255,.35)");
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.3, h * 0.3); ctx.lineTo(w * 0.7, h * 0.3);
-    ctx.lineTo(w * 0.64, h * 0.82); ctx.lineTo(w * 0.36, h * 0.82);
-    ctx.closePath(); ctx.fill();
-    rr(ctx, w * 0.27, h * 0.24, w * 0.46, h * 0.07, 16); ctx.fillStyle = "#8a4b2a"; ctx.fill();
-    ctx.strokeStyle = "#e2543e"; ctx.lineWidth = w * 0.035; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(w * 0.58, h * 0.26); ctx.lineTo(w * 0.72, h * 0.08); ctx.stroke();
-    rr(ctx, w * 0.33, h * 0.46, w * 0.34, h * 0.18, 18); ctx.fillStyle = "#c47b4a"; ctx.fill();
-    face(ctx, w * 0.5, h * 0.55, w * 0.07, "#fff3e6", "happy");
-    ctx.fillStyle = "#e2543e";
-    [[0.18, 0.24], [0.84, 0.34], [0.8, 0.72]].forEach(function (p) {
-      var x = w * p[0], y = h * p[1], s = w * 0.035;
-      ctx.beginPath();
-      ctx.moveTo(x, y + s * 1.2);
-      ctx.bezierCurveTo(x - s * 2, y - s * 0.4, x - s * 0.7, y - s * 1.7, x, y - s * 0.5);
-      ctx.bezierCurveTo(x + s * 0.7, y - s * 1.7, x + s * 2, y - s * 0.4, x, y + s * 1.2);
-      ctx.fill();
-    });
-  },
-  workout: function (ctx, w, h) {
-    bg(ctx, w, h, "#d8f3dc", "#95d5b2");
-    rr(ctx, w * 0.62, h * 0.1, w * 0.28, h * 0.3, 18); ctx.fillStyle = "#ffffff"; ctx.fill();
-    rr(ctx, w * 0.62, h * 0.1, w * 0.28, h * 0.08, 18); ctx.fillStyle = "#e2543e"; ctx.fill();
-    for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 4; c2++) {
-      circle(ctx, w * (0.675 + c2 * 0.055), h * (0.24 + r2 * 0.055), w * 0.014, "#cfe3d4");
-    }
-    ctx.strokeStyle = "#e2543e"; ctx.lineWidth = w * 0.016; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.7, h * 0.24); ctx.lineTo(w * 0.84, h * 0.35);
-    ctx.moveTo(w * 0.84, h * 0.24); ctx.lineTo(w * 0.7, h * 0.35);
-    ctx.stroke();
-    ctx.fillStyle = "#2b2d42";
-    rr(ctx, w * 0.14, h * 0.52, w * 0.09, h * 0.3, 20); ctx.fill();
-    rr(ctx, w * 0.77, h * 0.52, w * 0.09, h * 0.3, 20); ctx.fill();
-    rr(ctx, w * 0.23, h * 0.58, w * 0.07, h * 0.18, 16); ctx.fillStyle = "#45486e"; ctx.fill();
-    rr(ctx, w * 0.7, h * 0.58, w * 0.07, h * 0.18, 16); ctx.fill();
-    rr(ctx, w * 0.3, h * 0.635, w * 0.4, h * 0.07, 20); ctx.fillStyle = "#8d99ae"; ctx.fill();
-    face(ctx, w * 0.34, h * 0.3, w * 0.1, "#f2c49b", "sad");
-  },
-  rain: function (ctx, w, h) {
-    bg(ctx, w, h, "#5b6b8c", "#39445e");
-    ctx.strokeStyle = "rgba(200,220,255,.75)"; ctx.lineWidth = 5; ctx.lineCap = "round";
-    for (var i = 0; i < 46; i++) {
-      var x = (i * 137) % w, y = (i * 89) % h;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 16, y + 52); ctx.stroke();
-    }
-    ctx.fillStyle = "#e2543e";
-    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, w * 0.34, Math.PI, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#c73e2c";
-    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, w * 0.34, Math.PI, Math.PI * 1.5); ctx.lineTo(w * 0.5, h * 0.46); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.018;
-    ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.12); ctx.lineTo(w * 0.5, h * 0.78); ctx.stroke();
-    ctx.beginPath(); ctx.arc(w * 0.545, h * 0.78, w * 0.045, Math.PI, 0, true); ctx.stroke();
-    face(ctx, w * 0.5, h * 0.62, w * 0.095, "#f2c49b", "sad");
-    ctx.fillStyle = "#2e6f8e";
-    ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.92, w * 0.34, h * 0.045, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.ellipse(w * 0.38, h * 0.92, w * 0.09, h * 0.018, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(w * 0.62, h * 0.93, w * 0.07, h * 0.014, 0, 0, Math.PI * 2); ctx.stroke();
-  },
-  game: function (ctx, w, h) {
-    bg(ctx, w, h, "#3b2a5e", "#241743");
-    for (var i = 0; i < 26; i++) {
-      circle(ctx, (i * 191) % w, (i * 113) % h, 4, "rgba(255,255,255,.55)");
-    }
-    ctx.fillStyle = "#17102b";
-    rr(ctx, w * 0.14, h * 0.36, w * 0.72, h * 0.36, 90); ctx.fill();
-    ctx.strokeStyle = "#7b5ea7"; ctx.lineWidth = 7; ctx.stroke();
-    ctx.fillStyle = "#2e2150";
-    rr(ctx, w * 0.22, h * 0.47, w * 0.16, h * 0.045, 10); ctx.fill();
-    rr(ctx, w * 0.278, h * 0.425, w * 0.045, h * 0.135, 10); ctx.fill();
-    circle(ctx, w * 0.7, h * 0.47, w * 0.032, "#ff5252");
-    circle(ctx, w * 0.77, h * 0.53, w * 0.032, "#ffd23f");
-    circle(ctx, w * 0.63, h * 0.53, w * 0.032, "#4dd0e1");
-    circle(ctx, w * 0.7, h * 0.59, w * 0.032, "#7ee2a0");
-    face(ctx, w * 0.5, h * 0.22, w * 0.085, "#f2c49b", "x");
-    ctx.strokeStyle = "#ff7a7a"; ctx.lineWidth = w * 0.014; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.82, h * 0.14); ctx.lineTo(w * 0.86, h * 0.2); ctx.lineTo(w * 0.82, h * 0.24); ctx.lineTo(w * 0.87, h * 0.3);
-    ctx.stroke();
-  },
-  cat: function (ctx, w, h) {
-    bg(ctx, w, h, "#ffe3ee", "#ffb8d1");
-    [[0.2, 0.18], [0.82, 0.14], [0.14, 0.8], [0.86, 0.78]].forEach(function (p) {
-      circle(ctx, w * p[0], h * p[1], w * 0.05, "rgba(255,255,255,.5)");
-    });
-    ctx.fillStyle = "#f4a259";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.26, h * 0.34); ctx.lineTo(w * 0.3, h * 0.12); ctx.lineTo(w * 0.46, h * 0.24);
-    ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(w * 0.74, h * 0.34); ctx.lineTo(w * 0.7, h * 0.12); ctx.lineTo(w * 0.54, h * 0.24);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#f7c8d8";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.31, h * 0.3); ctx.lineTo(w * 0.335, h * 0.18); ctx.lineTo(w * 0.42, h * 0.25);
-    ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(w * 0.69, h * 0.3); ctx.lineTo(w * 0.665, h * 0.18); ctx.lineTo(w * 0.58, h * 0.25);
-    ctx.closePath(); ctx.fill();
-    circle(ctx, w * 0.5, h * 0.52, w * 0.3, "#f4a259");
-    ctx.strokeStyle = "#d97f36"; ctx.lineWidth = w * 0.02; ctx.lineCap = "round";
-    [0.44, 0.5, 0.56].forEach(function (x) {
-      ctx.beginPath(); ctx.moveTo(w * x, h * 0.26); ctx.lineTo(w * x, h * 0.34); ctx.stroke();
-    });
-    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.014;
-    ctx.beginPath(); ctx.arc(w * 0.39, h * 0.5, w * 0.045, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    ctx.beginPath(); ctx.arc(w * 0.61, h * 0.5, w * 0.045, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    ctx.fillStyle = "#e2547a";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.475, h * 0.58); ctx.lineTo(w * 0.525, h * 0.58); ctx.lineTo(w * 0.5, h * 0.615);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.01;
-    ctx.beginPath(); ctx.arc(w * 0.47, h * 0.62, w * 0.03, 0, Math.PI); ctx.stroke();
-    ctx.beginPath(); ctx.arc(w * 0.53, h * 0.62, w * 0.03, 0, Math.PI); ctx.stroke();
-    ctx.strokeStyle = "rgba(35,35,43,.65)"; ctx.lineWidth = 5;
-    [[0.2, 0.56, 0.34, 0.58], [0.21, 0.63, 0.34, 0.62], [0.8, 0.56, 0.66, 0.58], [0.79, 0.63, 0.66, 0.62]].forEach(function (l) {
-      ctx.beginPath(); ctx.moveTo(w * l[0], h * l[1]); ctx.lineTo(w * l[2], h * l[3]); ctx.stroke();
-    });
-    circle(ctx, w * 0.5, h * 0.88, w * 0.075, "#f4a259");
-    [[0.42, 0.82], [0.5, 0.8], [0.58, 0.82]].forEach(function (p) {
-      circle(ctx, w * p[0], h * p[1], w * 0.032, "#f4a259");
-    });
-  },
-  overtime: function (ctx, w, h) {
-    bg(ctx, w, h, "#10182e", "#1d2a4a");
-    circle(ctx, w * 0.86, h * 0.13, w * 0.05, "#f5eeda");
-    rr(ctx, w * 0.14, h * 0.2, w * 0.56, h * 0.68, 10); ctx.fillStyle = "#0b1120"; ctx.fill();
-    for (var r2 = 0; r2 < 6; r2++) for (var c2 = 0; c2 < 4; c2++) {
-      var lit = (r2 * 4 + c2) % 3 !== 0;
-      rr(ctx, w * (0.19 + c2 * 0.13), h * (0.26 + r2 * 0.1), w * 0.09, h * 0.06, 6);
-      ctx.fillStyle = lit ? "#ffd23f" : "#26355c";
-      ctx.fill();
-    }
-    circle(ctx, w * 0.84, h * 0.42, w * 0.11, "#ffffff");
-    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.014; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(w * 0.84, h * 0.42); ctx.lineTo(w * 0.84, h * 0.345); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(w * 0.84, h * 0.42); ctx.lineTo(w * 0.905, h * 0.455); ctx.stroke();
-    face(ctx, w * 0.84, h * 0.72, w * 0.085, "#f2c49b", "sleep");
-  },
-  cake: function (ctx, w, h) {
-    bg(ctx, w, h, "#fff1d6", "#ffd9a0");
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.8, w * 0.38, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f7c8d8";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.24, h * 0.78); ctx.lineTo(w * 0.76, h * 0.78); ctx.lineTo(w * 0.5, h * 0.34);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#fff7f9";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.335, h * 0.62); ctx.lineTo(w * 0.665, h * 0.62); ctx.lineTo(w * 0.5, h * 0.34);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#f7c8d8";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.41, h * 0.49); ctx.lineTo(w * 0.59, h * 0.49); ctx.lineTo(w * 0.5, h * 0.34);
-    ctx.closePath(); ctx.fill();
-    circle(ctx, w * 0.5, h * 0.3, w * 0.045, "#e2543e");
-    ctx.strokeStyle = "#4a7c59"; ctx.lineWidth = 6; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.27); ctx.quadraticCurveTo(w * 0.55, h * 0.2, w * 0.6, h * 0.21); ctx.stroke();
-    face(ctx, w * 0.5, h * 0.68, w * 0.06, "#fff7f9", "happy");
-    ctx.strokeStyle = "#8d99ae"; ctx.lineWidth = w * 0.016;
-    ctx.beginPath(); ctx.moveTo(w * 0.84, h * 0.3); ctx.lineTo(w * 0.8, h * 0.62); ctx.stroke();
-    [-0.03, 0, 0.03].forEach(function (off) {
-      ctx.beginPath();
-      ctx.moveTo(w * (0.84 + off), h * 0.3); ctx.lineTo(w * (0.84 + off), h * 0.2);
-      ctx.stroke();
-    });
-  },
-  stage: function (ctx, w, h) {
-    bg(ctx, w, h, "#2a1220", "#471a30");
-    ctx.fillStyle = "rgba(255,236,180,.28)";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.5, h * 0.02); ctx.lineTo(w * 0.2, h * 0.9); ctx.lineTo(w * 0.8, h * 0.9);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#a4133c";
-    ctx.fillRect(0, 0, w * 0.16, h);
-    ctx.fillRect(w * 0.84, 0, w * 0.16, h);
-    ctx.fillStyle = "#7f0e2e";
-    for (var i = 0; i < 3; i++) {
-      ctx.fillRect(w * (0.035 + i * 0.045), 0, w * 0.02, h);
-      ctx.fillRect(w * (0.875 + i * 0.045), 0, w * 0.02, h);
-    }
-    ctx.fillStyle = "#1c0a14";
-    ctx.fillRect(0, h * 0.88, w, h * 0.12);
-    face(ctx, w * 0.5, h * 0.44, w * 0.11, "#f2c49b", "flat");
-    ctx.fillStyle = "#23232b";
-    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.95, w * 0.16, Math.PI, 0); ctx.fill();
-    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.02; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(w * 0.66, h * 0.9); ctx.lineTo(w * 0.62, h * 0.56); ctx.stroke();
-    circle(ctx, w * 0.615, h * 0.52, w * 0.05, "#45486e");
-    ctx.strokeStyle = "#8d99ae"; ctx.lineWidth = 4;
-    [0.49, 0.52, 0.55].forEach(function (y) {
-      ctx.beginPath(); ctx.moveTo(w * 0.575, h * y); ctx.lineTo(w * 0.655, h * y); ctx.stroke();
-    });
-    circle(ctx, w * 0.34, h * 0.3, w * 0.022, "#bfe3ff");
-    ctx.beginPath();
-    ctx.moveTo(w * 0.34, h * 0.33); ctx.lineTo(w * 0.325, h * 0.4);
-    ctx.strokeStyle = "#bfe3ff"; ctx.lineWidth = 7; ctx.stroke();
-  },
-  clock: function (ctx, w, h) {
-    bg(ctx, w, h, "#dff5e6", "#a8dfc0");
-    rr(ctx, w * 0.68, h * 0.22, w * 0.24, h * 0.66, 14); ctx.fillStyle = "#7a4a2b"; ctx.fill();
-    rr(ctx, w * 0.715, h * 0.27, w * 0.17, h * 0.24, 10); ctx.fillStyle = "#bfe3ff"; ctx.fill();
-    circle(ctx, w * 0.885, h * 0.58, w * 0.02, "#ffd23f");
-    circle(ctx, w * 0.4, h * 0.44, w * 0.27, "#ffffff");
-    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.022; ctx.stroke();
-    for (var i = 0; i < 12; i++) {
-      var a = (i / 12) * Math.PI * 2;
-      ctx.strokeStyle = "#23232b"; ctx.lineWidth = i % 3 === 0 ? 10 : 5; ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(w * 0.4 + Math.cos(a) * w * 0.215, h * 0.44 + Math.sin(a) * w * 0.215);
-      ctx.lineTo(w * 0.4 + Math.cos(a) * w * 0.245, h * 0.44 + Math.sin(a) * w * 0.245);
-      ctx.stroke();
-    }
-    ctx.lineWidth = w * 0.024;
-    ctx.beginPath(); ctx.moveTo(w * 0.4, h * 0.44); ctx.lineTo(w * 0.4 + w * 0.13, h * 0.44 - w * 0.1); ctx.stroke();
-    ctx.lineWidth = w * 0.016; ctx.strokeStyle = "#e2543e";
-    ctx.beginPath(); ctx.moveTo(w * 0.4, h * 0.44); ctx.lineTo(w * 0.4 - w * 0.03, h * 0.44 - w * 0.2); ctx.stroke();
-    circle(ctx, w * 0.4, h * 0.44, w * 0.022, "#23232b");
-    face(ctx, w * 0.4, h * 0.86, w * 0.075, "#f2c49b", "happy");
-  }
-};
-
-var SAMPLE_TEMPLATES = [
-  { id: "coding", name: "새벽 코딩", tags: "개발 야근 밤 코드 오류" },
-  { id: "meeting", name: "회의 중 멍", tags: "회의 직장 멍 발표" },
-  { id: "payday", name: "월급날", tags: "월급 돈 지갑 직장" },
-  { id: "coffee", name: "커피 수혈", tags: "커피 카페 아침 출근" },
-  { id: "workout", name: "운동은 내일부터", tags: "운동 다이어트 헬스 포기" },
-  { id: "rain", name: "비 오는 출근", tags: "비 우산 출근 날씨" },
-  { id: "game", name: "게임 패배", tags: "게임 패배 컨트롤러 랭크" },
-  { id: "cat", name: "고양이 집사", tags: "고양이 집사 반려동물 귀여움" },
-  { id: "overtime", name: "야근 확정", tags: "야근 직장 밤 퇴근" },
-  { id: "cake", name: "다이어트 실패", tags: "케이크 디저트 다이어트 음식" },
-  { id: "stage", name: "발표 직전", tags: "발표 무대 긴장 마이크" },
-  { id: "clock", name: "퇴근 카운트다운", tags: "퇴근 시계 직장 시간" }
+/* ===== 밈 템플릿 =====
+   외국 밈에 널리 쓰이는 대표 템플릿입니다. 이미지는 Imgflip CDN 주소를 직접 참조합니다.
+   i.imgflip.com은 Access-Control-Allow-Origin: * 를 보내므로 crossOrigin으로 불러오면
+   캔버스에 그려 파일로 저장할 수 있습니다.
+   slots는 이미지 기준 좌표입니다. 템플릿을 고르면 맞춤(contain) 영역에 맞춰
+   캔버스 좌표로 바꿔 대입하므로 자막이 원래 자리에 놓입니다. */
+var MEME_TEMPLATES = [
+  { id: "drake", name: "드레이크", en: "Drake Hotline Bling", tags: "drake hotline bling 선택 거부 선호 비교",
+    url: "https://i.imgflip.com/30b1gx.jpg", w: 1200, h: 1200,
+    slots: [
+      { x: 0.73, y: 0.25, size: 80, maxW: 0.46, dark: true, label: "위 칸, 거부", placeholder: "별로인 선택지" },
+      { x: 0.73, y: 0.75, size: 80, maxW: 0.46, dark: true, label: "아래 칸, 선호", placeholder: "마음에 드는 선택지" }
+    ] },
+  { id: "twobuttons", name: "두 개의 버튼", en: "Two Buttons", tags: "two buttons 선택 고민 버튼 땀 결정",
+    url: "https://i.imgflip.com/1g8my4.jpg", w: 600, h: 908,
+    slots: [
+      { x: 0.27, y: 0.13, size: 68, maxW: 0.4, dark: true, label: "왼쪽 버튼", placeholder: "선택지 하나" },
+      { x: 0.73, y: 0.13, size: 68, maxW: 0.4, dark: true, label: "오른쪽 버튼", placeholder: "선택지 둘" }
+    ] },
+  { id: "distracted", name: "한눈파는 남자친구", en: "Distracted Boyfriend", tags: "distracted boyfriend 유혹 한눈 남자친구 비교",
+    url: "https://i.imgflip.com/1ur9b0.jpg", w: 1200, h: 800,
+    slots: [
+      { x: 0.2, y: 0.16, size: 62, maxW: 0.3, label: "왼쪽 사람, 유혹", placeholder: "새로 생긴 유혹" },
+      { x: 0.52, y: 0.12, size: 62, maxW: 0.24, label: "가운데 남자", placeholder: "나" },
+      { x: 0.84, y: 0.18, size: 62, maxW: 0.28, label: "오른쪽 사람", placeholder: "지금 하던 것" }
+    ] },
+  { id: "womancat", name: "고양이에게 소리치는 여자", en: "Woman Yelling at Cat", tags: "woman yelling cat 고양이 소리 따지기 식탁",
+    url: "https://i.imgflip.com/345v97.jpg", w: 680, h: 438,
+    slots: [
+      { x: 0.25, y: 0.14, size: 64, maxW: 0.46, label: "소리치는 쪽", placeholder: "따지는 말" },
+      { x: 0.75, y: 0.14, size: 64, maxW: 0.46, label: "고양이 쪽", placeholder: "고양이의 대답" }
+    ] },
+  { id: "thisisfine", name: "이건 괜찮아", en: "This Is Fine", tags: "this is fine 불타는 방 괜찮아 체념 개",
+    url: "https://i.imgflip.com/wxica.jpg", w: 580, h: 282,
+    slots: [
+      { x: 0.5, y: 0.1, size: 76, maxW: 0.94, label: "위 칸", placeholder: "불타는 상황" },
+      { x: 0.5, y: 0.9, size: 76, maxW: 0.94, label: "아래 칸", placeholder: "This is fine" }
+    ] },
+  { id: "bernie", name: "다시 한번 부탁드립니다", en: "Bernie, I Am Once Again Asking", tags: "bernie once again asking 부탁 후원 버니",
+    url: "https://i.imgflip.com/3oevdk.jpg", w: 750, h: 750,
+    slots: [
+      { x: 0.5, y: 0.92, size: 62, maxW: 0.94, label: "아래 칸", placeholder: "다시 한번 부탁드립니다" }
+    ] },
+  { id: "leftexit", name: "왼쪽 출구 12번", en: "Left Exit 12 Off Ramp", tags: "left exit 12 출구 자동차 급커브 선택",
+    url: "https://i.imgflip.com/22bdq6.jpg", w: 804, h: 767,
+    slots: [
+      { x: 0.4, y: 0.2, size: 60, maxW: 0.3, label: "직진 표지판", placeholder: "원래 하려던 것" },
+      { x: 0.65, y: 0.2, size: 60, maxW: 0.26, label: "출구 표지판", placeholder: "갑자기 끌리는 것" },
+      { x: 0.5, y: 0.86, size: 60, maxW: 0.5, label: "자동차", placeholder: "나" }
+    ] },
+  { id: "changemymind", name: "반박해 보세요", en: "Change My Mind", tags: "change my mind 반박 팻말 주장 토론",
+    url: "https://i.imgflip.com/24y43o.jpg", w: 482, h: 361,
+    slots: [
+      { x: 0.6, y: 0.68, size: 60, maxW: 0.52, dark: true, label: "팻말", placeholder: "반박해 보세요" }
+    ] },
+  { id: "batman", name: "배트맨의 뺨 때리기", en: "Batman Slapping Robin", tags: "batman slapping robin 배트맨 로빈 반박 말풍선",
+    url: "https://i.imgflip.com/9ehk.jpg", w: 400, h: 387,
+    slots: [
+      { x: 0.24, y: 0.15, size: 58, maxW: 0.42, dark: true, label: "로빈 말풍선", placeholder: "로빈의 말" },
+      { x: 0.76, y: 0.15, size: 58, maxW: 0.42, dark: true, label: "배트맨 말풍선", placeholder: "배트맨의 반박" }
+    ] },
+  { id: "brain", name: "확장되는 뇌", en: "Expanding Brain", tags: "expanding brain 뇌 단계 깨달음 진화",
+    url: "https://i.imgflip.com/1jwhww.jpg", w: 857, h: 1202,
+    slots: [
+      { x: 0.26, y: 0.125, size: 58, maxW: 0.48, dark: true, label: "1단계", placeholder: "평범한 생각" },
+      { x: 0.26, y: 0.375, size: 58, maxW: 0.48, dark: true, label: "2단계", placeholder: "조금 나은 생각" },
+      { x: 0.26, y: 0.625, size: 58, maxW: 0.48, dark: true, label: "3단계", placeholder: "깊은 깨달음" },
+      { x: 0.26, y: 0.875, size: 58, maxW: 0.48, dark: true, label: "4단계", placeholder: "우주적 진리" }
+    ] },
+  { id: "pikachu", name: "놀란 피카츄", en: "Surprised Pikachu", tags: "surprised pikachu 피카츄 놀람 결과 포켓몬",
+    url: "https://i.imgflip.com/2kbn1e.jpg", w: 1893, h: 1892,
+    slots: [
+      { x: 0.5, y: 0.1, size: 84, maxW: 0.94, label: "위 칸", placeholder: "내가 한 행동" },
+      { x: 0.5, y: 0.9, size: 84, maxW: 0.94, label: "아래 칸", placeholder: "놀랄 수밖에 없는 결과" }
+    ] },
+  { id: "spongebob", name: "놀리는 스펀지밥", en: "Mocking Spongebob", tags: "mocking spongebob 스펀지밥 놀리기 따라하기",
+    url: "https://i.imgflip.com/1otk96.jpg", w: 502, h: 353,
+    slots: [
+      { x: 0.5, y: 0.12, size: 66, maxW: 0.94, uppercase: false, label: "위 칸", placeholder: "tHiS iS hOw YoU sOuNd" },
+      { x: 0.5, y: 0.88, size: 66, maxW: 0.94, uppercase: false, label: "아래 칸", placeholder: "놀리는 말투로 따라 하기" }
+    ] }
 ];
-function sampleById(id) {
-  for (var i = 0; i < SAMPLE_TEMPLATES.length; i++) {
-    if (SAMPLE_TEMPLATES[i].id === id) return SAMPLE_TEMPLATES[i];
+function templateById(id) {
+  for (var i = 0; i < MEME_TEMPLATES.length; i++) {
+    if (MEME_TEMPLATES[i].id === id) return MEME_TEMPLATES[i];
   }
   return null;
 }
-var sceneCache = {};
-function sceneDataUrl(id) {
-  if (sceneCache[id]) return sceneCache[id];
-  var c = document.createElement("canvas");
-  c.width = 1080; c.height = 1080;
-  var ctx = c.getContext("2d");
-  (SCENES[id] || SCENES.coding)(ctx, 1080, 1080);
-  var url = c.toDataURL("image/png");
-  sceneCache[id] = url;
-  return url;
+/* 이미지 기준 자막 자리를 맞춤 영역에 맞춰 캔버스 좌표로 바꿉니다.
+   폰트는 Impact, 흰색 채우기와 검은 외곽선 클래식 밈 스타일이 기본이고,
+   팻말과 말풍선처럼 밝은 칸은 원래 밈처럼 검은 글씨로 둡니다. */
+function templateCaptions(tpl, ratio) {
+  var canvasH = RATIOS[ratio] || 1080;
+  var scale = Math.min(CANVAS_W / tpl.w, canvasH / tpl.h);
+  var dw = tpl.w * scale;
+  var dh = tpl.h * scale;
+  var ox = (CANVAS_W - dw) / 2;
+  var oy = (canvasH - dh) / 2;
+  return tpl.slots.map(function (slot) {
+    return makeCaption("", (ox + slot.x * dw) / CANVAS_W, (oy + slot.y * dh) / canvasH, {
+      size: Math.max(28, Math.round(slot.size * dw / CANVAS_W)),
+      maxWidthRatio: clamp(slot.maxW * dw / CANVAS_W, 0.2, 0.98),
+      color: slot.dark ? "#111111" : "#ffffff",
+      outline: !slot.dark,
+      outlineWidth: slot.dark ? 0 : 11,
+      outlineColor: "#000000",
+      align: "center",
+      font: "impact",
+      uppercase: slot.uppercase !== false,
+      label: slot.label || "",
+      placeholder: slot.placeholder || ""
+    });
+  });
+}
+function templateState(tpl, ratio) {
+  return {
+    ratio: ratio || "1:1",
+    fitMode: "fit",
+    templateId: tpl.id,
+    imageDataUrl: null,
+    imageName: "",
+    captions: templateCaptions(tpl, ratio || "1:1")
+  };
 }
 
 /* ===== 상태 ===== */
@@ -930,17 +717,19 @@ function makeCaption(text, x, y, extra) {
     shadowOffsetY: 6,
     bar: false,
     lineHeightRatio: 1.08,
-    maxWidthRatio: 0.94
+    maxWidthRatio: 0.94,
+    label: "",
+    placeholder: ""
   };
   if (extra) for (var k in extra) cap[k] = extra[k];
   return cap;
 }
-function defaultState(sampleId) {
-  var sample = sampleById(sampleId) || SAMPLE_TEMPLATES[0];
+/* 첫 화면은 빈 캔버스입니다. 사진을 넣거나 템플릿을 골라야 이미지가 들어갑니다. */
+function defaultState() {
   return {
     ratio: "1:1",
     fitMode: "fill",
-    sampleId: sample.id,
+    templateId: null,
     imageDataUrl: null,
     imageName: "",
     captions: [
@@ -949,7 +738,7 @@ function defaultState(sampleId) {
     ]
   };
 }
-var state = defaultState("coding");
+var state = defaultState();
 var currentImage = null;
 var selectedCaptionId = state.captions[0].id;
 var hitBoxes = [];
@@ -961,20 +750,88 @@ var octx = overlayCanvas.getContext("2d");
 
 function canvasHeight() { return RATIOS[state.ratio] || 1080; }
 
-function loadImage(src) {
+function loadImage(src, useCors) {
   return new Promise(function (resolve, reject) {
     var img = new Image();
+    if (useCors) img.crossOrigin = "anonymous";
     img.onload = function () { resolve(img); };
     img.onerror = function () { reject(new Error("이미지를 읽지 못했습니다.")); };
     img.src = src;
   });
 }
+var imageLoading = false;
+var imageLoadFailed = false;
+var canvasTainted = false;
+var imageLoadToken = 0;
+function updateEmptyDrop() {
+  var drop = $("emptyDrop");
+  if (!drop) return;
+  if (currentImage) {
+    drop.style.display = "none";
+    return;
+  }
+  drop.style.display = "";
+  var tpl = state.templateId ? templateById(state.templateId) : null;
+  if (tpl && imageLoadFailed) {
+    $("emptyDropTitle").textContent = tpl.name + " 이미지를 불러오지 못했습니다";
+    $("emptyDropSub").textContent = "네트워크를 확인하고 왼쪽 템플릿을 다시 눌러 보세요. 이 빈 공간을 눌러 내 사진을 넣을 수도 있습니다.";
+  } else if (tpl && imageLoading) {
+    $("emptyDropTitle").textContent = "템플릿 이미지를 불러오는 중입니다";
+    $("emptyDropSub").textContent = tpl.name + " 이미지를 Imgflip에서 가져오고 있습니다.";
+  } else {
+    $("emptyDropTitle").textContent = "사진을 넣어주세요";
+    $("emptyDropSub").textContent = "클릭하거나 사진을 끌어다 놓으세요. 왼쪽에서 밈 템플릿을 골라도 됩니다.";
+  }
+}
 function refreshCurrentImage() {
-  var src = state.imageDataUrl || (state.sampleId ? sceneDataUrl(state.sampleId) : null);
-  if (!src) { currentImage = null; return Promise.resolve(null); }
-  return loadImage(src).then(function (img) {
+  var tpl = state.templateId ? templateById(state.templateId) : null;
+  var src = state.imageDataUrl || (tpl ? tpl.url : null);
+  var token = ++imageLoadToken;
+  canvasTainted = false;
+  if (!src) {
+    currentImage = null;
+    imageLoading = false;
+    imageLoadFailed = false;
+    updateEmptyDrop();
+    return Promise.resolve(null);
+  }
+  imageLoading = true;
+  imageLoadFailed = false;
+  updateEmptyDrop();
+  var isRemote = /^https:/.test(src);
+  return loadImage(src, isRemote).then(function (img) {
+    if (token !== imageLoadToken) return img;
     currentImage = img;
+    imageLoading = false;
+    updateEmptyDrop();
     return img;
+  }).catch(function () {
+    if (token !== imageLoadToken) return null;
+    if (!isRemote) {
+      currentImage = null;
+      imageLoading = false;
+      imageLoadFailed = true;
+      updateEmptyDrop();
+      return null;
+    }
+    /* CORS로 막히면 표시용으로만 다시 불러오고, 다운로드 제한을 안내합니다. */
+    return loadImage(src, false).then(function (img) {
+      if (token !== imageLoadToken) return img;
+      currentImage = img;
+      canvasTainted = true;
+      imageLoading = false;
+      updateEmptyDrop();
+      showStatus("외부 템플릿 이미지를 CORS 없이 불러왔습니다. 화면에는 보이지만 브라우저 보안 정책 때문에 다운로드와 복사가 막힐 수 있습니다.", "error");
+      return img;
+    }).catch(function () {
+      if (token !== imageLoadToken) return null;
+      currentImage = null;
+      imageLoading = false;
+      imageLoadFailed = true;
+      updateEmptyDrop();
+      showStatus("템플릿 이미지를 불러오지 못했습니다. 네트워크를 확인하고 템플릿을 다시 눌러 보세요.", "error");
+      return null;
+    });
   });
 }
 
@@ -1166,6 +1023,7 @@ function render() {
   }
   hitBoxes = drawSceneToCanvas(mctx, CANVAS_W, h, state, currentImage);
   drawOverlay();
+  updateEmptyDrop();
 }
 function drawOverlay() {
   var h = canvasHeight();
@@ -1225,46 +1083,59 @@ function changed() {
   scheduleAutosave();
 }
 
-/* ===== 샘플 템플릿 그리드 ===== */
+/* ===== 밈 템플릿 그리드 ===== */
 function renderTemplateGrid() {
   var query = $("templateSearch").value.trim().toLowerCase();
   var grid = $("templateGrid");
   grid.innerHTML = "";
   var visible = 0;
-  SAMPLE_TEMPLATES.forEach(function (sample) {
-    var hay = (sample.name + " " + sample.tags).toLowerCase();
+  MEME_TEMPLATES.forEach(function (tpl) {
+    var hay = (tpl.name + " " + tpl.en + " " + tpl.tags).toLowerCase();
     if (query && hay.indexOf(query) === -1) return;
     visible++;
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "template-card" + (state.sampleId === sample.id && !state.imageDataUrl ? " active" : "");
-    btn.setAttribute("aria-label", sample.name + " 템플릿 적용하기");
+    btn.className = "template-card" + (state.templateId === tpl.id && !state.imageDataUrl ? " active" : "");
+    btn.setAttribute("aria-label", tpl.name + " 템플릿 적용하기");
     var img = document.createElement("img");
-    img.src = sceneDataUrl(sample.id);
-    img.alt = sample.name + " 샘플 장면";
+    img.crossOrigin = "anonymous";
+    img.loading = "lazy";
+    img.src = tpl.url;
+    img.alt = tpl.name + " 밈 템플릿 사진";
+    img.addEventListener("error", function () {
+      var fallback = document.createElement("span");
+      fallback.className = "template-fallback";
+      fallback.textContent = tpl.name + " 이미지를 불러오지 못했습니다";
+      if (img.parentNode) img.parentNode.replaceChild(fallback, img);
+    });
     var name = document.createElement("span");
     name.className = "name";
-    name.textContent = sample.name;
+    name.textContent = tpl.name;
+    var en = document.createElement("span");
+    en.className = "en";
+    en.textContent = tpl.en;
     btn.appendChild(img);
     btn.appendChild(name);
-    btn.addEventListener("click", function () { applySample(sample); });
+    btn.appendChild(en);
+    btn.addEventListener("click", function () { applyTemplate(tpl); });
     grid.appendChild(btn);
   });
   $("templateEmpty").hidden = visible > 0;
 }
-function applySample(sample) {
+function applyTemplate(tpl) {
   var keepRatio = state.ratio;
-  var keepFit = state.fitMode;
-  state = defaultState(sample.id);
-  state.ratio = keepRatio;
-  state.fitMode = keepFit;
-  selectedCaptionId = state.captions[0].id;
+  state = templateState(tpl, keepRatio);
+  selectedCaptionId = state.captions.length ? state.captions[0].id : null;
   syncToolbar();
-  refreshCurrentImage().then(function () {
-    renderTemplateGrid();
-    renderCaptionCards();
-    changed();
-    showStatus(sample.name + " 템플릿을 적용했습니다. 빈 자막 칸에 문구를 입력해 보세요.", "ok");
+  renderTemplateGrid();
+  renderCaptionCards();
+  render();
+  refreshCurrentImage().then(function (img) {
+    render();
+    scheduleAutosave();
+    if (img) {
+      showStatus(tpl.name + " 템플릿을 적용했습니다. 원래 자막 자리와 폰트와 효과가 고정돼 있으니 빈 칸에 문구만 입력해 보세요.", "ok");
+    }
   });
 }
 
@@ -1288,13 +1159,13 @@ function seedMyTemplatesIfNeeded() {
   if (store) return store;
   store = {
     seeded: true,
-    items: ["coding", "cat", "clock"].map(function (id, idx) {
-      var sample = sampleById(id);
+    items: ["drake", "distracted", "changemymind"].map(function (id, idx) {
+      var tpl = templateById(id);
       return {
         id: uid() + idx,
-        name: "예시, " + sample.name,
+        name: "예시, " + tpl.name,
         updatedAt: Date.now(),
-        state: defaultState(id)
+        state: templateState(tpl, "1:1")
       };
     })
   };
@@ -1417,29 +1288,25 @@ function applyMyTemplate(item) {
     showStatus("템플릿 내용이 올바르지 않아 불러오지 않았습니다. 지금 작업은 그대로입니다.", "error");
     return;
   }
-  var prevState = state;
-  var prevImage = currentImage;
   state = next;
-  refreshCurrentImage().then(function () {
-    selectedCaptionId = state.captions.length ? state.captions[0].id : null;
-    syncToolbar();
-    renderTemplateGrid();
-    renderCaptionCards();
+  selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  syncToolbar();
+  renderTemplateGrid();
+  renderCaptionCards();
+  render();
+  refreshCurrentImage().then(function (img) {
     changed();
-    showStatus(item.name + " 템플릿을 불러왔습니다.", "ok");
-  }).catch(function () {
-    state = prevState;
-    currentImage = prevImage;
-    render();
-    showStatus("템플릿 이미지를 읽지 못해 불러오지 않았습니다. 지금 작업은 그대로입니다.", "error");
+    if (img || (!state.templateId && !state.imageDataUrl)) {
+      showStatus(item.name + " 템플릿을 불러왔습니다.", "ok");
+    }
   });
 }
 $("saveTemplateBtn").addEventListener("click", function () {
   var input = $("myTemplateName");
   var name = input.value.trim();
   if (!name) {
-    var sample = state.sampleId ? sampleById(state.sampleId) : null;
-    name = sample ? sample.name + " 내 버전" : "내 밈 템플릿";
+    var tpl = state.templateId ? templateById(state.templateId) : null;
+    name = tpl ? tpl.name + " 내 버전" : "내 밈 템플릿";
   }
   var store = seedMyTemplatesIfNeeded();
   store.items.unshift({
@@ -1701,7 +1568,7 @@ function renderCaptionCards() {
     head.className = "caption-head";
     var title = document.createElement("span");
     title.className = "title";
-    title.textContent = "자막 " + (index + 1);
+    title.textContent = cap.label ? "자막 " + (index + 1) + ", " + cap.label : "자막 " + (index + 1);
     head.appendChild(title);
     var dupBtn = document.createElement("button");
     dupBtn.type = "button";
@@ -1736,7 +1603,9 @@ function renderCaptionCards() {
 
     var textarea = document.createElement("textarea");
     textarea.value = cap.text;
-    textarea.placeholder = "자막 문구를 입력해 주세요. 줄바꿈도 됩니다.";
+    textarea.placeholder = cap.placeholder
+      ? "예시: " + cap.placeholder
+      : "자막 문구를 입력해 주세요. 줄바꿈도 됩니다.";
     textarea.setAttribute("aria-label", "자막 " + (index + 1) + " 문구");
     textarea.addEventListener("input", function () {
       cap.text = textarea.value;
@@ -2168,7 +2037,9 @@ $("uploadBtn").addEventListener("click", function () { $("uploadInput").click();
 $("uploadInput").addEventListener("change", function (event) {
   var file = event.target.files && event.target.files[0];
   event.target.value = "";
-  if (!file) return;
+  if (file) handleImageFile(file);
+});
+function handleImageFile(file) {
   var check = validateImageFile(file);
   if (!check.ok) {
     showStatus(check.message, "error");
@@ -2178,10 +2049,13 @@ $("uploadInput").addEventListener("change", function (event) {
   loadImage(objectUrl).then(function (img) {
     var processed = imageToResizedDataUrl(img, file.type);
     return loadImage(processed.url).then(function (readyImg) {
-      state.sampleId = null;
+      state.templateId = null;
       state.imageDataUrl = processed.url;
       state.imageName = file.name;
       currentImage = readyImg;
+      imageLoading = false;
+      imageLoadFailed = false;
+      canvasTainted = false;
       renderTemplateGrid();
       changed();
       showStatus(processed.resized
@@ -2193,6 +2067,32 @@ $("uploadInput").addEventListener("change", function (event) {
   }).then(function () {
     URL.revokeObjectURL(objectUrl);
   });
+}
+/* 빈 공간 클릭과 끌어다 놓기와 붙여넣기로 사진을 넣습니다. */
+$("emptyDrop").addEventListener("click", function () { $("uploadInput").click(); });
+["dragenter", "dragover"].forEach(function (type) {
+  document.addEventListener(type, function (event) {
+    event.preventDefault();
+    $("emptyDrop").classList.add("dragover");
+  });
+});
+["dragleave", "drop"].forEach(function (type) {
+  document.addEventListener(type, function (event) {
+    event.preventDefault();
+    if (type === "dragleave" && event.relatedTarget) return;
+    $("emptyDrop").classList.remove("dragover");
+  });
+});
+document.addEventListener("drop", function (event) {
+  var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) handleImageFile(file);
+});
+document.addEventListener("paste", function (event) {
+  var items = event.clipboardData && event.clipboardData.files;
+  if (items && items.length && /^image\//.test(items[0].type)) {
+    event.preventDefault();
+    handleImageFile(items[0]);
+  }
 });
 
 /* ===== 다운로드와 복사 =====
@@ -2212,11 +2112,25 @@ function downloadBlob(blob, filename) {
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 }
+function exportBlockedReason() {
+  if (!currentImage) {
+    return state.templateId
+      ? "템플릿 이미지가 아직 준비되지 않았습니다. 이미지가 화면에 보인 뒤 저장해 주세요."
+      : "먼저 사진을 넣어 주세요. 빈 공간을 클릭하거나 왼쪽에서 밈 템플릿을 고르면 됩니다.";
+  }
+  if (canvasTainted) {
+    return "외부 이미지의 CORS 제한으로 캔버스를 파일로 내보낼 수 없습니다. 내 사진을 올리거나 다른 템플릿을 이용해 주세요.";
+  }
+  return null;
+}
 function exportImage(kind) {
+  var blocked = exportBlockedReason();
+  if (blocked) { showStatus(blocked, "error"); return; }
   ensureFonts().then(function () {
     render();
     var type = kind === "jpeg" ? "image/jpeg" : "image/png";
     var ext = kind === "jpeg" ? "jpg" : "png";
+    try {
     memeCanvas.toBlob(function (blob) {
       if (!blob) {
         showStatus("이미지를 만들지 못했습니다. 다시 시도해 주세요.", "error");
@@ -2226,17 +2140,23 @@ function exportImage(kind) {
       $("metaBadge").textContent = "메타데이터 제거 완료";
       showStatus("이미지를 저장했습니다. 캔버스로 다시 그려 위치 정보와 촬영 정보 같은 메타데이터를 제거했습니다.", "ok");
     }, type, 0.92);
+    } catch (e) {
+      showStatus("외부 이미지의 CORS 제한으로 캔버스를 파일로 내보낼 수 없습니다. 내 사진을 올리거나 다른 템플릿을 이용해 주세요.", "error");
+    }
   });
 }
 $("downloadPngBtn").addEventListener("click", function () { exportImage("png"); });
 $("downloadJpegBtn").addEventListener("click", function () { exportImage("jpeg"); });
 $("copyBtn").addEventListener("click", function () {
+  var blocked = exportBlockedReason();
+  if (blocked) { showStatus(blocked, "error"); return; }
   if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
     showStatus("이 브라우저에서는 이미지 복사를 지원하지 않습니다. PNG 저장 버튼을 이용해 주세요.", "error");
     return;
   }
   ensureFonts().then(function () {
     render();
+    try {
     memeCanvas.toBlob(function (blob) {
       if (!blob) {
         showStatus("복사할 이미지를 만들지 못했습니다. 다시 시도해 주세요.", "error");
@@ -2249,6 +2169,9 @@ $("copyBtn").addEventListener("click", function () {
         showStatus("복사에 실패했습니다. 브라우저 권한을 확인하시거나 PNG 저장 버튼을 이용해 주세요.", "error");
       });
     }, "image/png");
+    } catch (e) {
+      showStatus("외부 이미지의 CORS 제한으로 이미지를 복사할 수 없습니다. 내 사진을 올리거나 다른 템플릿을 이용해 주세요.", "error");
+    }
   });
 });
 
@@ -2294,6 +2217,8 @@ function normalizeCaption(raw) {
   cap.bar = raw.bar === true;
   cap.lineHeightRatio = clamp(numOr(raw.lineHeightRatio, 1.08), 1, 1.6);
   cap.maxWidthRatio = clamp(numOr(raw.maxWidthRatio, 0.94), 0.5, 1);
+  cap.label = typeof raw.label === "string" ? raw.label.slice(0, 60) : "";
+  cap.placeholder = typeof raw.placeholder === "string" ? raw.placeholder.slice(0, 120) : "";
   return cap;
 }
 /* base64 문자만 맞는다고 이미지는 아닙니다. 패딩 위치와 길이,
@@ -2329,7 +2254,7 @@ function normalizeState(raw) {
     if (!cap) return null;
     captions.push(cap);
   }
-  var sampleId = sampleById(raw.sampleId) ? raw.sampleId : null;
+  var templateId = templateById(raw.templateId) ? raw.templateId : null;
   var imageDataUrl = null;
   if (typeof raw.imageDataUrl === "string" && raw.imageDataUrl) {
     if (!isValidImageDataUrl(raw.imageDataUrl)) return null;
@@ -2339,7 +2264,7 @@ function normalizeState(raw) {
   return {
     ratio: RATIOS[raw.ratio] ? raw.ratio : "1:1",
     fitMode: raw.fitMode === "fit" ? "fit" : "fill",
-    sampleId: imageDataUrl ? null : (sampleId || "coding"),
+    templateId: imageDataUrl ? null : templateId,
     imageDataUrl: imageDataUrl,
     imageName: typeof raw.imageName === "string" ? raw.imageName.slice(0, 120) : "",
     captions: captions
@@ -2355,9 +2280,9 @@ function parseImportText(text) {
 function exportJson(kind) {
   var payloadState = snapshotState(state);
   if (kind === "share") {
+    /* 내 사진 원본은 빼고, 밈 템플릿 참조는 남겨 받는 쪽에서 같은 사진이 열립니다. */
     payloadState.imageDataUrl = null;
     payloadState.imageName = "";
-    if (!payloadState.sampleId) payloadState.sampleId = "coding";
   }
   var payload = {
     app: "mim-meikeo",
@@ -2400,40 +2325,31 @@ $("importJsonInput").addEventListener("change", function (event) {
       showStatus("JSON을 불러오지 못했습니다. 파일 형식을 확인해 주세요. 지금 작업은 그대로입니다.", "error");
       return;
     }
-    var prevState = state;
-    var prevImage = currentImage;
-    var prevSelected = selectedCaptionId;
     state = next;
-    refreshCurrentImage().then(function () {
-      selectedCaptionId = state.captions.length ? state.captions[0].id : null;
-      syncToolbar();
-      renderTemplateGrid();
-      renderCaptionCards();
+    selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+    syncToolbar();
+    renderTemplateGrid();
+    renderCaptionCards();
+    render();
+    refreshCurrentImage().then(function (img) {
       changed();
-      showStatus("JSON을 불러왔습니다. 이어서 편집해 보세요.", "ok");
-    }).catch(function () {
-      state = prevState;
-      currentImage = prevImage;
-      selectedCaptionId = prevSelected;
-      syncToolbar();
-      renderTemplateGrid();
-      renderCaptionCards();
-      render();
-      showStatus("JSON 속 이미지를 읽지 못해 불러오지 않았습니다. 지금 작업은 그대로입니다.", "error");
+      if (img || (!state.templateId && !state.imageDataUrl)) {
+        showStatus("JSON을 불러왔습니다. 이어서 편집해 보세요.", "ok");
+      }
     });
   }).catch(function () {
     showStatus("파일을 읽지 못했습니다. 지금 작업은 그대로입니다.", "error");
   });
 });
 $("resetBtn").addEventListener("click", function () {
-  state = defaultState("coding");
+  state = defaultState();
   selectedCaptionId = state.captions[0].id;
   syncToolbar();
+  renderTemplateGrid();
+  renderCaptionCards();
   refreshCurrentImage().then(function () {
-    renderTemplateGrid();
-    renderCaptionCards();
     changed();
-    showStatus("새로 시작했습니다. 빈 자막 칸에 문구를 입력해 보세요.", "ok");
+    showStatus("새로 시작했습니다. 빈 공간에 사진을 넣거나 왼쪽 템플릿을 골라 보세요.", "ok");
   });
 });
 
@@ -2520,14 +2436,18 @@ function runExtremeTests() {
   } catch (e) { record("가장자리 위치 제한", false, String(e.message || e)); }
 
   try {
-    var many = defaultState("coding");
+    var many = defaultState();
     many.captions = [];
     for (var j = 0; j < 24; j++) {
       many.captions.push(makeCaption("자막 " + (j + 1), 0.5, 0.05 + j * 0.04, { size: 40 }));
     }
     var boxes9 = drawSceneToCanvas(ctx, 1080, 1080, many, currentImage);
-    record("자막 24개 동시 렌더링", boxes9.length === 24,
-      "자막을 많이 얹어도 렌더링이 끊기지 않습니다.");
+    var drakeCaps = templateCaptions(templateById("drake"), "1:1");
+    var templatesOk = MEME_TEMPLATES.length === 12 && drakeCaps.length === 2 &&
+      drakeCaps[0].x > 0.5 && drakeCaps[0].y < 0.5 && drakeCaps[1].y > 0.5 &&
+      drakeCaps.every(function (c) { return c.text === "" && c.font === "impact"; });
+    record("자막 24개 동시 렌더링", boxes9.length === 24 && templatesOk,
+      "자막을 많이 얹어도 렌더링이 끊기지 않고, 밈 템플릿 12종의 고정 자막 자리가 대입됩니다.");
   } catch (e) { record("자막 24개 동시 렌더링", false, String(e.message || e)); }
 
   try {
@@ -2647,14 +2567,8 @@ function restoreDraft() {
     if (!raw) return Promise.resolve(false);
     var next = normalizeState(JSON.parse(raw));
     if (!next) return Promise.resolve(false);
-    var prevState = state;
     state = next;
-    return refreshCurrentImage().then(function () {
-      return true;
-    }).catch(function () {
-      state = prevState;
-      return refreshCurrentImage().then(function () { return false; });
-    });
+    return refreshCurrentImage().then(function () { return true; });
   } catch (e) {
     return Promise.resolve(false);
   }
