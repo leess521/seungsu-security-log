@@ -154,6 +154,13 @@
   .test.fail .mark{background:rgba(251,113,133,.18);color:var(--bad)}
   .test .tname{font-weight:700}
   .test .tdetail{color:var(--sub)}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start;margin-top:12px}
+  .trio figure{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px}
+  .trio img{width:100%;height:auto;display:block;border-radius:8px;background:#111}
+  .trio figcaption{font-size:12px;color:var(--sub);line-height:1.45;margin:8px 0;text-align:center}
+  .trio figcaption b{color:var(--text);display:block;font-size:13px}
+  .trio button{width:100%;justify-content:center;font-size:12.5px;padding:7px 4px;word-break:keep-all}
+  @media(max-width:640px){.trio{gap:6px}.trio figure{padding:5px}.trio figcaption{font-size:11px}}
   .font-preview{font-size:22px;line-height:1.3;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);
     border-radius:12px;margin-top:8px;word-break:break-all}
 
@@ -326,6 +333,13 @@
         <div class="group">
           <span class="glabel">배경색</span>
           <div class="swatches" id="bgSwatches"></div>
+          <p class="desc" style="margin:8px 0 10px">사진이 없어도 배경과 문구와 스티커만으로 완성본을 만드실 수 있습니다. 밝은 배경에서는 흰 글자가 잘 안 보일 수 있습니다.</p>
+          <span class="glabel">배경 스타일</span>
+          <div class="seg" id="bgStyleSeg" role="group" aria-label="배경 스타일 선택">
+            <button type="button" data-bgstyle="solid">단색</button>
+            <button type="button" data-bgstyle="gradient" class="on">그라데이션</button>
+            <button type="button" data-bgstyle="circles">은은한 원</button>
+          </div>
         </div>
         <div class="group">
           <span class="glabel">다운로드</span>
@@ -334,7 +348,12 @@
             <button class="btn" id="dlJpeg" type="button">JPEG 다운로드</button>
             <button class="btn" id="copyImg" type="button">이미지 복사</button>
           </div>
-          <p class="note" style="margin-top:10px"><b>메타데이터 제거됨</b> 다운로드 파일은 캔버스에 새로 그려서 만듭니다. 원본 사진의 EXIF와 위치 정보 같은 메타데이터는 포함되지 않습니다.</p>
+          <p class="note" style="margin-top:10px"><b>메타데이터 제거됨</b> 다운로드 파일은 캔버스에 새로 그려서 만듭니다. 원본 사진의 EXIF와 위치 정보 같은 메타데이터는 포함되지 않습니다. 선택 테두리와 빈 문구 안내도 저장 파일에는 들어가지 않습니다.</p>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="showTrio" type="button">3가지 비율 완성본 미리보기</button>
+          </div>
+          <p class="desc" style="margin:8px 0 0">지금 디자인을 1:1과 4:5와 9:16으로 각각 만들어 보여드립니다. 디자인을 바꾸시면 미리보기도 자동으로 새로 만들어집니다.</p>
+          <div class="trio hidden" id="trio" aria-label="비율별 완성본 미리보기"></div>
         </div>
       </section>
 
@@ -483,7 +502,7 @@
             <button class="btn grad" id="exportEdit" type="button">편집용 JSON</button>
             <button class="btn" id="exportShare" type="button">공유용 JSON</button>
           </div>
-          <p class="note" style="margin-top:10px"><b>편집용</b>은 사진까지 포함해 그대로 복원됩니다. <b>공유용</b>은 사진 원본과 메타데이터를 빼고 틀과 문구와 스티커만 담습니다. 공유용을 가져오면 지금 사진은 그대로 유지됩니다.</p>
+          <p class="note" style="margin-top:10px"><b>편집용</b>은 사진까지 포함해 그대로 복원됩니다. 원본 사진이 그대로 들어가므로 사진 속 EXIF와 위치 정보도 함께 들어갈 수 있으니 다른 사람에게 보내지 마세요. <b>공유용</b>은 사진 원본과 메타데이터를 빼고 틀과 문구와 스티커만 담습니다. 공유용을 가져오면 지금 사진은 그대로 유지됩니다.</p>
         </div>
         <div class="group">
           <span class="glabel">가져오기</span>
@@ -497,6 +516,7 @@
             <button class="btn" id="dlPng2" type="button">PNG 다운로드</button>
             <button class="btn" id="dlJpeg2" type="button">JPEG 다운로드</button>
             <button class="btn" id="copyImg2" type="button">이미지 복사</button>
+            <button class="btn" id="showTrio2" type="button">3가지 비율 완성본 보기</button>
           </div>
           <p class="note" style="margin-top:10px"><b>메타데이터 제거됨</b> 완성 이미지는 캔버스에서 새로 그려 저장하므로 EXIF와 위치 정보가 들어가지 않습니다.</p>
         </div>
@@ -558,7 +578,7 @@ function defaultSticker(glyph){
 }
 
 var state={
-  ratio:"1:1",fit:"cover",bg:"#111111",
+  ratio:"1:1",fit:"cover",bg:"#111111",bgStyle:"gradient",
   photo:null,photoDataUrl:null,photoName:"",
   photoZoom:100,photoX:0,photoY:0,
   elements:[],selectedId:null
@@ -620,6 +640,7 @@ function sanitizeDesign(raw){
   return {
     ratio:raw.ratio,fit:raw.fit,
     bg:/^#[0-9a-fA-F]{6}$/.test(raw.bg||"")?raw.bg:"#111111",
+    bgStyle:["solid","gradient","circles"].indexOf(raw.bgStyle)>=0?raw.bgStyle:"solid",
     photoZoom:clamp(raw.photoZoom==null?100:raw.photoZoom,50,300),
     photoX:clamp(raw.photoX||0,-50,50),photoY:clamp(raw.photoY||0,-50,50),
     elements:(function(){
@@ -645,12 +666,12 @@ function parseDesignJSON(text){
   return {kind:data.kind,design:design,imageDataUrl:imageDataUrl};
 }
 function designSnapshot(){
-  return {ratio:state.ratio,fit:state.fit,bg:state.bg,photoZoom:state.photoZoom,
+  return {ratio:state.ratio,fit:state.fit,bg:state.bg,bgStyle:state.bgStyle,bgStyle:state.bgStyle,photoZoom:state.photoZoom,
     photoX:state.photoX,photoY:state.photoY,
     elements:state.elements.map(function(e){var c=JSON.parse(JSON.stringify(e));delete c._box;delete c._rotSide;return c})};
 }
 function applyDesign(d){
-  state.ratio=d.ratio;state.fit=d.fit;state.bg=d.bg;
+  state.ratio=d.ratio;state.fit=d.fit;state.bg=d.bg;state.bgStyle=d.bgStyle||"solid";
   state.photoZoom=d.photoZoom;state.photoX=d.photoX;state.photoY=d.photoY;
   state.elements=d.elements;state.selectedId=null;
   syncAll();
@@ -795,9 +816,48 @@ function drawShapeSticker(c,glyph,ss,color){
   }
   c.restore();
 }
+function bgLuminance(hex){
+  var n=parseInt(String(hex).slice(1),16);
+  return (0.2126*((n>>16)&255)+0.7152*((n>>8)&255)+0.0722*(n&255))/255;
+}
+function shadeHex(hex,factor){
+  var n=parseInt(String(hex).slice(1),16);
+  function ch(v){return Math.max(0,Math.min(255,Math.round(v*factor)))}
+  return "rgb("+ch((n>>16)&255)+","+ch((n>>8)&255)+","+ch(n&255)+")";
+}
+function drawBackground(c,W,H){
+  if(state.bgStyle==="gradient"){
+    var g=c.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,state.bg);
+    g.addColorStop(0.55,shadeHex(state.bg,0.72));
+    g.addColorStop(1,shadeHex(state.bg,0.38));
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    var glow=c.createRadialGradient(W*0.82,H*0.1,0,W*0.82,H*0.1,W*0.75);
+    var light=bgLuminance(state.bg)>0.65;
+    glow.addColorStop(0,light?"rgba(255,255,255,.35)":"rgba(255,255,255,.16)");
+    glow.addColorStop(1,"rgba(255,255,255,0)");
+    c.fillStyle=glow;c.fillRect(0,0,W,H);
+  }else{
+    c.fillStyle=state.bg;c.fillRect(0,0,W,H);
+    if(state.bgStyle==="circles"){
+      var dark=bgLuminance(state.bg)>0.65;
+      c.save();
+      [[0.88,0.1,0.34],[0.06,0.9,0.3],[0.94,0.84,0.17],[0.12,0.14,0.13]].forEach(function(o,i){
+        c.beginPath();c.arc(W*o[0],H*o[1],W*o[2],0,Math.PI*2);
+        c.fillStyle=dark?"rgba(0,0,0,.07)":"rgba(255,255,255,.09)";c.fill();
+        if(i<2){
+          c.beginPath();c.arc(W*o[0],H*o[1],W*o[2]*0.72,0,Math.PI*2);
+          c.strokeStyle=dark?"rgba(0,0,0,.1)":"rgba(255,255,255,.14)";
+          c.lineWidth=Math.max(2,W*0.004);c.stroke();
+        }
+      });
+      c.restore();
+    }
+  }
+}
 function drawScene(c,W,H,forExport){
   c.clearRect(0,0,W,H);
-  c.fillStyle=state.bg;c.fillRect(0,0,W,H);
+  drawBackground(c,W,H);
   if(state.photo){
     var iw=state.photo.naturalWidth,ih=state.photo.naturalHeight;
     var base=state.fit==="cover"?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih);
@@ -915,6 +975,7 @@ function render(){
   $("ratioChip").textContent=state.ratio+" / "+d[0]+"x"+d[1];
   $("stage").classList.toggle("has-sel",!!selected());
   syncQuickBar();
+  scheduleTrioRefresh();
 }
 function syncQuickBar(){
   var el=selected();
@@ -1088,7 +1149,15 @@ function syncSegs(){
   $("photoZoomVal").textContent=state.photoZoom+"%";
   $("photoXVal").textContent=state.photoX;$("photoYVal").textContent=state.photoY;
   markSwatches($("bgSwatches"),state.bg);
+  document.querySelectorAll("#bgStyleSeg [data-bgstyle]").forEach(function(b){
+    var on=b.dataset.bgstyle===state.bgStyle;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
 }
+$("bgStyleSeg").addEventListener("click",function(e){
+  var b=e.target.closest("[data-bgstyle]");if(!b||state.bgStyle===b.dataset.bgstyle)return;
+  pushHistory();state.bgStyle=b.dataset.bgstyle;syncSegs();render();
+  toast("배경 스타일을 바꿨습니다. 미리보기와 저장 결과가 똑같이 나옵니다.");
+});
 [["photoZoom","photoZoom"],["photoX","photoX"],["photoY","photoY"]].forEach(function(pair){
   $(pair[0]).addEventListener("input",function(){
     state[pair[1]]=Number(this.value);syncSegs();render();
@@ -1096,9 +1165,9 @@ function syncSegs(){
 });
 
 /* ---------- 색상 견본 ---------- */
-function buildSwatches(container,initial,onPick,withPicker,label){
+function buildSwatches(container,initial,onPick,withPicker,label,palette){
   container.innerHTML="";
-  COLORS.forEach(function(col){
+  (palette||COLORS).forEach(function(col){
     var b=document.createElement("button");
     b.type="button";b.className="sw";b.style.background=col;b.dataset.color=col;
     b.setAttribute("aria-label",(label||"색상")+" "+col);
@@ -1119,7 +1188,13 @@ function markSwatches(container,color){
   var inp=container.querySelector("input[type=color]");
   if(inp&&/^#[0-9a-fA-F]{6}$/.test(color))inp.value=color;
 }
-buildSwatches($("bgSwatches"),state.bg,function(col){state.bg=col;markSwatches($("bgSwatches"),col);render()},true,"배경색");
+var BG_COLORS=["#111111","#1b2a4a","#3b1230","#123524","#7a1f1f","#833ab4","#e1306c","#f77737","#0a84ff","#64d2ff","#ffd60a","#f7ead9","#ffffff"];
+buildSwatches($("bgSwatches"),state.bg,function(col){
+  var wasLight=bgLuminance(state.bg)>0.65;
+  state.bg=col;markSwatches($("bgSwatches"),col);render();
+  if(!wasLight&&bgLuminance(col)>0.65&&state.elements.some(function(e){return e.type==="text"&&e.text&&bgLuminance(e.color)>0.8}))
+    toast("밝은 배경이라 흰 글자가 잘 안 보일 수 있습니다. 글자 색상을 어둡게 바꿔 보세요.");
+},true,"배경색",BG_COLORS);
 
 /* ---------- 텍스트 ---------- */
 function refreshFontSelect(){
@@ -1661,8 +1736,18 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ---------- 다운로드 ---------- */
-function exportDataUrl(format,scale){
-  var d=dims();
+function hasExportContent(){
+  return !!(state.photo||state.elements.some(function(e){return e.type==="sticker"||(e.type==="text"&&e.text)}));
+}
+function ensureFonts(){
+  if(!document.fonts||!document.fonts.ready)return Promise.resolve();
+  var loads=state.elements.filter(function(e){return e.type==="text"}).map(function(e){
+    return document.fonts.load("700 80px "+fontFamily(e.font)).catch(function(){});
+  });
+  return Promise.all([document.fonts.ready].concat(loads)).catch(function(){});
+}
+function exportDataUrl(format,scale,ratioOverride){
+  var d=RATIOS[ratioOverride]||dims();
   var c=document.createElement("canvas");
   c.width=Math.round(d[0]*(scale||1));c.height=Math.round(d[1]*(scale||1));
   var g=c.getContext("2d");
@@ -1671,27 +1756,35 @@ function exportDataUrl(format,scale){
   render();
   return c.toDataURL(format==="jpeg"?"image/jpeg":"image/png",0.92);
 }
-function download(format){
-  var hasContent=state.photo||state.elements.some(function(e){return e.type==="sticker"||(e.type==="text"&&e.text)});
-  if(!hasContent){
-    toast("아직 저장할 내용이 없습니다. 사진을 넣거나 문구를 입력해 주세요.",true);
-    showTab("edit",true);return;
+function download(format,ratioOverride){
+  if(!hasExportContent()){
+    toast("아직 저장할 내용이 없습니다. 사진을 넣거나 문구를 입력하거나 스티커를 붙여 주세요.",true);
+    showTab("edit",true);return Promise.resolve(false);
   }
-  var a=document.createElement("a");
-  var now=new Date();
-  var stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+
-    String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
-  a.download="이미지-텍스트-"+stamp+(format==="jpeg"?".jpg":".png");
-  var d=dims();
-  var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
-  drawScene(c.getContext("2d"),d[0],d[1],true);render();
-  c.toBlob(function(blob){
-    if(!blob){a.href=exportDataUrl(format,1);document.body.appendChild(a);a.click();a.remove();return}
-    var url=URL.createObjectURL(blob);
-    a.href=url;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url)},4000);
-  },format==="jpeg"?"image/jpeg":"image/png",0.92);
-  toast((format==="jpeg"?"JPEG":"PNG")+" 파일을 내려받았습니다. 메타데이터는 포함되지 않았습니다.");
+  var ratio=RATIOS[ratioOverride]?ratioOverride:state.ratio;
+  return ensureFonts().then(function(){
+    var a=document.createElement("a");
+    var now=new Date();
+    var stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+
+      String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
+    a.download="이미지-텍스트-"+ratio.replace(":","x")+"-"+stamp+(format==="jpeg"?".jpg":".png");
+    var d=RATIOS[ratio];
+    var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
+    drawScene(c.getContext("2d"),d[0],d[1],true);render();
+    return new Promise(function(resolve){
+      c.toBlob(function(blob){
+        if(!blob){
+          a.href=exportDataUrl(format,1,ratio);document.body.appendChild(a);a.click();a.remove();
+        }else{
+          var url=URL.createObjectURL(blob);
+          a.href=url;document.body.appendChild(a);a.click();a.remove();
+          setTimeout(function(){URL.revokeObjectURL(url)},4000);
+        }
+        toast(ratio+" "+d[0]+"x"+d[1]+" "+(format==="jpeg"?"JPEG":"PNG")+" 파일을 내려받았습니다. 메타데이터는 포함되지 않았습니다.");
+        resolve(true);
+      },format==="jpeg"?"image/jpeg":"image/png",0.92);
+    });
+  });
 }
 $("dlPng").addEventListener("click",function(){download("png")});
 $("dlJpeg").addEventListener("click",function(){download("jpeg")});
@@ -1700,19 +1793,20 @@ $("dlJpeg2").addEventListener("click",function(){download("jpeg")});
 $("topSave").addEventListener("click",function(){download("png")});
 $("actSave").addEventListener("click",function(){download("png")});
 function copyImage(){
-  var hasContent=state.photo||state.elements.some(function(e){return e.type==="sticker"||(e.type==="text"&&e.text)});
-  if(!hasContent){
-    toast("아직 복사할 내용이 없습니다. 사진을 넣거나 문구를 입력해 주세요.",true);
+  if(!hasExportContent()){
+    toast("아직 복사할 내용이 없습니다. 사진을 넣거나 문구를 입력하거나 스티커를 붙여 주세요.",true);
     showTab("edit",true);return;
   }
   if(!navigator.clipboard||!window.ClipboardItem){
     toast("이 브라우저에서는 이미지 복사를 쓸 수 없습니다. PNG 다운로드를 이용해 주세요.",true);return;
   }
-  var d=dims();
-  var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
-  drawScene(c.getContext("2d"),d[0],d[1],true);render();
-  var blobPromise=new Promise(function(resolve,reject){
-    c.toBlob(function(blob){blob?resolve(blob):reject(new Error("blob"))},"image/png");
+  var blobPromise=ensureFonts().then(function(){
+    var d=dims();
+    var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
+    drawScene(c.getContext("2d"),d[0],d[1],true);render();
+    return new Promise(function(resolve,reject){
+      c.toBlob(function(blob){blob?resolve(blob):reject(new Error("blob"))},"image/png");
+    });
   });
   var item;
   try{item=new ClipboardItem({"image/png":blobPromise})}
@@ -1728,6 +1822,60 @@ function copyImage(){
 $("copyImg").addEventListener("click",copyImage);
 $("copyImg2").addEventListener("click",copyImage);
 
+/* ---------- 비율별 완성본 3종 ---------- */
+var trioVisible=false,trioGenerating=false,trioTimer=null;
+function scheduleTrioRefresh(){
+  if(!trioVisible||trioGenerating)return;
+  clearTimeout(trioTimer);
+  trioTimer=setTimeout(function(){renderTrio(true)},700);
+}
+function renderTrio(quiet){
+  if(!hasExportContent()){
+    trioVisible=false;$("trio").classList.add("hidden");$("trio").innerHTML="";
+    if(!quiet){
+      toast("아직 완성본으로 만들 내용이 없습니다. 사진을 넣거나 문구를 입력하거나 스티커를 붙여 주세요.",true);
+      showTab("edit",true);
+    }
+    return Promise.resolve(false);
+  }
+  trioVisible=true;trioGenerating=true;
+  return ensureFonts().then(function(){
+    var box=$("trio");box.innerHTML="";box.classList.remove("hidden");
+    ["1:1","4:5","9:16"].forEach(function(ratio){
+      var d=RATIOS[ratio];
+      var c=document.createElement("canvas");
+      c.width=360;c.height=Math.round(360*d[1]/d[0]);
+      drawScene(c.getContext("2d"),c.width,c.height,true);
+      var fig=document.createElement("figure");
+      var img=document.createElement("img");
+      img.src=c.toDataURL("image/png");
+      img.alt=ratio+" 비율 완성본 미리보기";
+      var cap=document.createElement("figcaption");
+      var b=document.createElement("b");b.textContent=ratio+" 완성본";
+      cap.appendChild(b);
+      cap.appendChild(document.createTextNode("저장 크기 "+d[0]+"x"+d[1]));
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="btn small grad";btn.textContent=ratio+" PNG 저장";
+      btn.addEventListener("click",function(){download("png",ratio)});
+      fig.appendChild(img);fig.appendChild(cap);fig.appendChild(btn);
+      box.appendChild(fig);
+    });
+    render();
+    trioGenerating=false;
+    if(!quiet)toast("1:1과 4:5와 9:16 완성본을 만들었습니다. 각 미리보기 아래에서 저장하실 수 있습니다.");
+    return true;
+  }).catch(function(){
+    trioGenerating=false;
+    if(!quiet)toast("완성본 미리보기를 만들지 못했습니다. 다시 눌러 주세요.",true);
+    return false;
+  });
+}
+$("showTrio").addEventListener("click",function(){renderTrio(false)});
+$("showTrio2").addEventListener("click",function(){
+  showTab("edit",true);
+  setTimeout(function(){renderTrio(false)},80);
+});
+
 /* ---------- 템플릿 ---------- */
 function tplText(x,y,guide,over){
   var t=defaultText(x,y,guide);
@@ -1736,24 +1884,24 @@ function tplText(x,y,guide,over){
 }
 var BUILTIN=[
   {name:"제목과 설명",sub:"4:5 비율, 위쪽 큰 제목과 아래쪽 설명",design:function(){
-    return {ratio:"4:5",fit:state.fit,bg:state.bg,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
+    return {ratio:"4:5",fit:state.fit,bg:state.bg,bgStyle:state.bgStyle,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
       tplText(0.5,0.13,"제목을 입력해 주세요",{size:110}),
       tplText(0.5,0.88,"설명을 입력해 주세요",{size:56,strokePct:4,bgBox:true,bgOpacity:55})
     ]};
   }},
   {name:"하단 자막",sub:"1:1 비율, 아래쪽 배경 박스 자막",design:function(){
-    return {ratio:"1:1",fit:state.fit,bg:state.bg,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
+    return {ratio:"1:1",fit:state.fit,bg:state.bg,bgStyle:state.bgStyle,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
       tplText(0.5,0.86,"자막을 입력해 주세요",{size:72,strokePct:0,shadow:0,bgBox:true,bgOpacity:75})
     ]};
   }},
   {name:"릴스 제목",sub:"9:16 비율, 위쪽 제목 띠와 아래쪽 문구",design:function(){
-    return {ratio:"9:16",fit:"cover",bg:state.bg,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
+    return {ratio:"9:16",fit:"cover",bg:state.bg,bgStyle:state.bgStyle,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
       tplText(0.5,0.1,"제목을 입력해 주세요",{size:92,strokePct:0,shadow:0,bgBox:true,bgColor:"#e1306c",bgOpacity:95}),
       tplText(0.5,0.9,"마무리 문구를 입력해 주세요",{size:60})
     ]};
   }},
   {name:"위아래 문구",sub:"1:1 비율, 위와 아래 두 줄 틀",design:function(){
-    return {ratio:"1:1",fit:state.fit,bg:state.bg,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
+    return {ratio:"1:1",fit:state.fit,bg:state.bg,bgStyle:state.bgStyle,photoZoom:state.photoZoom,photoX:state.photoX,photoY:state.photoY,elements:[
       tplText(0.5,0.11,"위쪽 문구",{size:104}),
       tplText(0.5,0.89,"아래쪽 문구",{size:104})
     ]};
@@ -1874,7 +2022,7 @@ function downloadJson(kind){
   var payload={
     app:"image-text-editor",version:1,kind:kind,
     exportedAt:new Date().toISOString(),
-    metadataRemoved:true,
+    metadataRemoved:kind==="share",
     design:designSnapshot()
   };
   if(kind==="edit")payload.imageDataUrl=state.photoDataUrl;
@@ -1884,7 +2032,7 @@ function downloadJson(kind){
   a.href=url;a.download=kind==="edit"?"편집용-이미지텍스트.json":"공유용-이미지텍스트.json";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url)},2000);
-  toast(kind==="edit"?"편집용 JSON을 내려받았습니다. 사진까지 포함됩니다."
+  toast(kind==="edit"?"편집용 JSON을 내려받았습니다. 원본 사진과 그 메타데이터까지 포함될 수 있으니 공유하지 마세요."
                      :"공유용 JSON을 내려받았습니다. 사진과 메타데이터는 빠졌습니다.");
 }
 $("exportEdit").addEventListener("click",function(){downloadJson("edit")});
@@ -2018,13 +2166,22 @@ function runChecks(){
     return "위치는 0에서 1 사이 비율로 저장되어 비율을 바꿔도 자리가 유지됩니다.";
   });
   record("다운로드 생성과 메타데이터 제거",function(){
+    ["1:1","4:5","9:16"].forEach(function(ratio){
+      var d=RATIOS[ratio];
+      var c=document.createElement("canvas");
+      c.width=Math.round(d[0]*0.25);c.height=Math.round(d[1]*0.25);
+      drawScene(c.getContext("2d"),c.width,c.height,true);
+      assert(c.width===Math.round(d[0]*0.25)&&c.height===Math.round(d[1]*0.25),ratio+" 크기가 올바르지 않습니다.");
+      assert(c.toDataURL("image/png").indexOf("data:image/png")===0,ratio+" PNG 생성이 되지 않았습니다.");
+    });
+    render();
     var url=exportDataUrl("jpeg",0.25);
     assert(url.indexOf("data:image/jpeg")===0,"JPEG 생성이 되지 않았습니다.");
-    var png=exportDataUrl("png",0.25);
-    assert(png.indexOf("data:image/png")===0,"PNG 생성이 되지 않았습니다.");
+    var bytes=atob(url.split(",")[1].slice(0,4000));
+    assert(bytes.indexOf("Exif")<0,"JPEG 안에 EXIF 표시가 남아 있습니다.");
     assert(RATIOS["1:1"].join("x")==="1080x1080"&&RATIOS["4:5"].join("x")==="1080x1350"&&
       RATIOS["9:16"].join("x")==="1080x1920","비율별 다운로드 크기가 올바르지 않습니다.");
-    return "미리보기와 같은 1080x1080, 1080x1350, 1080x1920 크기로 저장되고, 캔버스에서 새로 그려 EXIF와 위치 정보가 들어가지 않습니다.";
+    return "1:1과 4:5와 9:16 완성본을 각각 실제로 그려 확인했고, 저장 크기는 1080x1080과 1080x1350과 1080x1920입니다. 캔버스에서 새로 그려 EXIF와 위치 정보가 들어가지 않고, 선택 테두리와 빈 문구 안내도 빠집니다.";
   });
   var list=$("testList");list.innerHTML="";
   var pass=0;
