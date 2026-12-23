@@ -8,7 +8,8 @@
 <title>밈 메이커</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
 <!-- 글꼴을 못 불러와도 화면과 캔버스가 시스템 한글 글꼴로 이어지도록 폴백 스택을 둡니다. -->
 <style>
   * { box-sizing: border-box; }
@@ -30,7 +31,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
   button, select, input, textarea { font: inherit; color: inherit; }
@@ -277,6 +278,24 @@
   }
   .align-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
   .add-caption { width: 100%; justify-content: center; min-height: 44px; font-size: 15px; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-grid button {
+    min-height: 40px; padding: 6px 8px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--panel);
+    font-size: 13px; font-weight: 800;
+  }
+  .preset-grid button:hover { border-color: var(--accent); }
+  .preset-spec { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .preset-spec summary { cursor: pointer; font-weight: 700; color: var(--text); min-height: 36px; display: flex; align-items: center; }
+  .preset-spec ul { margin: 4px 0 0; padding-left: 18px; }
+  .preset-spec li { margin-bottom: 4px; }
+  .font-item {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel-2); padding: 8px 10px; margin-bottom: 8px;
+  }
+  .font-item .fname { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; word-break: break-all; }
+  .font-item .fmeta { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
 
   .action-list { display: grid; gap: 8px; }
   .action-list .btn { justify-content: flex-start; width: 100%; }
@@ -411,9 +430,27 @@
   <aside class="panel panel-right" aria-label="자막과 저장">
     <section>
       <h2>자막</h2>
-      <p class="sub">자막은 개수 제한 없이 추가하고 지울 수 있습니다. 카드마다 글꼴과 크기와 색상을 따로 정해 보세요.</p>
+      <p class="sub">자막 칸은 빈 상태로 시작합니다. 카드마다 프리셋을 한 번에 적용한 뒤 글꼴과 크기와 색상을 따로 조절할 수 있습니다.</p>
+      <details class="preset-spec">
+        <summary>프리셋 기준 보기</summary>
+        <ul>
+          <li><strong>클래식 밈</strong>, Impact(없으면 Anton, 한글은 검은고딕), 흰색 채우기, 검은 외곽선(글자 크기의 약 11%), 가운데 정렬, 위아래 배치, 영문 대문자. 줄 너비는 이미지 폭의 94% 이내, 줄 높이는 글자 크기의 1.08배입니다.</li>
+          <li><strong>예능 자막</strong>, 검은고딕, 하단 배치, 굵은 흰 글씨, 두꺼운 검은 테두리와 그림자. 강조 단어는 자막을 복제해 노란색(#ffd23f)으로 바꾸면 됩니다.</li>
+          <li><strong>효과 자막</strong>, 주아, 머리 위쪽에 -8도 기울인 분홍 글씨(#ff5fa2), 흰 테두리.</li>
+          <li><strong>영화 자막</strong>, Pretendard, 위아래 검은 띠, 아래 띠 가운데 노란 대사(#ffd23f), 외곽선 없음.</li>
+        </ul>
+      </details>
       <div id="captionList"></div>
       <button class="btn add-caption" id="addCaptionBtn" type="button">자막 추가하기</button>
+    </section>
+
+    <section>
+      <h2>내 폰트</h2>
+      <p class="sub">내 폰트 파일을 올리면 자막 글꼴 목록에 추가됩니다. woff2와 woff와 ttf와 otf 형식, 3MB 이하만 받습니다. 올린 폰트는 이 브라우저에 저장돼 새로고침 뒤에도 남습니다.</p>
+      <button class="btn" id="fontUploadBtn" type="button" style="width:100%;justify-content:center;">폰트 파일 올리기</button>
+      <input class="file-hidden" id="fontUploadInput" type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" />
+      <div id="customFontList" style="margin-top:10px;"></div>
+      <p class="empty-note" id="customFontEmpty">아직 올린 폰트가 없습니다.</p>
     </section>
 
     <section>
@@ -431,7 +468,7 @@
         </button>
         <input class="file-hidden" id="importJsonInput" type="file" accept="application/json,.json" />
         <button class="btn" id="resetBtn" type="button">
-          <span>새로 시작하기<span class="desc">샘플 템플릿과 기본 자막으로 되돌립니다</span></span>
+          <span>새로 시작하기<span class="desc">샘플 템플릿과 빈 자막 두 칸으로 되돌립니다</span></span>
         </button>
       </div>
     </section>
@@ -473,21 +510,28 @@ var TESTS_KEY = "mim-meikeo-test-results-v1";
 var SANS_FALLBACK = '"Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif';
 var SERIF_FALLBACK = '"AppleMyungjo", Batang, "바탕", serif';
 var FONTS = [
-  { id: "blackhan", label: "블랙한산스, 굵은 밈체", family: '"Black Han Sans"', weight: 400, fallback: SANS_FALLBACK },
-  { id: "jua", label: "주아, 둥근 제목체", family: "Jua", weight: 400, fallback: SANS_FALLBACK },
-  { id: "notosans", label: "본고딕, 깔끔한 고딕", family: '"Noto Sans KR"', weight: 900, fallback: SANS_FALLBACK },
-  { id: "notoserif", label: "본명조, 진지한 명조", family: '"Noto Serif KR"', weight: 900, fallback: SERIF_FALLBACK },
-  { id: "gowun", label: "고운돋움, 부드러운 돋움", family: '"Gowun Dodum"', weight: 400, fallback: SANS_FALLBACK },
-  { id: "plex", label: "플렉스고딕, 단정한 고딕", family: '"IBM Plex Sans KR"', weight: 700, fallback: SANS_FALLBACK }
+  { id: "impact", label: "Impact, 클래식 밈체", family: "Impact", weight: 400,
+    fallback: 'Anton, "Black Han Sans", ' + SANS_FALLBACK },
+  { id: "anton", label: "Anton, Impact 대체체", family: "Anton", weight: 400,
+    fallback: '"Black Han Sans", ' + SANS_FALLBACK },
+  { id: "blackhan", label: "검은고딕 (Black Han Sans), 한글 밈체", family: '"Black Han Sans"', weight: 400, fallback: SANS_FALLBACK },
+  { id: "jua", label: "주아 (Jua), 효과 자막체", family: "Jua", weight: 400, fallback: SANS_FALLBACK },
+  { id: "pretendard", label: "Pretendard, 자막 고딕", family: '"Pretendard Variable", Pretendard', weight: 800, fallback: SANS_FALLBACK }
 ];
+/* 예전 글꼴 id로 저장된 작업도 깨지지 않게 가장 가까운 글꼴로 잇습니다. */
+var FONT_ALIASES = { notosans: "pretendard", plex: "pretendard", notoserif: "pretendard", gowun: "jua" };
+var FONTS_KEY = "mim-meikeo-fonts-v1";
+var MAX_FONT_BYTES = 3 * 1024 * 1024;
+var customFonts = []; /* { id, name, family, format, dataUrl, face } */
 var SWATCHES = ["#ffffff", "#111111", "#ffd23f", "#ff5252", "#4dd0e1", "#ff8ac2"];
 
 function fontById(id) {
+  if (FONT_ALIASES[id]) id = FONT_ALIASES[id];
   for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === id) return FONTS[i];
   return FONTS[0];
 }
-function canvasFont(font, size) {
-  return font.weight + " " + size + "px " + font.family + ", " + font.fallback;
+function canvasFont(font, size, weight) {
+  return (weight || font.weight) + " " + size + "px " + font.family + ", " + font.fallback;
 }
 function uid() {
   return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -833,18 +877,18 @@ var SCENES = {
 };
 
 var SAMPLE_TEMPLATES = [
-  { id: "coding", name: "새벽 코딩", tags: "개발 야근 밤 코드 오류", top: "분명 어제까지 됐는데", bottom: "오늘은 왜 안 되지" },
-  { id: "meeting", name: "회의 중 멍", tags: "회의 직장 멍 발표", top: "회의가 길어질수록", bottom: "내 영혼은 로그아웃" },
-  { id: "payday", name: "월급날", tags: "월급 돈 지갑 직장", top: "월급 들어온 날", bottom: "오늘만은 부자다" },
-  { id: "coffee", name: "커피 수혈", tags: "커피 카페 아침 출근", top: "커피 없이는", bottom: "오늘 하루 시작 불가" },
-  { id: "workout", name: "운동은 내일부터", tags: "운동 다이어트 헬스 포기", top: "운동 계획은 완벽했다", bottom: "실행은 내일부터" },
-  { id: "rain", name: "비 오는 출근", tags: "비 우산 출근 날씨", top: "우산 챙긴 줄 알았는데", bottom: "집에 두고 왔다" },
-  { id: "game", name: "게임 패배", tags: "게임 패배 컨트롤러 랭크", top: "한 판만 더 하자더니", bottom: "연패가 시작됐다" },
-  { id: "cat", name: "고양이 집사", tags: "고양이 집사 반려동물 귀여움", top: "집사는 오늘도", bottom: "주인님 눈치를 본다" },
-  { id: "overtime", name: "야근 확정", tags: "야근 직장 밤 퇴근", top: "퇴근 준비 끝났는데", bottom: "갑자기 일이 생겼다" },
-  { id: "cake", name: "다이어트 실패", tags: "케이크 디저트 다이어트 음식", top: "오늘부터 다이어트", bottom: "케이크는 예외로 하자" },
-  { id: "stage", name: "발표 직전", tags: "발표 무대 긴장 마이크", top: "발표 자료는 완벽하다", bottom: "떨리는 건 나뿐이다" },
-  { id: "clock", name: "퇴근 카운트다운", tags: "퇴근 시계 직장 시간", top: "퇴근까지 남은 시간", bottom: "왜 이렇게 안 가니" }
+  { id: "coding", name: "새벽 코딩", tags: "개발 야근 밤 코드 오류" },
+  { id: "meeting", name: "회의 중 멍", tags: "회의 직장 멍 발표" },
+  { id: "payday", name: "월급날", tags: "월급 돈 지갑 직장" },
+  { id: "coffee", name: "커피 수혈", tags: "커피 카페 아침 출근" },
+  { id: "workout", name: "운동은 내일부터", tags: "운동 다이어트 헬스 포기" },
+  { id: "rain", name: "비 오는 출근", tags: "비 우산 출근 날씨" },
+  { id: "game", name: "게임 패배", tags: "게임 패배 컨트롤러 랭크" },
+  { id: "cat", name: "고양이 집사", tags: "고양이 집사 반려동물 귀여움" },
+  { id: "overtime", name: "야근 확정", tags: "야근 직장 밤 퇴근" },
+  { id: "cake", name: "다이어트 실패", tags: "케이크 디저트 다이어트 음식" },
+  { id: "stage", name: "발표 직전", tags: "발표 무대 긴장 마이크" },
+  { id: "clock", name: "퇴근 카운트다운", tags: "퇴근 시계 직장 시간" }
 ];
 function sampleById(id) {
   for (var i = 0; i < SAMPLE_TEMPLATES.length; i++) {
@@ -870,14 +914,23 @@ function makeCaption(text, x, y, extra) {
     id: uid(),
     text: text || "",
     x: x, y: y,
-    size: 88,
+    size: 96,
     color: "#ffffff",
     outline: true,
-    outlineWidth: 12,
-    outlineColor: "#111111",
+    outlineWidth: 11,
+    outlineColor: "#000000",
     align: "center",
-    font: "blackhan",
-    uppercase: false
+    font: "impact",
+    uppercase: true,
+    weight: 0,
+    rotation: 0,
+    shadow: false,
+    shadowColor: "#000000",
+    shadowBlur: 0,
+    shadowOffsetY: 6,
+    bar: false,
+    lineHeightRatio: 1.08,
+    maxWidthRatio: 0.94
   };
   if (extra) for (var k in extra) cap[k] = extra[k];
   return cap;
@@ -891,8 +944,8 @@ function defaultState(sampleId) {
     imageDataUrl: null,
     imageName: "",
     captions: [
-      makeCaption(sample.top, 0.5, 0.1),
-      makeCaption(sample.bottom, 0.5, 0.9)
+      makeCaption("", 0.5, 0.1),
+      makeCaption("", 0.5, 0.9)
     ]
   };
 }
@@ -984,20 +1037,20 @@ function wrapLine(ctx, line, maxWidth) {
 }
 function layoutCaption(ctx, cap, w, h) {
   var font = fontById(cap.font);
-  var maxWidth = w * 0.92;
+  var maxWidth = w * clamp(cap.maxWidthRatio || 0.94, 0.5, 1);
   var size = clamp(cap.size, 16, 220);
   var lines = [];
   var lineHeight = 0;
   var blockW = 0;
   var blockH = 0;
   for (var attempt = 0; attempt < 24; attempt++) {
-    ctx.font = canvasFont(font, size);
+    ctx.font = canvasFont(font, size, cap.weight);
     lines = [];
     captionDisplayText(cap).split("\n").forEach(function (raw) {
       wrapLine(ctx, raw, maxWidth).forEach(function (l) { lines.push(l); });
     });
     if (!lines.length) lines = [""];
-    lineHeight = size * 1.18;
+    lineHeight = size * clamp(cap.lineHeightRatio || 1.08, 1, 1.6);
     blockW = 0;
     lines.forEach(function (l) {
       blockW = Math.max(blockW, ctx.measureText(l).width);
@@ -1010,6 +1063,12 @@ function layoutCaption(ctx, cap, w, h) {
   var cy = clamp(cap.y, 0, 1) * h;
   var halfW = Math.max(blockW / 2, 30);
   var halfH = Math.max(blockH / 2, size * 0.6);
+  var rad = Math.abs((cap.rotation || 0) * Math.PI / 180);
+  if (rad > 0) {
+    var rw = halfW * Math.cos(rad) + halfH * Math.sin(rad);
+    var rh = halfW * Math.sin(rad) + halfH * Math.cos(rad);
+    halfW = rw; halfH = rh;
+  }
   cx = clamp(cx, Math.min(halfW + 8, w / 2), Math.max(w - halfW - 8, w / 2));
   cy = clamp(cy, Math.min(halfH + 8, h / 2), Math.max(h - halfH - 8, h / 2));
   return {
@@ -1022,7 +1081,12 @@ function drawCaption(ctx, cap, w, h) {
   var box = layoutCaption(ctx, cap, w, h);
   var font = fontById(cap.font);
   ctx.save();
-  ctx.font = canvasFont(font, box.size);
+  if (cap.rotation) {
+    ctx.translate(box.cx, box.cy);
+    ctx.rotate(cap.rotation * Math.PI / 180);
+    ctx.translate(-box.cx, -box.cy);
+  }
+  ctx.font = canvasFont(font, box.size, cap.weight);
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.miterLimit = 2;
@@ -1032,13 +1096,25 @@ function drawCaption(ctx, cap, w, h) {
   else ctx.textAlign = "center";
   box.lines.forEach(function (line, i) {
     var ly = box.cy - box.blockH / 2 + box.lineHeight * (i + 0.5);
+    if (cap.shadow) {
+      ctx.shadowColor = cap.shadowColor;
+      ctx.shadowBlur = cap.shadowBlur;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = cap.shadowOffsetY;
+    }
     if (cap.outline && cap.outlineWidth > 0) {
       ctx.strokeStyle = cap.outlineColor;
       ctx.lineWidth = cap.outlineWidth * (box.size / Math.max(cap.size, 1));
       ctx.strokeText(line, drawX, ly);
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
     }
     ctx.fillStyle = cap.color;
     ctx.fillText(line, drawX, ly);
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
   });
   ctx.restore();
   return box;
@@ -1067,6 +1143,11 @@ function drawSceneToCanvas(ctx, w, h, st, img) {
   ctx.fillStyle = "#18181d";
   ctx.fillRect(0, 0, w, h);
   if (img) drawImageCoverContain(ctx, img, w, h, st.fitMode);
+  if (st.captions.some(function (c) { return c.bar; })) {
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, w, h * 0.13);
+    ctx.fillRect(0, h * 0.87, w, h * 0.13);
+  }
   var boxes = st.captions.map(function (cap) {
     var box = drawCaption(ctx, cap, w, h);
     box.id = cap.id;
@@ -1183,7 +1264,7 @@ function applySample(sample) {
     renderTemplateGrid();
     renderCaptionCards();
     changed();
-    showStatus(sample.name + " 템플릿을 적용했습니다. 자막을 눌러 문구를 바꿔 보세요.", "ok");
+    showStatus(sample.name + " 템플릿을 적용했습니다. 빈 자막 칸에 문구를 입력해 보세요.", "ok");
   });
 }
 
@@ -1378,6 +1459,192 @@ $("saveTemplateBtn").addEventListener("click", function () {
 });
 $("templateSearch").addEventListener("input", renderTemplateGrid);
 
+/* ===== 자막 스타일 프리셋 =====
+   실제 밈과 방송 자막 관행을 그대로 수치화했습니다. 적용 뒤에도 개별 조절이 가능합니다. */
+var CAPTION_PRESETS = [
+  { id: "classic", label: "클래식 밈", apply: function (cap) {
+      cap.font = "impact"; cap.weight = 0; cap.size = 96;
+      cap.color = "#ffffff"; cap.outline = true;
+      cap.outlineWidth = 11; /* 글자 크기의 약 11% */
+      cap.outlineColor = "#000000"; cap.align = "center";
+      cap.uppercase = true; cap.rotation = 0; cap.shadow = false; cap.bar = false;
+      cap.lineHeightRatio = 1.08; cap.maxWidthRatio = 0.94;
+      cap.x = 0.5; cap.y = cap.y < 0.5 ? 0.09 : 0.91;
+  } },
+  { id: "variety", label: "예능 자막", apply: function (cap) {
+      cap.font = "blackhan"; cap.weight = 0; cap.size = 80;
+      cap.color = "#ffffff"; cap.outline = true;
+      cap.outlineWidth = 14; cap.outlineColor = "#000000";
+      cap.align = "center"; cap.uppercase = false; cap.rotation = 0; cap.bar = false;
+      cap.shadow = true; cap.shadowColor = "#000000"; cap.shadowBlur = 0; cap.shadowOffsetY = 6;
+      cap.lineHeightRatio = 1.12; cap.maxWidthRatio = 0.94;
+      cap.x = 0.5; cap.y = 0.88;
+  } },
+  { id: "effect", label: "효과 자막", apply: function (cap) {
+      cap.font = "jua"; cap.weight = 0; cap.size = 84;
+      cap.color = "#ff5fa2"; cap.outline = true;
+      cap.outlineWidth = 12; cap.outlineColor = "#ffffff";
+      cap.align = "center"; cap.uppercase = false; cap.rotation = -8; cap.bar = false;
+      cap.shadow = true; cap.shadowColor = "#000000"; cap.shadowBlur = 8; cap.shadowOffsetY = 4;
+      cap.lineHeightRatio = 1.1; cap.maxWidthRatio = 0.9;
+      cap.x = 0.5; cap.y = 0.16;
+  } },
+  { id: "movie", label: "영화 자막", apply: function (cap) {
+      cap.font = "pretendard"; cap.weight = 600; cap.size = 54;
+      cap.color = "#ffd23f"; cap.outline = false; cap.outlineWidth = 0;
+      cap.align = "center"; cap.uppercase = false; cap.rotation = 0;
+      cap.shadow = false; cap.bar = true;
+      cap.lineHeightRatio = 1.25; cap.maxWidthRatio = 0.9;
+      cap.x = 0.5; cap.y = 0.935;
+  } }
+];
+
+/* ===== 내 폰트 업로드 ===== */
+function fontFormatOf(file) {
+  var name = (file.name || "").toLowerCase();
+  var m = /\.(woff2|woff|ttf|otf)$/.exec(name);
+  return m ? m[1] : null;
+}
+function fontSignatureOk(format, buf) {
+  var b = new Uint8Array(buf.slice(0, 4));
+  if (b.length < 4) return false;
+  var tag = String.fromCharCode(b[0], b[1], b[2], b[3]);
+  if (format === "woff2") return tag === "wOF2";
+  if (format === "woff") return tag === "wOFF";
+  if (format === "otf") return tag === "OTTO" || tag === "true" || tag === "ttcf" ||
+    (b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0);
+  return tag === "true" || tag === "ttcf" || tag === "OTTO" ||
+    (b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0);
+}
+function bufferToDataUrl(buf, format) {
+  var mime = { woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf" }[format];
+  var bytes = new Uint8Array(buf);
+  var binary = "";
+  for (var i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return "data:" + mime + ";base64," + btoa(binary);
+}
+function persistCustomFonts() {
+  var items = customFonts.map(function (f) {
+    return { id: f.id, name: f.name, family: f.family, format: f.format, dataUrl: f.dataUrl };
+  });
+  localStorage.setItem(FONTS_KEY, JSON.stringify(items));
+}
+function registerCustomFont(entry) {
+  var face = new FontFace(entry.family, "url(" + entry.dataUrl + ")");
+  return face.load().then(function (loaded) {
+    document.fonts.add(loaded);
+    entry.face = loaded;
+    FONTS.push({
+      id: entry.id, label: "내 폰트, " + entry.name,
+      family: '"' + entry.family + '"', weight: 400, fallback: SANS_FALLBACK, custom: true
+    });
+    customFonts.push(entry);
+  });
+}
+function renderCustomFonts() {
+  var list = $("customFontList");
+  list.innerHTML = "";
+  $("customFontEmpty").hidden = customFonts.length > 0;
+  customFonts.forEach(function (entry) {
+    var row = document.createElement("div");
+    row.className = "font-item";
+    var name = document.createElement("span");
+    name.className = "fname";
+    name.style.fontFamily = '"' + entry.family + '", sans-serif';
+    name.textContent = entry.name;
+    var meta = document.createElement("span");
+    meta.className = "fmeta";
+    meta.textContent = entry.format.toUpperCase() + " 파일, 자막 글꼴 목록에서 고를 수 있습니다";
+    name.appendChild(meta);
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn small danger";
+    del.textContent = "삭제";
+    del.setAttribute("aria-label", entry.name + " 폰트 삭제하기");
+    del.addEventListener("click", function () { deleteCustomFont(entry); });
+    row.appendChild(name);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+function deleteCustomFont(entry) {
+  customFonts = customFonts.filter(function (f) { return f.id !== entry.id; });
+  FONTS = FONTS.filter(function (f) { return f.id !== entry.id; });
+  if (entry.face && document.fonts.delete) {
+    try { document.fonts.delete(entry.face); } catch (e) { /* 이미 지워진 경우 */ }
+  }
+  state.captions.forEach(function (cap) {
+    if (cap.font === entry.id) cap.font = "impact";
+  });
+  try { persistCustomFonts(); } catch (e) { /* 목록은 화면 기준으로 유지합니다 */ }
+  renderCustomFonts();
+  renderCaptionCards();
+  changed();
+  showStatus(entry.name + " 폰트를 삭제했습니다. 그 폰트를 쓰던 자막은 Impact로 바꿨습니다.", "ok");
+}
+function loadStoredCustomFonts() {
+  var items = [];
+  try {
+    var parsed = JSON.parse(localStorage.getItem(FONTS_KEY) || "[]");
+    if (Array.isArray(parsed)) items = parsed;
+  } catch (e) { items = []; }
+  var jobs = items.filter(function (it) {
+    return it && typeof it.id === "string" && typeof it.dataUrl === "string" &&
+      /^data:font\/(woff2|woff|ttf|otf);base64,/.test(it.dataUrl);
+  }).map(function (it) {
+    return registerCustomFont(it).catch(function () { return null; });
+  });
+  return Promise.all(jobs).then(renderCustomFonts);
+}
+$("fontUploadBtn").addEventListener("click", function () { $("fontUploadInput").click(); });
+$("fontUploadInput").addEventListener("change", function (event) {
+  var file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  var format = fontFormatOf(file);
+  if (!format) {
+    showStatus("지원하지 않는 폰트 형식입니다. woff2와 woff와 ttf와 otf 파일만 올릴 수 있습니다.", "error");
+    return;
+  }
+  if (file.size > MAX_FONT_BYTES) {
+    showStatus("폰트 파일이 너무 큽니다. 3MB 이하 파일로 올려 주세요.", "error");
+    return;
+  }
+  file.arrayBuffer().then(function (buf) {
+    if (!fontSignatureOk(format, buf)) {
+      showStatus("폰트 파일 내용이 확장자와 맞지 않아 거부했습니다. 올바른 폰트 파일인지 확인해 주세요.", "error");
+      return null;
+    }
+    var id = "userfont-" + uid();
+    var entry = {
+      id: id,
+      name: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "내 폰트",
+      family: "UserFont-" + id,
+      format: format,
+      dataUrl: bufferToDataUrl(buf, format)
+    };
+    return registerCustomFont(entry).then(function () {
+      try {
+        persistCustomFonts();
+      } catch (e) {
+        showStatus("폰트를 등록했지만 저장 공간이 부족해 새로고침 뒤에는 남지 않습니다. 안 쓰는 템플릿이나 폰트를 지워 주세요.", "error");
+        renderCustomFonts();
+        renderCaptionCards();
+        changed();
+        return;
+      }
+      renderCustomFonts();
+      renderCaptionCards();
+      changed();
+      showStatus(entry.name + " 폰트를 추가했습니다. 자막 카드의 글꼴 목록에서 골라 보세요.", "ok");
+    });
+  }).catch(function () {
+    showStatus("폰트를 등록하지 못했습니다. 파일이 손상됐는지 확인해 주세요.", "error");
+  });
+});
+
 /* ===== 자막 카드 ===== */
 function captionById(id) {
   for (var i = 0; i < state.captions.length; i++) {
@@ -1476,6 +1743,28 @@ function renderCaptionCards() {
       changed();
     });
     card.appendChild(textarea);
+
+    /* 스타일 프리셋 */
+    var presetField = fieldWrap("스타일 프리셋");
+    var presetGrid = document.createElement("div");
+    presetGrid.className = "preset-grid";
+    CAPTION_PRESETS.forEach(function (preset) {
+      var pb = document.createElement("button");
+      pb.type = "button";
+      pb.textContent = preset.label;
+      pb.setAttribute("aria-label", "자막 " + (index + 1) + "에 " + preset.label + " 프리셋 적용하기");
+      pb.addEventListener("click", function () {
+        preset.apply(cap);
+        ensureFonts().then(function () {
+          renderCaptionCards();
+          changed();
+          showStatus(preset.label + " 프리셋을 적용했습니다. 이후에는 카드에서 개별 조절할 수 있습니다.", "ok");
+        });
+      });
+      presetGrid.appendChild(pb);
+    });
+    presetField.wrap.appendChild(presetGrid);
+    card.appendChild(presetField.wrap);
 
     /* 글꼴과 대문자 */
     var fontField = fieldWrap("글꼴");
@@ -1658,17 +1947,57 @@ function renderCaptionCards() {
     alignField.wrap.appendChild(alignRow);
     card.appendChild(alignField.wrap);
 
+    /* 그림자와 검은 띠와 기울기 */
+    var effectField = fieldWrap("효과", cap.rotation ? cap.rotation + "도 기울임" : "기울기 없음");
+    var effectRow = document.createElement("div");
+    effectRow.className = "inline-row";
+    var shadowToggle = document.createElement("button");
+    shadowToggle.type = "button";
+    shadowToggle.className = "toggle";
+    shadowToggle.textContent = "그림자";
+    shadowToggle.setAttribute("aria-pressed", String(!!cap.shadow));
+    shadowToggle.addEventListener("click", function () {
+      cap.shadow = !cap.shadow;
+      shadowToggle.setAttribute("aria-pressed", String(cap.shadow));
+      changed();
+    });
+    var barToggle = document.createElement("button");
+    barToggle.type = "button";
+    barToggle.className = "toggle";
+    barToggle.textContent = "검은 띠";
+    barToggle.setAttribute("aria-pressed", String(!!cap.bar));
+    barToggle.addEventListener("click", function () {
+      cap.bar = !cap.bar;
+      barToggle.setAttribute("aria-pressed", String(cap.bar));
+      changed();
+    });
+    effectRow.appendChild(shadowToggle);
+    effectRow.appendChild(barToggle);
+    effectField.wrap.appendChild(effectRow);
+    var rotationRange = document.createElement("input");
+    rotationRange.type = "range";
+    rotationRange.min = "-20"; rotationRange.max = "20"; rotationRange.step = "1";
+    rotationRange.value = String(cap.rotation || 0);
+    rotationRange.setAttribute("aria-label", "자막 " + (index + 1) + " 기울기");
+    rotationRange.addEventListener("input", function () {
+      cap.rotation = Number(rotationRange.value);
+      effectField.value.textContent = cap.rotation ? cap.rotation + "도 기울임" : "기울기 없음";
+      changed();
+    });
+    effectField.wrap.appendChild(rotationRange);
+    card.appendChild(effectField.wrap);
+
     list.appendChild(card);
   });
 }
 $("addCaptionBtn").addEventListener("click", function () {
-  var cap = makeCaption("새 자막", 0.5, 0.5);
+  var cap = makeCaption("", 0.5, 0.5);
   state.captions.push(cap);
   selectedCaptionId = cap.id;
   renderCaptionCards();
   changed();
   var card = document.querySelector('.caption-card[data-id="' + cap.id + '"] textarea');
-  if (card) { card.focus(); card.select(); }
+  if (card) card.focus();
 });
 function syncPositionSliders(cap) {
   var card = document.querySelector('.caption-card[data-id="' + cap.id + '"]');
@@ -1932,21 +2261,39 @@ function numOr(value, fallback) {
   var n = Number(value);
   return isFinite(n) ? n : fallback;
 }
+var OLD_DEFAULT_PHRASES = [
+  "분명 어제까지 됐는데", "오늘은 왜 안 되지", "회의가 길어질수록", "내 영혼은 로그아웃",
+  "월급 들어온 날", "오늘만은 부자다", "커피 없이는", "오늘 하루 시작 불가",
+  "운동 계획은 완벽했다", "실행은 내일부터", "우산 챙긴 줄 알았는데", "집에 두고 왔다",
+  "한 판만 더 하자더니", "연패가 시작됐다", "집사는 오늘도", "주인님 눈치를 본다",
+  "퇴근 준비 끝났는데", "갑자기 일이 생겼다", "오늘부터 다이어트", "케이크는 예외로 하자",
+  "발표 자료는 완벽하다", "떨리는 건 나뿐이다", "퇴근까지 남은 시간", "왜 이렇게 안 가니"
+];
 function normalizeCaption(raw) {
   if (!raw || typeof raw !== "object") return null;
   var cap = makeCaption("", 0.5, 0.5);
   cap.id = typeof raw.id === "string" && raw.id ? raw.id : uid();
   cap.text = typeof raw.text === "string" ? raw.text.slice(0, 4000) : "";
+  if (OLD_DEFAULT_PHRASES.indexOf(cap.text.trim()) >= 0) cap.text = "";
   cap.x = clamp(numOr(raw.x, 0.5), 0, 1);
   cap.y = clamp(numOr(raw.y, 0.5), 0, 1);
-  cap.size = clamp(numOr(raw.size, 88), 16, 220);
+  cap.size = clamp(numOr(raw.size, 96), 16, 220);
   cap.color = /^#[0-9a-fA-F]{6}$/.test(raw.color || "") ? raw.color : "#ffffff";
   cap.outline = raw.outline !== false;
-  cap.outlineWidth = clamp(numOr(raw.outlineWidth, 12), 0, 40);
+  cap.outlineWidth = clamp(numOr(raw.outlineWidth, 11), 0, 40);
   cap.outlineColor = /^#[0-9a-fA-F]{6}$/.test(raw.outlineColor || "") ? raw.outlineColor : "#111111";
   cap.align = ["left", "center", "right"].indexOf(raw.align) >= 0 ? raw.align : "center";
   cap.font = fontById(raw.font).id;
   cap.uppercase = raw.uppercase === true;
+  cap.weight = clamp(numOr(raw.weight, 0), 0, 1000);
+  cap.rotation = clamp(numOr(raw.rotation, 0), -45, 45);
+  cap.shadow = raw.shadow === true;
+  cap.shadowColor = /^#[0-9a-fA-F]{6}$/.test(raw.shadowColor || "") ? raw.shadowColor : "#000000";
+  cap.shadowBlur = clamp(numOr(raw.shadowBlur, 0), 0, 60);
+  cap.shadowOffsetY = clamp(numOr(raw.shadowOffsetY, 6), -40, 40);
+  cap.bar = raw.bar === true;
+  cap.lineHeightRatio = clamp(numOr(raw.lineHeightRatio, 1.08), 1, 1.6);
+  cap.maxWidthRatio = clamp(numOr(raw.maxWidthRatio, 0.94), 0.5, 1);
   return cap;
 }
 /* base64 문자만 맞는다고 이미지는 아닙니다. 패딩 위치와 길이,
@@ -2086,7 +2433,7 @@ $("resetBtn").addEventListener("click", function () {
     renderTemplateGrid();
     renderCaptionCards();
     changed();
-    showStatus("새로 시작했습니다. 샘플 템플릿에서 자막을 바꿔 보세요.", "ok");
+    showStatus("새로 시작했습니다. 빈 자막 칸에 문구를 입력해 보세요.", "ok");
   });
 });
 
@@ -2206,7 +2553,7 @@ function runExtremeTests() {
     });
     var missing = normalizeCaption({ text: "좌표가 빠진 자막" });
     var defaultsOk = missing.x === 0.5 && missing.y === 0.5 &&
-      missing.size === 88 && missing.outlineWidth === 12;
+      missing.size === 96 && missing.outlineWidth === 11;
     record("잘못된 JSON과 손상된 base64 거부",
       rejected && rejected2 && rejected3 && corruptedRejected && defaultsOk,
       "깨진 파일과 외부 이미지 주소와 손상된 base64는 거부하고, 좌표가 빠진 자막은 가운데 기본값으로 불러옵니다.");
@@ -2321,7 +2668,7 @@ function init() {
     var savedTests = localStorage.getItem(TESTS_KEY);
     if (savedTests) renderTestResults(JSON.parse(savedTests));
   } catch (e) { /* 기록이 깨졌으면 빈 상태로 둡니다 */ }
-  ensureFonts().then(restoreDraft).then(function (restored) {
+  loadStoredCustomFonts().then(ensureFonts).then(restoreDraft).then(function (restored) {
     return refreshCurrentImage().then(function () {
       selectedCaptionId = state.captions.length ? state.captions[0].id : null;
       syncToolbar();
