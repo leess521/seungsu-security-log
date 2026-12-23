@@ -212,6 +212,29 @@
     max-width: min(100%, calc(100dvh - 340px));
   }
   .empty-note { font-size: 13px; color: var(--muted); line-height: 1.6; padding: 10px 2px; }
+  .sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sticker-btn {
+    min-height: 58px; padding: 6px 2px 5px;
+    border: 1px solid var(--line); border-radius: 11px;
+    background: var(--panel-2); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .sticker-btn:hover { border-color: var(--accent); }
+  .sticker-btn .icon { font-size: 24px; line-height: 1.15; }
+  .sticker-btn .slabel { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .sticker-controls {
+    margin-top: 12px; border: 1px solid var(--accent); border-radius: 12px;
+    background: var(--panel-2); padding: 12px;
+  }
+  .sticker-controls .stitle { font-size: 13px; font-weight: 800; margin: 0 0 4px; }
+  .sticker-controls .srow { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .sticker-controls .srow .btn { flex: 1; justify-content: center; }
+  @media (max-width: 860px) {
+    .sticker-grid { grid-template-columns: repeat(8, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .sticker-grid { grid-template-columns: repeat(4, 1fr); }
+  }
 
   .my-template {
     border: 1px solid var(--line);
@@ -510,6 +533,13 @@
     </section>
 
     <section>
+      <h2>스티커</h2>
+      <p class="sub">눌러서 사진 위에 붙입니다. 같은 스티커를 여러 개 붙일 수 있고, 캔버스에서 끌어 옮기고 크기와 회전을 조절하고 삭제할 수 있습니다. 저장 파일에도 그대로 들어갑니다.</p>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div id="stickerControls"></div>
+    </section>
+
+    <section>
       <h2>내 템플릿</h2>
       <p class="sub">지금 작업을 이름 붙여 저장해 두면 새로고침 뒤에도 그대로 남아 있습니다.</p>
       <div class="save-row">
@@ -549,7 +579,8 @@
       <details class="preset-spec">
         <summary>프리셋 기준 보기</summary>
         <ul>
-          <li><strong>클래식 밈</strong>, Impact(없으면 Anton, 한글은 검은고딕), 흰색 채우기, 검은 외곽선(글자 크기의 약 11%), 가운데 정렬, 영문 대문자, 위아래 배치입니다.</li>
+          <li><strong>클래식 밈</strong>, Impact(없으면 Anton, 한글은 검은고딕), 흰색 채우기, 검은 외곽선(글자 크기의 9% 이내로 제한해 글자가 먹히지 않게 합니다), 가운데 정렬, 영문 대문자, 위아래 배치입니다.</li>
+          <li><strong>스티커</strong>, 화살표와 동그라미와 별과 하트와 말풍선과 느낌표와 해골과 불꽃, 이모지 스티커를 한 사진 위에 여러 개 붙일 수 있습니다. 끌어 옮기고 크기와 회전을 조절할 수 있습니다.</li>
           <li><strong>예능 하단 자막</strong>, 검은고딕, 흰 글씨에 검은 외곽선과 그림자, 하단 배치입니다.</li>
           <li><strong>효과 자막</strong>, 주아체, 분홍 글씨에 흰 테두리와 어두운 바깥 테두리, 살짝 기울인 배치입니다.</li>
           <li><strong>릴스 제목 밴드</strong>, 상단 검은 띠에 흰 제목, 하단에 검은고딕 노란 대사입니다. 비율이 9:16으로 함께 바뀝니다.</li>
@@ -643,6 +674,38 @@ var FONTS_KEY = "mim-meikeo-fonts-v1";
 var MAX_FONT_BYTES = 3 * 1024 * 1024;
 var customFonts = []; /* { id, name, family, format, dataUrl, face } */
 var SWATCHES = ["#ffffff", "#111111", "#ffd23f", "#ff5252", "#4dd0e1", "#ff8ac2"];
+
+/* ===== 스티커 =====
+   한 사진 위에 여러 개 붙이는 스티커입니다. 기본 도형은 캔버스에 직접 그려
+   기기마다 모양이 달라지지 않고, 이모지 스티커는 글리프 그대로 얹습니다. */
+var STICKER_TYPES = [
+  { id: "arrow", label: "화살표", icon: "\u279C" },
+  { id: "circle", label: "동그라미", icon: "\u25CB" },
+  { id: "star", label: "별", icon: "\u2605" },
+  { id: "heart", label: "하트", icon: "\u2665" },
+  { id: "speech", label: "말풍선", icon: "\uD83D\uDCAC" },
+  { id: "exclaim", label: "느낌표", icon: "!" },
+  { id: "skull", label: "해골", icon: "\uD83D\uDC80" },
+  { id: "flame", label: "불꽃", icon: "\uD83D\uDD25" },
+  { id: "emoji-laugh", label: "웃음", icon: "\uD83D\uDE02", emoji: "\uD83D\uDE02" },
+  { id: "emoji-shock", label: "놀람", icon: "\uD83D\uDE31", emoji: "\uD83D\uDE31" },
+  { id: "emoji-eyes", label: "눈", icon: "\uD83D\uDC40", emoji: "\uD83D\uDC40" },
+  { id: "emoji-thumbs", label: "엄지척", icon: "\uD83D\uDC4D", emoji: "\uD83D\uDC4D" },
+  { id: "emoji-hundred", label: "백점", icon: "\uD83D\uDCAF", emoji: "\uD83D\uDCAF" },
+  { id: "emoji-mind", label: "폭발", icon: "\uD83E\uDD2F", emoji: "\uD83E\uDD2F" },
+  { id: "emoji-cry", label: "눈물", icon: "\uD83D\uDE2D", emoji: "\uD83D\uDE2D" },
+  { id: "emoji-melt", label: "녹음", icon: "\uD83E\uDEE0", emoji: "\uD83E\uDEE0" }
+];
+function stickerTypeById(id) {
+  for (var i = 0; i < STICKER_TYPES.length; i++) {
+    if (STICKER_TYPES[i].id === id) return STICKER_TYPES[i];
+  }
+  return null;
+}
+function makeSticker(type, x, y) {
+  var size = type === "circle" ? 250 : (type === "arrow" ? 230 : 175);
+  return { id: uid(), type: type, x: x, y: y, size: size, rotation: 0 };
+}
 
 function fontById(id) {
   if (FONT_ALIASES[id]) id = FONT_ALIASES[id];
@@ -774,11 +837,11 @@ var KOREAN_TEMPLATES = [
     ],
     slots: [
       { x: 0.5, y: 0.1, size: 96, font: "impact", color: "#ffffff",
-        outline: true, outlineWidth: 11, outlineColor: "#000000",
+        outline: true, outlineWidth: 8, outlineColor: "#000000",
         align: "center", uppercase: true, lineHeightRatio: 1.08, maxWidthRatio: 0.94,
         label: "위 칸", placeholder: "위 칸 문구" },
       { x: 0.5, y: 0.9, size: 96, font: "impact", color: "#ffffff",
-        outline: true, outlineWidth: 11, outlineColor: "#000000",
+        outline: true, outlineWidth: 8, outlineColor: "#000000",
         align: "center", uppercase: true, lineHeightRatio: 1.08, maxWidthRatio: 0.94,
         label: "아래 칸", placeholder: "아래 칸 문구" }
     ] },
@@ -788,7 +851,7 @@ var KOREAN_TEMPLATES = [
     preview: [ { t: "여기에 예능 자막", cls: "pv-variety", bottom: "10%" } ],
     slots: [
       { x: 0.5, y: 0.885, size: 84, font: "blackhan", color: "#ffffff",
-        outline: true, outlineWidth: 14, outlineColor: "#000000",
+        outline: true, outlineWidth: 7, outlineColor: "#000000",
         shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 6,
         align: "center", uppercase: false, lineHeightRatio: 1.12, maxWidthRatio: 0.94,
         label: "예능 자막, 하단", placeholder: "여기에 예능 자막" }
@@ -799,7 +862,7 @@ var KOREAN_TEMPLATES = [
     preview: [ { t: "효과 자막!", cls: "pv-effect", top: "30%" } ],
     slots: [
       { x: 0.5, y: 0.34, size: 100, font: "jua", color: "#ff5fa2",
-        outline: true, outlineWidth: 14, outlineColor: "#ffffff",
+        outline: true, outlineWidth: 9, outlineColor: "#ffffff",
         outlineOuterWidth: 24, outlineOuterColor: "#2b0f22",
         shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 7,
         align: "center", uppercase: false, rotation: -6, lineHeightRatio: 1.12, maxWidthRatio: 0.9,
@@ -820,7 +883,7 @@ var KOREAN_TEMPLATES = [
         align: "center", uppercase: false, lineHeightRatio: 1.22, maxWidthRatio: 0.92,
         label: "상단 제목 밴드", placeholder: "제목을 두 줄로\n적어 보세요" },
       { x: 0.5, y: 0.88, size: 76, font: "blackhan", color: "#ffd23f",
-        outline: true, outlineWidth: 14, outlineColor: "#000000",
+        outline: true, outlineWidth: 6, outlineColor: "#000000",
         shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 6,
         align: "center", uppercase: false, lineHeightRatio: 1.12, maxWidthRatio: 0.94,
         label: "노란 대사", placeholder: "여기에 대사를 적으세요" }
@@ -840,7 +903,7 @@ var KOREAN_TEMPLATES = [
         align: "center", uppercase: false, lineHeightRatio: 1.15, maxWidthRatio: 0.9,
         label: "속보 라벨", placeholder: "속보" },
       { x: 0.5, y: 0.79, size: 84, font: "pretendard", weight: 600, color: "#ffffff",
-        outline: true, outlineWidth: 12, outlineColor: "#000000",
+        outline: true, outlineWidth: 7, outlineColor: "#000000",
         shadow: true, shadowColor: "#000000", shadowBlur: 8, shadowOffsetY: 5,
         align: "center", uppercase: false, lineHeightRatio: 1.18, maxWidthRatio: 0.94,
         label: "속보 문구", placeholder: "방금 벌어진 일,\n지금 공개합니다" }
@@ -883,12 +946,13 @@ function templateCaptions(tpl, ratio) {
   var ox = (CANVAS_W - dw) / 2;
   var oy = (canvasH - dh) / 2;
   return tpl.slots.map(function (slot) {
+    var slotSize = Math.max(28, Math.round(slot.size * dw / CANVAS_W));
     return makeCaption("", (ox + slot.x * dw) / CANVAS_W, (oy + slot.y * dh) / canvasH, {
-      size: Math.max(28, Math.round(slot.size * dw / CANVAS_W)),
+      size: slotSize,
       maxWidthRatio: clamp(slot.maxW * dw / CANVAS_W, 0.2, 0.98),
       color: slot.dark ? "#111111" : "#ffffff",
       outline: !slot.dark,
-      outlineWidth: slot.dark ? 0 : 11,
+      outlineWidth: slot.dark ? 0 : Math.max(3, Math.round(slotSize * 0.09)),
       outlineColor: "#000000",
       align: "center",
       font: "impact",
@@ -908,6 +972,7 @@ function templateState(tpl, ratio) {
     styleTemplateId: null,
     imageDataUrl: null,
     imageName: "",
+    stickers: [],
     captions: templateCaptions(tpl, ratio || "1:1")
   };
 }
@@ -921,7 +986,7 @@ function makeCaption(text, x, y, extra) {
     size: 96,
     color: "#ffffff",
     outline: true,
-    outlineWidth: 11,
+    outlineWidth: 8,
     outlineColor: "#000000",
     align: "center",
     font: "impact",
@@ -964,6 +1029,7 @@ function defaultState() {
     styleTemplateId: null,
     imageDataUrl: null,
     imageName: "",
+    stickers: [],
     captions: [
       makeCaption("", 0.5, 0.1),
       makeCaption("", 0.5, 0.9)
@@ -973,6 +1039,7 @@ function defaultState() {
 var state = defaultState();
 var currentImage = null;
 var selectedCaptionId = state.captions[0].id;
+var selectedStickerId = null;
 var hitBoxes = [];
 
 var memeCanvas = $("memeCanvas");
@@ -998,7 +1065,7 @@ var imageLoadToken = 0;
 function updateEmptyDrop() {
   var drop = $("emptyDrop");
   if (!drop) return;
-  if (currentImage || state.templateId) {
+  if (currentImage || state.templateId || (state.stickers && state.stickers.length)) {
     drop.style.display = "none";
     return;
   }
@@ -1175,8 +1242,13 @@ function layoutCaption(ctx, cap, w, h, textOverride) {
   }
   var cx = clamp(cap.x, 0, 1) * w;
   var cy = clamp(cap.y, 0, 1) * h;
-  var halfW = Math.max(blockW / 2, 30);
-  var halfH = Math.max(blockH / 2, size * 0.6);
+  /* 외곽선이 글자 밖으로 번지는 만큼 선택 박스에 여백을 둬 박스가 글자와 겹치지 않게 합니다. */
+  var outlinePad = Math.min(20, Math.max(
+    Math.min(cap.outlineWidth || 0, size * 0.09),
+    (cap.outlineOuterWidth || 0) * size / Math.max(cap.size, 1)
+  ) / 2 + 4);
+  var halfW = Math.max(blockW / 2, 30) + outlinePad;
+  var halfH = Math.max(blockH / 2, size * 0.6) + outlinePad;
   var rad = Math.abs((cap.rotation || 0) * Math.PI / 180);
   if (rad > 0) {
     var rw = halfW * Math.cos(rad) + halfH * Math.sin(rad);
@@ -1267,13 +1339,14 @@ function drawCaption(ctx, cap, w, h, opts) {
     }
     if (cap.outlineMidWidth > 0) {
       ctx.strokeStyle = cap.outlineMidColor;
-      ctx.lineWidth = cap.outlineMidWidth * scaleRatio;
+      ctx.lineWidth = Math.min(cap.outlineMidWidth * scaleRatio, box.size * 0.09);
       ctx.strokeText(line, drawX, ly);
       clearShadow();
     }
     if (cap.outline && cap.outlineWidth > 0) {
       ctx.strokeStyle = cap.outlineColor;
-      ctx.lineWidth = cap.outlineWidth * scaleRatio;
+      /* 외곽선은 글자 크기의 9% 안쪽으로 제한해 획이 글자 속을 먹어 깨지지 않게 합니다. */
+      ctx.lineWidth = Math.min(cap.outlineWidth * scaleRatio, box.size * 0.09);
       ctx.strokeText(line, drawX, ly);
       clearShadow();
     }
@@ -1283,6 +1356,181 @@ function drawCaption(ctx, cap, w, h, opts) {
   });
   ctx.restore();
   return box;
+}
+/* 스티커 한 개를 그립니다. 좌표는 캔버스 비율, 크기는 가로 1080 기준 px입니다. */
+function drawSticker(ctx, st, w, h) {
+  var type = stickerTypeById(st.type);
+  if (!type) return;
+  var cx = clamp(st.x, 0, 1) * w;
+  var cy = clamp(st.y, 0, 1) * h;
+  var s = clamp(st.size, 30, 640) * (w / 1080);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((st.rotation || 0) * Math.PI / 180);
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(0,0,0,0.35)";
+  ctx.shadowBlur = s * 0.045;
+  ctx.shadowOffsetY = s * 0.03;
+  function noShadow() {
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  function poly(points) {
+    ctx.beginPath();
+    points.forEach(function (pt, i) {
+      if (i === 0) ctx.moveTo(pt[0] * s, pt[1] * s);
+      else ctx.lineTo(pt[0] * s, pt[1] * s);
+    });
+    ctx.closePath();
+  }
+  if (type.emoji) {
+    ctx.font = Math.round(s) + "px \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(type.emoji, 0, s * 0.04);
+  } else if (st.type === "arrow") {
+    poly([[-0.5, -0.16], [0.08, -0.16], [0.08, -0.4], [0.5, 0], [0.08, 0.4], [0.08, 0.16], [-0.5, 0.16]]);
+    ctx.fillStyle = "#ff3131";
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = s * 0.07;
+    ctx.stroke();
+  } else if (st.type === "circle") {
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = s * 0.135;
+    ctx.stroke();
+    noShadow();
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ff3131";
+    ctx.lineWidth = s * 0.085;
+    ctx.stroke();
+  } else if (st.type === "star") {
+    var pts = [];
+    for (var i = 0; i < 10; i++) {
+      var r = (i % 2 === 0 ? 0.48 : 0.21) * s;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      pts.push([Math.cos(a) * r / s, Math.sin(a) * r / s]);
+    }
+    poly(pts);
+    ctx.fillStyle = "#ffd23f";
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = s * 0.045;
+    ctx.stroke();
+  } else if (st.type === "heart") {
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.42);
+    ctx.bezierCurveTo(-s * 0.55, s * 0.05, -s * 0.42, -s * 0.45, -s * 0.18, -s * 0.45);
+    ctx.bezierCurveTo(-s * 0.05, -s * 0.45, 0, -s * 0.34, 0, -s * 0.26);
+    ctx.bezierCurveTo(0, -s * 0.34, s * 0.05, -s * 0.45, s * 0.18, -s * 0.45);
+    ctx.bezierCurveTo(s * 0.42, -s * 0.45, s * 0.55, s * 0.05, 0, s * 0.42);
+    ctx.closePath();
+    ctx.fillStyle = "#ff3b6b";
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = s * 0.06;
+    ctx.stroke();
+  } else if (st.type === "speech") {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-s * 0.48, -s * 0.36, s * 0.96, s * 0.6, s * 0.17);
+    else ctx.rect(-s * 0.48, -s * 0.36, s * 0.96, s * 0.6);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    poly([[-0.2, 0.2], [-0.3, 0.5], [0.06, 0.22]]);
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = s * 0.045;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-s * 0.48, -s * 0.36, s * 0.96, s * 0.6, s * 0.17);
+    else ctx.rect(-s * 0.48, -s * 0.36, s * 0.96, s * 0.6);
+    ctx.stroke();
+    poly([[-0.2, 0.2], [-0.3, 0.5], [0.06, 0.22]]);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-s * 0.19, s * 0.16, s * 0.24, s * 0.07);
+    ctx.fillStyle = "#1a1a1a";
+    [-0.24, 0, 0.24].forEach(function (dx) {
+      ctx.beginPath();
+      ctx.arc(dx * s, -s * 0.06, s * 0.058, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (st.type === "exclaim") {
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.44, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff3131";
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = s * 0.07;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-s * 0.075, -s * 0.29, s * 0.15, s * 0.36, s * 0.07);
+    else ctx.rect(-s * 0.075, -s * 0.29, s * 0.15, s * 0.36);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, s * 0.24, s * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (st.type === "skull") {
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.09, s * 0.37, s * 0.35, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-s * 0.23, s * 0.1, s * 0.46, s * 0.32, s * 0.09);
+    else ctx.rect(-s * 0.23, s * 0.1, s * 0.46, s * 0.32);
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = s * 0.04;
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.09, s * 0.37, s * 0.35, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#1a1a1a";
+    [-0.155, 0.155].forEach(function (dx) {
+      ctx.beginPath();
+      ctx.ellipse(dx * s, -s * 0.07, s * 0.105, s * 0.135, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    poly([[0, 0.02], [-0.06, 0.16], [0.06, 0.16]]);
+    ctx.fill();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = s * 0.032;
+    [-0.12, 0, 0.12].forEach(function (dx) {
+      ctx.beginPath();
+      ctx.moveTo(dx * s, s * 0.3);
+      ctx.lineTo(dx * s, s * 0.41);
+      ctx.stroke();
+    });
+  } else if (st.type === "flame") {
+    function flamePath(scale, dy) {
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.5 * scale + dy);
+      ctx.bezierCurveTo(s * 0.1 * scale, -s * 0.28 * scale + dy, s * 0.42 * scale, -s * 0.12 * scale + dy, s * 0.4 * scale, s * 0.14 * scale + dy);
+      ctx.bezierCurveTo(s * 0.38 * scale, s * 0.4 * scale + dy, s * 0.2 * scale, s * 0.5 * scale + dy, 0, s * 0.5 * scale + dy);
+      ctx.bezierCurveTo(-s * 0.2 * scale, s * 0.5 * scale + dy, -s * 0.38 * scale, s * 0.4 * scale + dy, -s * 0.4 * scale, s * 0.14 * scale + dy);
+      ctx.bezierCurveTo(-s * 0.42 * scale, -s * 0.1 * scale + dy, -s * 0.22 * scale, -s * 0.2 * scale + dy, -s * 0.16 * scale, -s * 0.38 * scale + dy);
+      ctx.bezierCurveTo(-s * 0.08 * scale, -s * 0.26 * scale + dy, -s * 0.04 * scale, -s * 0.38 * scale + dy, 0, -s * 0.5 * scale + dy);
+      ctx.closePath();
+    }
+    flamePath(1, 0);
+    ctx.fillStyle = "#ff7a1a";
+    ctx.fill();
+    noShadow();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = s * 0.05;
+    ctx.stroke();
+    flamePath(0.55, s * 0.2);
+    ctx.fillStyle = "#ffd23f";
+    ctx.fill();
+  }
+  ctx.restore();
 }
 function drawImageCoverContain(ctx, img, w, h, mode) {
   var scaleCover = Math.max(w / img.naturalWidth, h / img.naturalHeight);
@@ -1551,6 +1799,10 @@ function drawSceneToCanvas(ctx, w, h, st, img, opts) {
     box.id = cap.id;
     return box;
   });
+  /* 스티커는 사진과 자막 위에 얹히고 저장 파일에도 그대로 들어갑니다. */
+  (st.stickers || []).forEach(function (sticker) {
+    drawSticker(ctx, sticker, w, h);
+  });
   ctx.restore();
   return boxes;
 }
@@ -1580,18 +1832,41 @@ function drawOverlay() {
     });
     octx.restore();
   }
+  var selSticker = stickerById(selectedStickerId);
+  if (selSticker) {
+    var scx = selSticker.x * CANVAS_W;
+    var scy = selSticker.y * h;
+    var half = selSticker.size / 2 + 16;
+    octx.save();
+    octx.translate(scx, scy);
+    octx.rotate((selSticker.rotation || 0) * Math.PI / 180);
+    octx.strokeStyle = "#ffd23f";
+    octx.lineWidth = 4;
+    octx.setLineDash([16, 10]);
+    octx.strokeRect(-half, -half, half * 2, half * 2);
+    octx.setLineDash([]);
+    octx.fillStyle = "#ffd23f";
+    [[-half, -half], [half, -half], [-half, half], [half, half]].forEach(function (pt) {
+      octx.beginPath();
+      octx.arc(pt[0], pt[1], 9, 0, Math.PI * 2);
+      octx.fill();
+    });
+    octx.restore();
+    return;
+  }
   var box = null;
   hitBoxes.forEach(function (b) { if (b.id === selectedCaptionId) box = b; });
   if (!box) return;
+  var pad = 18;
   octx.save();
   octx.strokeStyle = "#ffd23f";
   octx.lineWidth = 4;
   octx.setLineDash([16, 10]);
-  octx.strokeRect(box.x - 10, box.y - 10, box.w + 20, box.h + 20);
+  octx.strokeRect(box.x - pad, box.y - pad, box.w + pad * 2, box.h + pad * 2);
   octx.setLineDash([]);
   octx.fillStyle = "#ffd23f";
-  [[box.x - 10, box.y - 10], [box.x + box.w + 10, box.y - 10],
-   [box.x - 10, box.y + box.h + 10], [box.x + box.w + 10, box.y + box.h + 10]].forEach(function (p) {
+  [[box.x - pad, box.y - pad], [box.x + box.w + pad, box.y - pad],
+   [box.x - pad, box.y + box.h + pad], [box.x + box.w + pad, box.y + box.h + pad]].forEach(function (p) {
     octx.beginPath();
     octx.arc(p[0], p[1], 9, 0, Math.PI * 2);
     octx.fill();
@@ -1738,6 +2013,8 @@ function applyTemplate(tpl) {
   var keepRatio = state.ratio;
   state = templateState(tpl, keepRatio);
   selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  selectedStickerId = null;
+  renderStickerControls();
   syncToolbar();
   renderTemplateGrid();
   renderCaptionCards();
@@ -1761,6 +2038,8 @@ function applyKoreanTemplate(tpl) {
   state.captions = koreanCaptions(tpl);
   if (tpl.ratio) state.ratio = tpl.ratio;
   selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  selectedStickerId = null;
+  renderStickerControls();
   syncToolbar();
   renderTemplateGrid();
   renderCaptionCards();
@@ -1770,6 +2049,146 @@ function applyKoreanTemplate(tpl) {
     ? tpl.name + " 템플릿이 적용됐습니다. 옅은 예시 문구가 자막 자리이니 오른쪽 카드에 문구를 입력해 보세요."
     : tpl.name + " 템플릿이 적용됐습니다. 옅은 예시 문구가 자막 자리입니다. 사진을 넣으면 그 위에 그대로 얹힙니다.", "ok");
   ensureFonts().then(render);
+}
+
+/* ===== 스티커 붙이기와 조절 ===== */
+function stickerById(id) {
+  var list = state.stickers || [];
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function selectSticker(id) {
+  selectedStickerId = id;
+  if (id) {
+    selectedCaptionId = null;
+    document.querySelectorAll(".caption-card").forEach(function (card) {
+      card.classList.remove("selected");
+    });
+  }
+  renderStickerControls();
+  drawOverlay();
+}
+function addSticker(typeId) {
+  var type = stickerTypeById(typeId);
+  if (!type) return;
+  if (!Array.isArray(state.stickers)) state.stickers = [];
+  if (state.stickers.length >= 60) {
+    showStatus("스티커는 60개까지 붙일 수 있습니다. 안 쓰는 스티커를 지워 주세요.", "error");
+    return;
+  }
+  var offset = (state.stickers.length % 5) * 0.045;
+  var sticker = makeSticker(typeId, clamp(0.5 + offset - 0.09, 0.08, 0.92),
+    clamp(0.5 + offset - 0.09, 0.1, 0.9));
+  state.stickers.push(sticker);
+  selectSticker(sticker.id);
+  changed();
+  scrollStageIntoView();
+  showStatus(type.label + " 스티커를 붙였습니다. 끌어 옮기고, 왼쪽 스티커 칸에서 크기와 회전을 조절할 수 있습니다.", "ok");
+}
+function deleteSticker(id) {
+  var sticker = stickerById(id);
+  if (!sticker) return;
+  state.stickers = state.stickers.filter(function (x) { return x.id !== id; });
+  if (selectedStickerId === id) selectedStickerId = null;
+  renderStickerControls();
+  changed();
+  showStatus("스티커를 삭제했습니다.", "ok");
+}
+function duplicateSticker(id) {
+  var sticker = stickerById(id);
+  if (!sticker) return;
+  if (state.stickers.length >= 60) {
+    showStatus("스티커는 60개까지 붙일 수 있습니다.", "error");
+    return;
+  }
+  var copy = JSON.parse(JSON.stringify(sticker));
+  copy.id = uid();
+  copy.x = clamp(copy.x + 0.05, 0, 1);
+  copy.y = clamp(copy.y + 0.05, 0, 1);
+  state.stickers.push(copy);
+  selectSticker(copy.id);
+  changed();
+}
+function renderStickerPalette() {
+  var grid = $("stickerGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  STICKER_TYPES.forEach(function (type) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "sticker-btn";
+    b.setAttribute("aria-label", type.label + " 스티커 붙이기");
+    var icon = document.createElement("span");
+    icon.className = "icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = type.icon;
+    var label = document.createElement("span");
+    label.className = "slabel";
+    label.textContent = type.label;
+    b.appendChild(icon);
+    b.appendChild(label);
+    b.addEventListener("click", function () { addSticker(type.id); });
+    grid.appendChild(b);
+  });
+}
+function renderStickerControls() {
+  var wrap = $("stickerControls");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  var sticker = stickerById(selectedStickerId);
+  if (!sticker) return;
+  var type = stickerTypeById(sticker.type);
+  var box = document.createElement("div");
+  box.className = "sticker-controls";
+  var title = document.createElement("p");
+  title.className = "stitle";
+  title.textContent = "선택한 스티커, " + (type ? type.label : sticker.type);
+  box.appendChild(title);
+
+  var sizeField = fieldWrap("스티커 크기", String(Math.round(sticker.size)));
+  var sizeRange = document.createElement("input");
+  sizeRange.type = "range";
+  sizeRange.min = "40"; sizeRange.max = "560"; sizeRange.step = "4";
+  sizeRange.value = String(Math.round(sticker.size));
+  sizeRange.setAttribute("aria-label", "선택한 스티커 크기");
+  sizeRange.addEventListener("input", function () {
+    sticker.size = Number(sizeRange.value);
+    sizeField.value.textContent = sizeRange.value;
+    changed();
+  });
+  sizeField.wrap.appendChild(sizeRange);
+  box.appendChild(sizeField.wrap);
+
+  var rotField = fieldWrap("스티커 회전", Math.round(sticker.rotation || 0) + "도");
+  var rotRange = document.createElement("input");
+  rotRange.type = "range";
+  rotRange.min = "-180"; rotRange.max = "180"; rotRange.step = "2";
+  rotRange.value = String(Math.round(sticker.rotation || 0));
+  rotRange.setAttribute("aria-label", "선택한 스티커 회전");
+  rotRange.addEventListener("input", function () {
+    sticker.rotation = Number(rotRange.value);
+    rotField.value.textContent = rotRange.value + "도";
+    changed();
+  });
+  rotField.wrap.appendChild(rotRange);
+  box.appendChild(rotField.wrap);
+
+  var row = document.createElement("div");
+  row.className = "srow";
+  var dupBtn = document.createElement("button");
+  dupBtn.type = "button";
+  dupBtn.className = "btn small";
+  dupBtn.textContent = "복제하기";
+  dupBtn.addEventListener("click", function () { duplicateSticker(sticker.id); });
+  var delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "btn small danger";
+  delBtn.textContent = "삭제하기";
+  delBtn.addEventListener("click", function () { deleteSticker(sticker.id); });
+  row.appendChild(dupBtn);
+  row.appendChild(delBtn);
+  box.appendChild(row);
+  wrap.appendChild(box);
 }
 
 /* ===== 내 템플릿 CRUD ===== */
@@ -1923,6 +2342,8 @@ function applyMyTemplate(item) {
   }
   state = next;
   selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  selectedStickerId = null;
+  renderStickerControls();
   syncToolbar();
   renderTemplateGrid();
   renderCaptionCards();
@@ -1968,7 +2389,7 @@ var CAPTION_PRESETS = [
   { id: "classic", label: "클래식 밈", apply: function (cap) {
       cap.font = "impact"; cap.weight = 0; cap.size = 96;
       cap.color = "#ffffff"; cap.outline = true;
-      cap.outlineWidth = 11; cap.outlineColor = "#000000";
+      cap.outlineWidth = 8; cap.outlineColor = "#000000";
       cap.outlineMidWidth = 0; cap.outlineOuterWidth = 0;
       cap.align = "center"; cap.uppercase = true; cap.rotation = 0;
       cap.shadow = false; cap.bar = false; cap.bgColor = ""; cap.bgShape = "";
@@ -1978,7 +2399,7 @@ var CAPTION_PRESETS = [
   { id: "variety", label: "예능 하단", apply: function (cap) {
       cap.font = "blackhan"; cap.weight = 0; cap.size = 84;
       cap.color = "#ffffff"; cap.outline = true;
-      cap.outlineWidth = 14; cap.outlineColor = "#000000";
+      cap.outlineWidth = 7; cap.outlineColor = "#000000";
       cap.outlineMidWidth = 0; cap.outlineOuterWidth = 0;
       cap.align = "center"; cap.uppercase = false; cap.rotation = 0; cap.bar = false;
       cap.bgColor = ""; cap.bgShape = "";
@@ -1989,7 +2410,7 @@ var CAPTION_PRESETS = [
   { id: "effect", label: "효과 자막", apply: function (cap) {
       cap.font = "jua"; cap.weight = 0; cap.size = 100;
       cap.color = "#ff5fa2"; cap.outline = true;
-      cap.outlineWidth = 14; cap.outlineColor = "#ffffff";
+      cap.outlineWidth = 9; cap.outlineColor = "#ffffff";
       cap.outlineMidWidth = 0;
       cap.outlineOuterWidth = 24; cap.outlineOuterColor = "#2b0f22";
       cap.align = "center"; cap.uppercase = false; cap.rotation = -6; cap.bar = false;
@@ -2001,7 +2422,7 @@ var CAPTION_PRESETS = [
   { id: "reels", label: "릴스 노란 대사", apply: function (cap) {
       cap.font = "blackhan"; cap.weight = 0; cap.size = 76;
       cap.color = "#ffd23f"; cap.outline = true;
-      cap.outlineWidth = 14; cap.outlineColor = "#000000";
+      cap.outlineWidth = 6; cap.outlineColor = "#000000";
       cap.outlineMidWidth = 0; cap.outlineOuterWidth = 0;
       cap.align = "center"; cap.uppercase = false; cap.rotation = 0; cap.bar = false;
       cap.bgColor = ""; cap.bgShape = "";
@@ -2012,7 +2433,7 @@ var CAPTION_PRESETS = [
   { id: "breaking", label: "릴스 속보", apply: function (cap) {
       cap.font = "pretendard"; cap.weight = 600; cap.size = 84;
       cap.color = "#ffffff"; cap.outline = true;
-      cap.outlineWidth = 12; cap.outlineColor = "#000000";
+      cap.outlineWidth = 7; cap.outlineColor = "#000000";
       cap.outlineMidWidth = 0; cap.outlineOuterWidth = 0;
       cap.align = "center"; cap.uppercase = false; cap.rotation = 0; cap.bar = false;
       cap.bgColor = ""; cap.bgShape = "";
@@ -2186,6 +2607,10 @@ function captionById(id) {
 }
 function selectCaption(id, focusCard) {
   selectedCaptionId = id;
+  if (id && selectedStickerId) {
+    selectedStickerId = null;
+    renderStickerControls();
+  }
   document.querySelectorAll(".caption-card").forEach(function (card) {
     card.classList.toggle("selected", card.getAttribute("data-id") === id);
   });
@@ -2257,6 +2682,8 @@ function renderCaptionCards() {
       state.captions = state.captions.filter(function (c) { return c.id !== cap.id; });
       if (selectedCaptionId === cap.id) {
         selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  selectedStickerId = null;
+  renderStickerControls();
       }
       renderCaptionCards();
       changed();
@@ -2557,8 +2984,37 @@ function pointerToCanvas(event) {
     y: (event.clientY - rect.top) / rect.height * canvasHeight()
   };
 }
+function stickerAtPoint(px, py) {
+  var list = state.stickers || [];
+  var h = canvasHeight();
+  for (var i = list.length - 1; i >= 0; i--) {
+    var st = list[i];
+    var dx = px - st.x * CANVAS_W;
+    var dy = py - st.y * h;
+    var rad = -((st.rotation || 0) * Math.PI / 180);
+    var lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    var ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    var half = st.size / 2 + 14;
+    if (Math.abs(lx) <= half && Math.abs(ly) <= half) return st;
+  }
+  return null;
+}
 overlayCanvas.addEventListener("pointerdown", function (event) {
   var p = pointerToCanvas(event);
+  var hitSticker = stickerAtPoint(p.x, p.y);
+  if (hitSticker) {
+    selectSticker(hitSticker.id);
+    dragInfo = {
+      kind: "sticker",
+      id: hitSticker.id,
+      offsetX: p.x - hitSticker.x * CANVAS_W,
+      offsetY: p.y - hitSticker.y * canvasHeight()
+    };
+    overlayCanvas.setPointerCapture(event.pointerId);
+    overlayCanvas.classList.add("dragging");
+    event.preventDefault();
+    return;
+  }
   var hit = null;
   for (var i = hitBoxes.length - 1; i >= 0; i--) {
     var b = hitBoxes[i];
@@ -2568,6 +3024,7 @@ overlayCanvas.addEventListener("pointerdown", function (event) {
     }
   }
   if (!hit) {
+    if (selectedStickerId) selectSticker(null);
     if (isSlotMode()) {
       var slotIndex = slotAtPoint(p.x, p.y);
       if (slotIndex >= 0) {
@@ -2593,6 +3050,15 @@ overlayCanvas.addEventListener("pointerdown", function (event) {
 });
 overlayCanvas.addEventListener("pointermove", function (event) {
   if (!dragInfo) return;
+  if (dragInfo.kind === "sticker") {
+    var sticker = stickerById(dragInfo.id);
+    if (!sticker) return;
+    var sp = pointerToCanvas(event);
+    sticker.x = clamp((sp.x - dragInfo.offsetX) / CANVAS_W, 0, 1);
+    sticker.y = clamp((sp.y - dragInfo.offsetY) / canvasHeight(), 0, 1);
+    render();
+    return;
+  }
   var cap = captionById(dragInfo.id);
   if (!cap) return;
   var p = pointerToCanvas(event);
@@ -2624,6 +3090,28 @@ overlayCanvas.addEventListener("keydown", function (event) {
     render();
     syncPositionSliders(cap);
     scheduleAutosave();
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  if (!selectedStickerId) return;
+  var t = event.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+      t.tagName === "SELECT" || t.isContentEditable)) return;
+  var sticker = stickerById(selectedStickerId);
+  if (!sticker) return;
+  var step = event.shiftKey ? 0.02 : 0.005;
+  var used = true;
+  if (event.key === "Delete" || event.key === "Backspace") {
+    deleteSticker(sticker.id);
+  } else if (event.key === "ArrowLeft") sticker.x = clamp(sticker.x - step, 0, 1);
+  else if (event.key === "ArrowRight") sticker.x = clamp(sticker.x + step, 0, 1);
+  else if (event.key === "ArrowUp") sticker.y = clamp(sticker.y - step, 0, 1);
+  else if (event.key === "ArrowDown") sticker.y = clamp(sticker.y + step, 0, 1);
+  else used = false;
+  if (used) {
+    event.preventDefault();
+    changed();
   }
 });
 
@@ -2924,7 +3412,7 @@ function normalizeCaption(raw) {
   cap.size = clamp(numOr(raw.size, 96), 16, 220);
   cap.color = /^#[0-9a-fA-F]{6}$/.test(raw.color || "") ? raw.color : "#ffffff";
   cap.outline = raw.outline !== false;
-  cap.outlineWidth = clamp(numOr(raw.outlineWidth, 11), 0, 40);
+  cap.outlineWidth = clamp(numOr(raw.outlineWidth, 8), 0, 40);
   cap.outlineColor = /^#[0-9a-fA-F]{6}$/.test(raw.outlineColor || "") ? raw.outlineColor : "#111111";
   cap.align = ["left", "center", "right"].indexOf(raw.align) >= 0 ? raw.align : "center";
   cap.font = fontById(raw.font).id;
@@ -3003,6 +3491,21 @@ function normalizeState(raw) {
       slotImages.push(sv);
     }
   }
+  var stickers = [];
+  if (Array.isArray(raw.stickers)) {
+    for (var ti = 0; ti < Math.min(raw.stickers.length, 60); ti++) {
+      var rs = raw.stickers[ti];
+      if (!rs || typeof rs !== "object" || !stickerTypeById(rs.type)) continue;
+      stickers.push({
+        id: typeof rs.id === "string" && rs.id ? rs.id : uid(),
+        type: rs.type,
+        x: clamp(numOr(rs.x, 0.5), 0, 1),
+        y: clamp(numOr(rs.y, 0.5), 0, 1),
+        size: clamp(numOr(rs.size, 175), 30, 640),
+        rotation: clamp(numOr(rs.rotation, 0), -180, 180)
+      });
+    }
+  }
   return {
     ratio: RATIOS[raw.ratio] ? raw.ratio : "1:1",
     fitMode: raw.fitMode === "fit" ? "fit" : "fill",
@@ -3012,6 +3515,7 @@ function normalizeState(raw) {
     styleTemplateId: koreanTemplateById(raw.styleTemplateId) ? raw.styleTemplateId : null,
     imageDataUrl: imageDataUrl,
     imageName: typeof raw.imageName === "string" ? raw.imageName.slice(0, 120) : "",
+    stickers: stickers,
     captions: captions
   };
 }
@@ -3073,6 +3577,8 @@ $("importJsonInput").addEventListener("change", function (event) {
     }
     state = next;
     selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  selectedStickerId = null;
+  renderStickerControls();
     syncToolbar();
     renderTemplateGrid();
     renderCaptionCards();
@@ -3090,6 +3596,8 @@ $("importJsonInput").addEventListener("change", function (event) {
 $("resetBtn").addEventListener("click", function () {
   state = defaultState();
   selectedCaptionId = state.captions[0].id;
+  selectedStickerId = null;
+  renderStickerControls();
   syncToolbar();
   renderTemplateGrid();
   renderCaptionCards();
@@ -3210,7 +3718,17 @@ function runExtremeTests() {
     for (var pi = 0; pi < ghostPixels.length; pi += 16) {
       if (ghostPixels[pi] !== exportPixels[pi]) ghostDiff++;
     }
-    var templatesOk = MEME_TEMPLATES.length === 12 && drakeCaps.length === 2 &&
+    var stickerRaw = defaultState();
+    stickerRaw.stickers = STICKER_TYPES.map(function (t, idx) {
+      return makeSticker(t.id, 0.12 + (idx % 4) * 0.25, 0.15 + Math.floor(idx / 4) * 0.25);
+    });
+    stickerRaw.stickers.push({ id: "bad", type: "없는스티커", x: 0.5, y: 0.5, size: 100, rotation: 0 });
+    var stickerNorm = normalizeState(JSON.parse(JSON.stringify(stickerRaw)));
+    drawSceneToCanvas(ctx, 1080, 1080, stickerNorm, null, { ghost: false, guides: false });
+    var stickersOk = STICKER_TYPES.length === 16 &&
+      stickerNorm.stickers.length === STICKER_TYPES.length &&
+      stickerNorm.stickers.every(function (x) { return !!stickerTypeById(x.type); });
+    var templatesOk = stickersOk && MEME_TEMPLATES.length === 12 && drakeCaps.length === 2 &&
       drakeCaps[0].x > 0.5 && drakeCaps[0].y < 0.5 && drakeCaps[1].y > 0.5 &&
       drakeCaps.every(function (c) { return c.text === "" && c.font === "impact" && !!c.placeholder; }) &&
       MEME_TEMPLATES.every(function (t) { return t.photoSlots && t.photoSlots.length >= 1; }) &&
@@ -3224,7 +3742,7 @@ function runExtremeTests() {
       breakingCaps[1].font === "pretendard" && breakingCaps[1].weight === 600 &&
       ghostDiff > 100;
     record("자막 24개 동시 렌더링", boxes9.length === 24 && templatesOk,
-      "자막을 많이 얹어도 렌더링이 끊기지 않고, 해외 밈 12종과 자막 틀 6종이 고정 대입되며, 옅은 예시 문구는 미리보기에만 보이고 저장용 렌더에는 들어가지 않습니다.");
+      "자막을 많이 얹어도 렌더링이 끊기지 않고, 해외 밈 12종과 자막 틀 6종이 고정 대입되며, 스티커 16종이 한 사진 위에 겹쳐 그려지고 잘못된 스티커 종류는 걸러지며, 옅은 예시 문구는 미리보기에만 보이고 저장용 렌더에는 들어가지 않습니다.");
   } catch (e) { record("자막 24개 동시 렌더링", false, String(e.message || e)); }
 
   try {
@@ -3250,7 +3768,7 @@ function runExtremeTests() {
     });
     var missing = normalizeCaption({ text: "좌표가 빠진 자막" });
     var defaultsOk = missing.x === 0.5 && missing.y === 0.5 &&
-      missing.size === 96 && missing.outlineWidth === 11;
+      missing.size === 96 && missing.outlineWidth === 8;
     record("잘못된 JSON과 손상된 base64 거부",
       rejected && rejected2 && rejected3 && corruptedRejected && defaultsOk,
       "깨진 파일과 외부 이미지 주소와 손상된 base64는 거부하고, 좌표가 빠진 자막은 가운데 기본값으로 불러옵니다.");
@@ -3352,6 +3870,8 @@ function restoreDraft() {
 }
 function init() {
   syncToolbar();
+  renderStickerPalette();
+  renderStickerControls();
   renderTemplateGrid();
   renderMyTemplates();
   renderCaptionCards();
@@ -3362,6 +3882,8 @@ function init() {
   loadStoredCustomFonts().then(ensureFonts).then(restoreDraft).then(function (restored) {
     return refreshCurrentImage().then(function () {
       selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  selectedStickerId = null;
+  renderStickerControls();
       syncToolbar();
       renderTemplateGrid();
       renderCaptionCards();
