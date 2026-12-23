@@ -59,7 +59,14 @@
   @media(max-width:899px){
     .stage{width:min(100%,calc(46dvh*var(--arw,1)/var(--arh,1)))}
     .stage-wrap{position:sticky;top:0;z-index:15;background:var(--bg);padding:6px 0 8px}
+    .stage-wrap:has(.quickbar:not(.hidden)) .stage{width:min(100%,calc(38dvh*var(--arw,1)/var(--arh,1)))}
     .stage-hint{display:none}
+    .panel{scroll-margin-top:calc(46dvh + 76px)}
+    .quickbar{gap:5px}
+    .quickbar .qlabel{display:none}
+    .quickbar button{padding:6px 9px;font-size:12.5px;min-height:36px}
+    .quickbar .sw{width:28px;height:28px;min-height:28px;padding:0;flex:none}
+    .quickbar .swatches{gap:5px;flex-wrap:nowrap}
   }
   .quickbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
   .quickbar .qlabel{font-size:12.5px;color:var(--sub);font-weight:700;margin-right:2px}
@@ -191,7 +198,7 @@
   <div class="layout">
     <div class="stage-wrap">
       <div class="stage" id="stage">
-        <canvas id="cv" width="1080" height="1080" aria-label="편집 캔버스"></canvas>
+        <canvas id="cv" width="1080" height="1080" tabindex="0" aria-label="편집 캔버스. 텍스트와 스티커를 눌러 고르고 끌어서 옮기실 수 있습니다. 방향키로 고른 요소를 조금씩 옮기실 수 있습니다."></canvas>
         <div class="rail" aria-label="빠른 도구">
           <button id="railPhoto" type="button" aria-label="사진 넣기">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
@@ -210,14 +217,15 @@
       <p class="stage-hint">텍스트와 스티커는 끌어서 옮기실 수 있습니다. 모서리를 끌면 크기가 바뀌고, 위쪽 분홍 동그라미를 끌면 회전합니다. 두 손가락으로 벌려도 크기와 회전이 바뀝니다. 사진이 있을 때 빈 곳을 끌면 사진 위치가 움직입니다.</p>
       <div class="quickbar hidden" id="quickBar" aria-label="선택한 요소 빠른 조정">
         <span class="qlabel" id="quickLabel">선택됨</span>
-        <button type="button" id="qRotL">왼쪽 15도</button>
-        <button type="button" id="qRotR">오른쪽 15도</button>
-        <button type="button" id="qRot0">회전 초기화</button>
+        <button type="button" id="qRotL" aria-label="왼쪽으로 15도 회전">왼쪽 15°</button>
+        <button type="button" id="qRotR" aria-label="오른쪽으로 15도 회전">오른쪽 15°</button>
+        <button type="button" id="qRot0" aria-label="회전 초기화">0°</button>
         <button type="button" id="qSmall">작게</button>
         <button type="button" id="qBig">크게</button>
         <button type="button" id="qSkewL">기울기 -</button>
         <button type="button" id="qSkewR">기울기 +</button>
         <span class="swatches hidden" id="quickColors" aria-label="스티커 색상 빠른 선택"></span>
+        <button type="button" id="qTintOff" class="hidden">배경 끄기</button>
         <button type="button" id="qDup">복제</button>
         <button type="button" id="qDel">삭제</button>
       </div>
@@ -374,6 +382,9 @@
             <span class="glabel">스티커 색상</span>
             <div class="swatches" id="stickerSwatches"></div>
             <p class="desc" id="stickerColorNote" style="margin:8px 0 0">도형 스티커는 색상이 바뀌고, 이모지 스티커는 고른 색상의 원형 배경이 깔립니다.</p>
+            <div class="row" style="margin-top:10px">
+              <button class="btn small hidden" id="stickerTintOff" type="button">원형 배경 끄기</button>
+            </div>
           </div>
           <div class="group row">
             <button class="btn small" id="dupSticker" type="button">복제</button>
@@ -618,13 +629,16 @@ function applyDesign(d){
 
 /* ---------- 기록 ---------- */
 function historySnapshot(){
-  return JSON.stringify({design:designSnapshot(),photoDataUrl:state.photoDataUrl});
+  /* 사진 원본 문자열은 복사하지 않고 참조만 보관합니다. 큰 사진에서도 기록이 메모리를 차지하지 않습니다. */
+  return {json:JSON.stringify(designSnapshot()),photo:state.photoDataUrl};
 }
-function restoreHistory(json){
-  var data=JSON.parse(json);
-  var design=data&&data.design?data.design:data;
+function sameSnapshot(a,b){
+  return !!a&&!!b&&a.json===b.json&&a.photo===b.photo;
+}
+function restoreHistory(snap){
+  var design=JSON.parse(snap.json);
   applyDesign(sanitizeDesign(design));
-  var url=data&&data.design?data.photoDataUrl:state.photoDataUrl;
+  var url=snap.photo;
   if(url!==state.photoDataUrl){
     if(url){loadPhotoFromDataUrl(url,"",true).catch(function(){})}
     else{state.photo=null;state.photoDataUrl=null;state.photoName="";$("removePhoto").classList.add("hidden");render()}
@@ -744,15 +758,14 @@ function drawScene(c,W,H,forExport){
     var dx=(W-dw)/2+state.photoX/100*W;
     var dy=(H-dh)/2+state.photoY/100*H;
     c.drawImage(state.photo,dx,dy,dw,dh);
-  }else if(!forExport){
+  }else if(!forExport&&!state.elements.length){
     c.save();
     c.strokeStyle="rgba(255,255,255,.45)";c.lineWidth=Math.max(2,W*0.003);
     c.setLineDash([W*0.018,W*0.014]);
     var m=W*0.045;
     roundRect(c,m,m,W-m*2,H-m*2,W*0.03);c.stroke();
     c.setLineDash([]);
-    if(state.elements.length){c.restore();}
-    else{
+    {
     c.fillStyle="rgba(255,255,255,.92)";
     c.textAlign="center";c.textBaseline="middle";
     c.font="700 "+(W*0.052)+"px "+fontFamily("Pretendard");
@@ -862,6 +875,8 @@ function syncQuickBar(){
   $("qSkewL").classList.toggle("hidden",!(el&&el.type==="text"));
   $("qSkewR").classList.toggle("hidden",!(el&&el.type==="text"));
   $("quickColors").classList.toggle("hidden",!(el&&el.type==="sticker"));
+  $("qTintOff").classList.toggle("hidden",!(el&&el.type==="sticker"&&!SHAPE_STICKERS[el.glyph]&&el.tint));
+  if(el&&el.type==="sticker")markSwatches($("quickColors"),el.color);
 }
 
 /* ---------- 토스트 ---------- */
@@ -874,12 +889,33 @@ function toast(msg,isErr){
 }
 
 /* ---------- 탭 ---------- */
-function showTab(name){
+function showTab(name,scroll){
   document.querySelectorAll(".section").forEach(function(s){s.classList.toggle("on",s.dataset.sec===name)});
-  document.querySelectorAll("#tabBar .tab").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
+  document.querySelectorAll("#tabBar .tab").forEach(function(b){
+    var on=b.dataset.tab===name;
+    b.classList.toggle("on",on);
+    if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");
+  });
+  if(scroll&&window.innerWidth<900){
+    var panel=$("panel");
+    var y=panel.getBoundingClientRect().top+window.scrollY;
+    var stickyH=document.querySelector(".stage-wrap").offsetHeight;
+    window.scrollTo({top:Math.max(0,y-stickyH-8),behavior:"smooth"});
+  }
+}
+function selectFirstElement(scroll){
+  var first=state.elements.filter(function(e){return e.type==="text"})[0]||state.elements[0];
+  if(first){
+    state.selectedId=first.id;
+    syncTextPanel();syncStickerPanel();render();
+    showTab(first.type==="text"?"text":"sticker",scroll);
+  }else{
+    syncTextPanel();syncStickerPanel();render();
+    showTab("edit",scroll);
+  }
 }
 $("tabBar").addEventListener("click",function(e){
-  var b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab);
+  var b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab,true);
 });
 
 /* ---------- 사진 ---------- */
@@ -899,6 +935,7 @@ function loadPhotoFromDataUrl(dataUrl,name,quiet){
 function handlePhotoFile(file){
   var v=validateImageFile(file);
   if(!v.ok){toast(v.reason,true);return}
+  if(file.size>30*1024*1024){toast("사진 파일이 30MB를 넘어 넣지 않았습니다. 지금 작업은 그대로 유지됩니다.",true);return}
   file.arrayBuffer().then(function(buf){
     var b=new Uint8Array(buf.slice(0,8));
     var isPng=b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47;
@@ -933,6 +970,12 @@ document.addEventListener("drop",function(e){
   var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
   if(f)handlePhotoFile(f);
 });
+document.addEventListener("paste",function(e){
+  var tag=(document.activeElement&&document.activeElement.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA")return;
+  var items=e.clipboardData&&e.clipboardData.files;
+  if(items&&items[0]){e.preventDefault();handlePhotoFile(items[0])}
+});
 
 /* ---------- 비율과 맞춤 ---------- */
 function setRatio(r){
@@ -946,15 +989,19 @@ $("ratioSeg").addEventListener("click",function(e){
 $("railRatio").addEventListener("click",function(){
   var order=["1:1","4:5","9:16"];
   setRatio(order[(order.indexOf(state.ratio)+1)%3]);
-  showTab("edit");
+  showTab("edit",true);
 });
 $("fitSeg").addEventListener("click",function(e){
   var b=e.target.closest("[data-fit]");if(!b||state.fit===b.dataset.fit)return;
   pushHistory();state.fit=b.dataset.fit;syncSegs();render();
 });
 function syncSegs(){
-  document.querySelectorAll("#ratioSeg [data-ratio]").forEach(function(b){b.classList.toggle("on",b.dataset.ratio===state.ratio)});
-  document.querySelectorAll("#fitSeg [data-fit]").forEach(function(b){b.classList.toggle("on",b.dataset.fit===state.fit)});
+  document.querySelectorAll("#ratioSeg [data-ratio]").forEach(function(b){
+    var on=b.dataset.ratio===state.ratio;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  document.querySelectorAll("#fitSeg [data-fit]").forEach(function(b){
+    var on=b.dataset.fit===state.fit;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
   $("photoZoom").value=state.photoZoom;$("photoX").value=state.photoX;$("photoY").value=state.photoY;
   $("photoZoomVal").textContent=state.photoZoom+"%";
   $("photoXVal").textContent=state.photoX;$("photoYVal").textContent=state.photoY;
@@ -1002,7 +1049,15 @@ function refreshFontSelect(){
   if(cur)sel.value=cur;
 }
 refreshFontSelect();
+function elementCapReached(extra){
+  if(state.elements.length+(extra||1)>200){
+    toast("요소가 200개에 닿아 더 추가하지 않았습니다. 필요 없는 요소를 지워 주세요.",true);
+    return true;
+  }
+  return false;
+}
 function addTextAt(x,y,guide){
+  if(elementCapReached(1))return null;
   pushHistory();
   var t=defaultText(x,y,guide);
   state.elements.push(t);state.selectedId=t.id;
@@ -1014,6 +1069,7 @@ $("addText").addEventListener("click",function(){addTextAt(0.5,0.5,"텍스트 �
 $("topText").addEventListener("click",function(){addTextAt(0.5,0.5,"텍스트 입력")});
 $("railText").addEventListener("click",function(){addTextAt(0.5,0.5,"텍스트 입력")});
 $("addTopBottom").addEventListener("click",function(){
+  if(elementCapReached(2))return;
   pushHistory();
   var top=defaultText(0.5,0.12,"위쪽 문구");
   var bottom=defaultText(0.5,0.88,"아래쪽 문구");
@@ -1056,7 +1112,9 @@ function syncTextPanel(){
   $("skewAmt").value=el.skew;$("skewVal").textContent=el.skew+"도";
   $("bgBoxToggle").checked=el.bgBox;
   $("boxOpacity").value=el.bgOpacity;$("boxOpacityVal").textContent=el.bgOpacity+"%";
-  document.querySelectorAll("#alignSeg [data-align]").forEach(function(b){b.classList.toggle("on",b.dataset.align===el.align)});
+  document.querySelectorAll("#alignSeg [data-align]").forEach(function(b){
+    var on=b.dataset.align===el.align;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
   markSwatches($("textSwatches"),el.color);
   markSwatches($("strokeSwatches"),el.strokeColor);
   markSwatches($("boxSwatches"),el.bgColor);
@@ -1122,7 +1180,7 @@ buildSwatches($("strokeSwatches"),"#111111",function(col){withText(function(el){
 buildSwatches($("boxSwatches"),"#111111",function(col){withText(function(el){el.bgColor=col});markSwatches($("boxSwatches"),col)},true,"배경 박스 색상");
 
 function duplicateSelected(){
-  var el=selected();if(!el)return;
+  var el=selected();if(!el||elementCapReached(1))return;
   pushHistory();
   var copy=JSON.parse(JSON.stringify(el));
   delete copy._box;
@@ -1190,6 +1248,7 @@ STICKERS.forEach(function(g){
   if(SHAPE_STICKERS[g]){b.style.color="#ffd60a";b.title="색상을 바꿀 수 있는 도형 스티커"}
   b.setAttribute("aria-label","스티커 "+g+" 붙이기"+(SHAPE_STICKERS[g]?", 색상 변경 가능":""));
   b.addEventListener("click",function(){
+    if(elementCapReached(1))return;
     pushHistory();
     var s=defaultSticker(g);
     s.x=0.32+Math.random()*0.36;s.y=0.32+Math.random()*0.36;
@@ -1225,7 +1284,16 @@ function syncStickerPanel(){
   $("stickerColorNote").textContent=isShape
     ?"지금 고른 도형 스티커에 색상이 바로 적용됩니다."
     :"지금 고른 이모지 스티커는 고른 색상의 원형 배경이 뒤에 깔립니다.";
+  $("stickerTintOff").classList.toggle("hidden",isShape||!el.tint);
 }
+function stickerTintOff(){
+  var el=selected();
+  if(!el||el.type!=="sticker"||!el.tint)return;
+  pushHistory();el.tint=false;syncStickerPanel();render();
+  toast("스티커 원형 배경을 껐습니다.");
+}
+$("stickerTintOff").addEventListener("click",stickerTintOff);
+$("qTintOff").addEventListener("click",stickerTintOff);
 $("stickerSize").addEventListener("input",function(){
   var el=selected();if(el&&el.type==="sticker"){el.size=Number(this.value);$("stickerSizeVal").textContent=this.value+"px";render()}
 });
@@ -1240,9 +1308,9 @@ $("dupSticker").addEventListener("click",duplicateSelected);
 $("delSticker").addEventListener("click",deleteSelected);
 $("frontSticker").addEventListener("click",function(){moveLayer(true)});
 $("backSticker").addEventListener("click",function(){moveLayer(false)});
-$("topSticker").addEventListener("click",function(){showTab("sticker")});
-$("railSticker").addEventListener("click",function(){showTab("sticker")});
-$("topTpl").addEventListener("click",function(){showTab("template")});
+$("topSticker").addEventListener("click",function(){showTab("sticker",true)});
+$("railSticker").addEventListener("click",function(){showTab("sticker",true)});
+$("topTpl").addEventListener("click",function(){showTab("template",true)});
 
 /* ---------- 캔버스 조작 ---------- */
 var pointers=new Map();
@@ -1308,6 +1376,7 @@ cv.addEventListener("pointerdown",function(e){
     state.selectedId=hit.id;
     drag={mode:"move",el:hit,start:p,snap:snap,ox:hit.x,oy:hit.y,moved:false,wasSelected:wasSelected,downAt:Date.now()};
     syncTextPanel();syncStickerPanel();render();
+    showTab(hit.type==="text"?"text":"sticker");
   }else if(state.photo){
     drag={mode:"photo",start:p,snap:snap,ox:state.photoX,oy:state.photoY,moved:false,downAt:Date.now()};
   }else{
@@ -1384,7 +1453,7 @@ function endPointer(e){
   if(wasDrag.el){
     syncTextPanel();syncStickerPanel();render();
     if(wasDrag.mode==="move"&&!wasDrag.moved){
-      showTab(wasDrag.el.type==="text"?"text":"sticker");
+      showTab(wasDrag.el.type==="text"?"text":"sticker",true);
       if(wasDrag.el.type==="text"&&wasDrag.wasSelected){
         setTimeout(function(){$("textInput").focus({preventScroll:true})},60);
       }
@@ -1401,7 +1470,7 @@ cv.addEventListener("wheel",function(e){
   if(wheelSnap===null)wheelSnap=historySnapshot();
   clearTimeout(wheelTimer);
   wheelTimer=setTimeout(function(){
-    if(wheelSnap!==null&&wheelSnap!==historySnapshot())pushHistory(wheelSnap);
+    if(wheelSnap!==null&&!sameSnapshot(wheelSnap,historySnapshot()))pushHistory(wheelSnap);
     wheelSnap=null;
   },600);
   var max=el.type==="text"?320:520,min=el.type==="text"?20:40;
@@ -1414,6 +1483,17 @@ document.addEventListener("keydown",function(e){
   if((e.key==="Delete"||e.key==="Backspace")&&selected()){e.preventDefault();deleteSelected()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$("undoBtn").click()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"&&selected()){e.preventDefault();duplicateSelected()}
+  var el=selected();
+  if(el&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)>=0){
+    e.preventDefault();
+    var step=(e.shiftKey?0.02:0.005);
+    if(!e.repeat)pushHistory();
+    if(e.key==="ArrowLeft")el.x=clamp(el.x-step,0,1);
+    if(e.key==="ArrowRight")el.x=clamp(el.x+step,0,1);
+    if(e.key==="ArrowUp")el.y=clamp(el.y-step,0,1);
+    if(e.key==="ArrowDown")el.y=clamp(el.y+step,0,1);
+    render();
+  }
 });
 
 /* ---------- 다운로드 ---------- */
@@ -1520,9 +1600,7 @@ function renderBuiltin(){
     b.addEventListener("click",function(){
       pushHistory();
       applyDesign(sanitizeDesign(t.design()));
-      var first=state.elements[0];
-      if(first){state.selectedId=first.id;syncTextPanel();render()}
-      showTab("text");
+      selectFirstElement(true);
       toast("템플릿 "+t.name+"을 적용했습니다. 문구를 입력해 주세요.");
     });
     row.appendChild(b);box.appendChild(row);
@@ -1535,9 +1613,14 @@ function loadMyTemplates(){
     if(!raw)return [];
     var arr=JSON.parse(raw);
     if(!Array.isArray(arr))return [];
-    return arr.filter(function(t){return t&&typeof t.name==="string"&&t.design}).map(function(t){
-      return {id:t.id||uid(),name:t.name.slice(0,40),savedAt:t.savedAt||"",design:sanitizeDesign(t.design)};
+    var out=[];
+    arr.forEach(function(t){
+      if(!t||typeof t.name!=="string"||!t.design)return;
+      try{
+        out.push({id:t.id||uid(),name:t.name.slice(0,40),savedAt:t.savedAt||"",design:sanitizeDesign(t.design)});
+      }catch(e){/* 깨진 템플릿 하나 때문에 나머지가 사라지지 않게 건너뜁니다. */}
     });
+    return out;
   }catch(e){return []}
 }
 function saveMyTemplates(list){
@@ -1559,11 +1642,15 @@ function renderMyTemplates(){
       var b=document.createElement("button");
       b.type="button";b.className="btn small "+cls;b.textContent=label;
       b.addEventListener("click",fn);row.appendChild(b);
+      return b;
     }
     mkBtn("적용","grad",function(){
       pushHistory();
-      applyDesign(sanitizeDesign(JSON.parse(JSON.stringify(t.design))));
-      showTab("text");
+      var design=sanitizeDesign(JSON.parse(JSON.stringify(t.design)));
+      /* 사진은 템플릿에 없으므로 지금 사진의 확대와 위치는 그대로 둡니다. */
+      design.photoZoom=state.photoZoom;design.photoX=state.photoX;design.photoY=state.photoY;
+      applyDesign(design);
+      selectFirstElement(true);
       toast("템플릿 "+t.name+"을 적용했습니다.");
     });
     mkBtn("덮어쓰기","",function(){
@@ -1574,7 +1661,13 @@ function renderMyTemplates(){
       });
       if(saveMyTemplates(all)){renderMyTemplates();toast("템플릿을 지금 틀로 덮어썼습니다.")}
     });
-    mkBtn("삭제","danger",function(){
+    var delBtn=mkBtn("삭제","danger",function(){
+      if(delBtn.dataset.armed!=="1"){
+        delBtn.dataset.armed="1";delBtn.textContent="정말 삭제";
+        setTimeout(function(){delBtn.dataset.armed="";delBtn.textContent="삭제"},3000);
+        toast("한 번 더 누르시면 템플릿 "+t.name+"이 삭제됩니다.");
+        return;
+      }
       var all=loadMyTemplates().filter(function(x){return x.id!==t.id});
       if(saveMyTemplates(all)){renderMyTemplates();toast("템플릿을 삭제했습니다.")}
     });
@@ -1589,10 +1682,18 @@ $("saveTpl").addEventListener("click",function(){
   var name=$("tplName").value.trim();
   if(!name){toast("템플릿 이름을 입력해 주세요.",true);$("tplName").focus();return}
   var list=loadMyTemplates();
-  list.unshift({id:uid(),name:name,savedAt:todayLabel(),design:designSnapshot()});
+  var same=list.filter(function(t){return t.name===name})[0];
+  if(same){
+    list=list.map(function(t){
+      return t.id===same.id?{id:t.id,name:name,savedAt:todayLabel(),design:designSnapshot()}:t;
+    });
+  }else{
+    list.unshift({id:uid(),name:name,savedAt:todayLabel(),design:designSnapshot()});
+  }
   if(saveMyTemplates(list)){
     $("tplName").value="";renderMyTemplates();
-    toast("템플릿 "+name+"을 저장했습니다. 새로고침해도 남아 있습니다.");
+    toast(same?"같은 이름의 템플릿을 지금 틀로 덮어썼습니다."
+              :"템플릿 "+name+"을 저장했습니다. 새로고침해도 남아 있습니다.");
   }
 });
 renderBuiltin();renderMyTemplates();
@@ -1631,22 +1732,33 @@ $("jsonInput").addEventListener("change",function(){
     var parsed;
     try{parsed=parseDesignJSON(text)}
     catch(e){toast(e.message+" 지금 작업은 그대로 유지됩니다.",true);return}
-    pushHistory();
-    applyDesign(parsed.design);
-    if(parsed.kind==="edit"){
-      if(parsed.imageDataUrl){
-        loadPhotoFromDataUrl(parsed.imageDataUrl,"",true).then(function(){
-          toast("편집용 JSON을 복원했습니다. 사진까지 되돌아왔습니다.");
-        }).catch(function(e){toast(e.message,true)});
-      }else{
-        state.photo=null;state.photoDataUrl=null;
-        $("removePhoto").classList.add("hidden");render();
-        toast("편집용 JSON을 복원했습니다. 사진은 들어 있지 않았습니다.");
-      }
-    }else{
-      toast("공유용 JSON을 적용했습니다. 지금 사진은 그대로 유지됩니다.");
+    var preload=Promise.resolve(null);
+    if(parsed.kind==="edit"&&parsed.imageDataUrl){
+      preload=new Promise(function(resolve,reject){
+        var img=new Image();
+        img.onload=function(){resolve(img)};
+        img.onerror=function(){reject(new Error("편집용 JSON 안의 사진이 깨져 있어 가져오지 않았습니다."))};
+        img.src=parsed.imageDataUrl;
+      });
     }
-    showTab("text");
+    preload.then(function(img){
+      pushHistory();
+      applyDesign(parsed.design);
+      if(parsed.kind==="edit"){
+        if(img){
+          state.photo=img;state.photoDataUrl=parsed.imageDataUrl;state.photoName="";
+          $("removePhoto").classList.remove("hidden");render();
+          toast("편집용 JSON을 복원했습니다. 사진까지 되돌아왔습니다.");
+        }else{
+          state.photo=null;state.photoDataUrl=null;state.photoName="";
+          $("removePhoto").classList.add("hidden");render();
+          toast("편집용 JSON을 복원했습니다. 사진은 들어 있지 않았습니다.");
+        }
+      }else{
+        toast("공유용 JSON을 적용했습니다. 지금 사진은 그대로 유지됩니다.");
+      }
+      selectFirstElement(true);
+    }).catch(function(e){toast(e.message+" 지금 작업은 그대로 유지됩니다.",true)});
   }).catch(function(){toast("파일을 읽지 못했습니다. 다시 시도해 주세요.",true)});
 });
 
@@ -1739,7 +1851,9 @@ function runChecks(){
     assert(url.indexOf("data:image/jpeg")===0,"JPEG 생성이 되지 않았습니다.");
     var png=exportDataUrl("png",0.25);
     assert(png.indexOf("data:image/png")===0,"PNG 생성이 되지 않았습니다.");
-    return "캔버스에서 새로 그려 저장하므로 EXIF와 위치 정보가 들어가지 않습니다.";
+    assert(RATIOS["1:1"].join("x")==="1080x1080"&&RATIOS["4:5"].join("x")==="1080x1350"&&
+      RATIOS["9:16"].join("x")==="1080x1920","비율별 다운로드 크기가 올바르지 않습니다.");
+    return "미리보기와 같은 1080x1080, 1080x1350, 1080x1920 크기로 저장되고, 캔버스에서 새로 그려 EXIF와 위치 정보가 들어가지 않습니다.";
   });
   var list=$("testList");list.innerHTML="";
   var pass=0;
@@ -1770,7 +1884,7 @@ $("runChecks").addEventListener("click",function(){
   var pending=null;
   function capture(){if(pending===null)pending=historySnapshot()}
   function commit(){
-    if(pending!==null&&pending!==historySnapshot())pushHistory(pending);
+    if(pending!==null&&!sameSnapshot(pending,historySnapshot()))pushHistory(pending);
     pending=null;
   }
   document.querySelectorAll("#panel input,#panel select,#panel textarea").forEach(function(el){
