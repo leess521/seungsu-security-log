@@ -23,6 +23,8 @@
   body{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  canvas#cv:focus{outline:none}
+  canvas#cv:focus-visible{outline:3px solid var(--accent2);outline-offset:-3px}
   svg{display:block}
   .app{max-width:1180px;margin:0 auto;padding:10px 14px 20px}
 
@@ -51,6 +53,7 @@
   @media(min-width:900px){
     .layout{grid-template-columns:minmax(0,540px) minmax(0,1fr);align-items:start}
     .stage-wrap{position:sticky;top:12px}
+    .stage-wrap:has(.quickbar:not(.hidden)) .stage{width:min(100%,calc((100dvh - 345px)*var(--arw,1)/var(--arh,1)),520px)}
   }
 
   /* 캔버스 무대 */
@@ -210,10 +213,39 @@
     </button>
   </header>
 
+  <nav class="bottombar" aria-label="하단 도구">
+    <div class="inner" id="tabBar">
+      <button class="tab on" type="button" data-tab="edit">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>
+        <span>편집</span>
+      </button>
+      <button class="tab" type="button" data-tab="text">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>
+        <span>텍스트</span>
+      </button>
+      <button class="tab" type="button" data-tab="sticker">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.8 1.2 2 1.8 3.5 1.8s2.7-.6 3.5-1.8"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg>
+        <span>스티커</span>
+      </button>
+      <button class="tab" type="button" data-tab="template">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span>템플릿</span>
+      </button>
+      <button class="tab" type="button" data-tab="file">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+        <span>파일</span>
+      </button>
+      <button class="tab" type="button" data-tab="check">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
+        <span>검사</span>
+      </button>
+    </div>
+  </nav>
+
   <div class="layout">
     <div class="stage-wrap">
       <div class="stage" id="stage">
-        <canvas id="cv" width="1080" height="1080" tabindex="0" aria-label="편집 캔버스. 텍스트와 스티커를 눌러 고르고 끌어서 옮기실 수 있습니다. 방향키로 고른 요소를 조금씩 옮기실 수 있습니다."></canvas>
+        <canvas id="cv" width="1080" height="1080" tabindex="0" aria-label="편집 캔버스. 텍스트와 스티커를 눌러 고르고 끌어서 옮기실 수 있습니다. 방향키로 고른 요소를 조금씩 옮기고, Delete로 지우고, Ctrl+C와 Ctrl+V로 복사해 붙여넣고, Esc로 선택을 해제하실 수 있습니다."></canvas>
         <div class="rail" aria-label="빠른 도구">
           <button id="railPhoto" type="button" aria-label="사진 넣기">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>사진 넣기
@@ -229,7 +261,7 @@
           </button>
         </div>
       </div>
-      <p class="stage-hint">텍스트와 스티커는 끌어서 옮기실 수 있습니다. 모서리를 끌면 크기가 바뀌고, 위쪽 분홍 동그라미를 끌면 회전합니다. 두 손가락으로 벌려도 크기와 회전이 바뀝니다. 사진이 있을 때 빈 곳을 끌면 사진 위치가 움직입니다.</p>
+      <p class="stage-hint">텍스트와 스티커는 끌어서 옮기실 수 있습니다. 모서리를 끌면 크기가 바뀌고, 위쪽 분홍 동그라미를 끌면 회전합니다. 키보드 방향키로 고른 요소를 조금씩 옮기고, Shift와 방향키로 크게 옮기며, Delete로 지우고, Ctrl+C와 Ctrl+V로 복사해 붙여넣고, Ctrl+Z로 되돌리고, Esc로 선택을 해제하실 수 있습니다. 문구 입력 중에는 이 단축키가 입력 칸 안에서만 동작하고, Esc를 누르면 입력 칸에서 빠져나옵니다.</p>
       <div class="quickbar hidden" id="quickBar" aria-label="선택한 요소 빠른 조정">
         <span class="qlabel" id="quickLabel">선택됨</span>
         <button type="button" id="qRotL" aria-label="왼쪽으로 15도 회전">왼쪽 15°</button>
@@ -484,34 +516,7 @@
   </div>
 </div>
 
-<nav class="bottombar" aria-label="하단 도구">
-  <div class="inner" id="tabBar">
-    <button class="tab on" type="button" data-tab="edit">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>
-      <span>편집</span>
-    </button>
-    <button class="tab" type="button" data-tab="text">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>
-      <span>텍스트</span>
-    </button>
-    <button class="tab" type="button" data-tab="sticker">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.8 1.2 2 1.8 3.5 1.8s2.7-.6 3.5-1.8"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg>
-      <span>스티커</span>
-    </button>
-    <button class="tab" type="button" data-tab="template">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-      <span>템플릿</span>
-    </button>
-    <button class="tab" type="button" data-tab="file">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
-      <span>파일</span>
-    </button>
-    <button class="tab" type="button" data-tab="check">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
-      <span>검사</span>
-    </button>
-  </div>
-</nav>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="photoInput" accept="image/png,image/jpeg,.png,.jpg,.jpeg" class="hidden">
@@ -559,6 +564,7 @@ var state={
   elements:[],selectedId:null
 };
 var undoStack=[],redoStack=[];
+var elementClipboard=null,suppressImagePasteUntil=0;
 
 var cv=$("cv"),ctx=cv.getContext("2d");
 function dims(){return RATIOS[state.ratio]}
@@ -660,7 +666,11 @@ function sameSnapshot(a,b){
 }
 function restoreHistory(snap){
   var design=JSON.parse(snap.json);
+  var keepId=state.selectedId;
   applyDesign(sanitizeDesign(design));
+  if(keepId&&state.elements.some(function(e){return e.id===keepId})){
+    state.selectedId=keepId;syncTextPanel();syncStickerPanel();render();
+  }
   var url=snap.photo;
   if(url!==state.photoDataUrl){
     if(url){loadPhotoFromDataUrl(url,"",true).catch(function(){})}
@@ -1042,8 +1052,9 @@ document.addEventListener("drop",function(e){
   if(f)handlePhotoFile(f);
 });
 document.addEventListener("paste",function(e){
+  if(Date.now()<suppressImagePasteUntil)return;
   var tag=(document.activeElement&&document.activeElement.tagName)||"";
-  if(tag==="INPUT"||tag==="TEXTAREA")return;
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   var items=e.clipboardData&&e.clipboardData.files;
   if(items&&items[0]){e.preventDefault();handlePhotoFile(items[0])}
 });
@@ -1127,6 +1138,14 @@ function elementCapReached(extra){
   }
   return false;
 }
+function focusTextInputSoon(){
+  /* 기다리는 동안 다른 곳을 누르셨으면 그 초점을 빼앗지 않습니다. */
+  var from=document.activeElement;
+  setTimeout(function(){
+    var now=document.activeElement;
+    if(now===from||now===document.body)$("textInput").focus({preventScroll:true});
+  },420);
+}
 function addTextAt(x,y,guide){
   if(elementCapReached(1))return null;
   pushHistory();
@@ -1134,7 +1153,7 @@ function addTextAt(x,y,guide){
   state.elements.push(t);state.selectedId=t.id;
   showTab("text");syncTextPanel();render();
   setTimeout(function(){scrollToEditor("text")},60);
-  setTimeout(function(){$("textInput").focus({preventScroll:true})},420);
+  focusTextInputSoon();
   return t;
 }
 $("addText").addEventListener("click",function(){addTextAt(0.5,0.5,"텍스트 입력")});
@@ -1148,7 +1167,7 @@ $("addTopBottom").addEventListener("click",function(){
   state.elements.push(top,bottom);state.selectedId=top.id;
   showTab("text");syncTextPanel();render();
   setTimeout(function(){scrollToEditor("text")},60);
-  setTimeout(function(){$("textInput").focus({preventScroll:true})},420);
+  focusTextInputSoon();
   toast("위아래 텍스트 틀을 만들었습니다. 문구를 입력해 주세요.");
 });
 function syncTextPanel(){
@@ -1266,7 +1285,9 @@ function deleteSelected(){
   var el=selected();if(!el)return;
   pushHistory();
   state.elements=state.elements.filter(function(e){return e.id!==el.id});
-  state.selectedId=null;syncTextPanel();syncStickerPanel();render();toast("삭제했습니다. 잘못 누르셨으면 되돌리기로 복구하실 수 있습니다.");
+  state.selectedId=null;syncTextPanel();syncStickerPanel();render();
+  try{cv.focus({preventScroll:true})}catch(err){}
+  toast("삭제했습니다. 잘못 누르셨으면 되돌리기로 복구하실 수 있습니다.");
 }
 function moveLayer(toFront){
   var el=selected();if(!el)return;
@@ -1423,6 +1444,7 @@ function hitElements(p){
 }
 function hitElement(p){return hitElements(p)[0]||null}
 cv.addEventListener("pointerdown",function(e){
+  try{cv.focus({preventScroll:true})}catch(err){}
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   var p=canvasPoint(e);
   pointers.set(e.pointerId,p);
@@ -1540,7 +1562,7 @@ function endPointer(e){
         showTab(wasDrag.el.type==="text"?"text":"sticker");
         setTimeout(function(){scrollToEditor(wasDrag.el.type)},60);
         if(wasDrag.el.type==="text"&&wasDrag.wasSelected){
-          setTimeout(function(){$("textInput").focus({preventScroll:true})},420);
+          focusTextInputSoon();
         }
       }
     }
@@ -1563,16 +1585,72 @@ cv.addEventListener("wheel",function(e){
   el.size=clamp(el.size*(e.deltaY<0?1.06:0.94),min,max);
   syncTextPanel();syncStickerPanel();render();
 },{passive:false});
+function copySelected(cut){
+  var el=selected();if(!el)return false;
+  var copy=JSON.parse(JSON.stringify(el));
+  delete copy._box;delete copy._rotSide;
+  elementClipboard=copy;
+  if(cut){deleteSelected();toast("잘라냈습니다. Ctrl+V로 붙여넣으실 수 있습니다.")}
+  else toast("복사했습니다. Ctrl+V로 붙여넣으실 수 있습니다.");
+  return true;
+}
+function pasteClipboard(){
+  if(!elementClipboard||elementCapReached(1))return false;
+  pushHistory();
+  var copy=JSON.parse(JSON.stringify(elementClipboard));
+  copy.id=uid();
+  copy.x=clamp(copy.x+0.04,0,1);copy.y=clamp(copy.y+0.04,0,1);
+  /* 다음 붙여넣기가 같은 자리에서 겹치지 않게 복사본 위치를 조금씩 옮깁니다. */
+  elementClipboard.x=copy.x;elementClipboard.y=copy.y;
+  state.elements.push(copy);state.selectedId=copy.id;
+  syncTextPanel();syncStickerPanel();render();
+  showTab(copy.type==="text"?"text":"sticker");
+  toast("붙여넣었습니다.");
+  return true;
+}
 document.addEventListener("keydown",function(e){
-  var tag=(document.activeElement&&document.activeElement.tagName)||"";
-  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
-  if((e.key==="Delete"||e.key==="Backspace")&&selected()){e.preventDefault();deleteSelected()}
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$("undoBtn").click()}
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"&&selected()){e.preventDefault();duplicateSelected()}
-  var el=selected();
-  if(el&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)>=0){
+  if(e.isComposing)return;
+  var ae=document.activeElement;
+  var tag=(ae&&ae.tagName)||"";
+  var typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(ae&&ae.isContentEditable);
+  var mod=e.ctrlKey||e.metaKey;
+  var key=String(e.key||"").toLowerCase();
+  if(typing){
+    /* 입력 중에는 방향키와 삭제 키와 복사 단축키가 입력 칸 안에서만 동작합니다. */
+    if(e.key==="Escape"&&tag!=="SELECT"){
+      e.preventDefault();ae.blur();cv.focus({preventScroll:true});
+      toast("입력 칸에서 빠져나왔습니다. 방향키로 요소를 옮기실 수 있습니다.");
+    }
+    return;
+  }
+  if(mod&&key==="z"){
     e.preventDefault();
-    var step=(e.shiftKey?0.02:0.005);
+    if(e.shiftKey)$("redoBtn").click();else $("undoBtn").click();
+    return;
+  }
+  if(mod&&key==="y"){e.preventDefault();$("redoBtn").click();return}
+  if(mod&&key==="c"&&selected()){e.preventDefault();copySelected(false);return}
+  if(mod&&key==="x"&&selected()){e.preventDefault();copySelected(true);return}
+  if(mod&&key==="v"&&elementClipboard){
+    e.preventDefault();
+    /* 같은 붙여넣기 동작으로 사진 붙여넣기가 함께 실행되지 않게 막습니다. */
+    suppressImagePasteUntil=Date.now()+600;
+    pasteClipboard();return;
+  }
+  if(mod&&key==="d"&&selected()){e.preventDefault();duplicateSelected();return}
+  if(e.key==="Escape"&&selected()){
+    e.preventDefault();
+    state.selectedId=null;syncTextPanel();syncStickerPanel();render();
+    toast("선택을 해제했습니다.");
+    return;
+  }
+  if(!mod&&(e.key==="Delete"||e.key==="Backspace")&&selected()){
+    e.preventDefault();deleteSelected();return;
+  }
+  var el=selected();
+  if(el&&!mod&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)>=0){
+    e.preventDefault();
+    var step=e.shiftKey?0.02:(e.altKey?0.001:0.005);
     if(!e.repeat)pushHistory();
     if(e.key==="ArrowLeft")el.x=clamp(el.x-step,0,1);
     if(e.key==="ArrowRight")el.x=clamp(el.x+step,0,1);
