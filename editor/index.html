@@ -59,19 +59,25 @@
   /* 캔버스 무대 */
   .stage-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
   .stage{position:relative;width:min(100%,calc((100dvh - 250px)*var(--arw,1)/var(--arh,1)),520px);
-    min-width:min(100%,280px);border-radius:20px;overflow:hidden;background:#111;
+    min-width:min(100%,190px);border-radius:20px;overflow:hidden;background:#111;
     box-shadow:0 18px 50px rgba(0,0,0,.55);border:1px solid var(--line)}
   @media(max-width:899px){
-    .stage{width:min(100%,calc(43dvh*var(--arw,1)/var(--arh,1)))}
+    .stage{width:min(100%,calc(48dvh*var(--arw,1)/var(--arh,1)))}
     .stage-wrap{position:sticky;top:0;z-index:15;background:var(--bg);padding:6px 0 8px}
-    .stage-wrap:has(.quickbar:not(.hidden)) .stage{width:min(100%,calc(35dvh*var(--arw,1)/var(--arh,1)))}
+    .stage-wrap:has(.quickbar:not(.hidden)) .stage{width:min(100%,calc(40dvh*var(--arw,1)/var(--arh,1)))}
     .stage-hint{display:none}
-    .panel{scroll-margin-top:calc(43dvh + 120px)}
+    .panel{scroll-margin-top:calc(48dvh + 120px)}
     .quickbar{gap:5px}
     .quickbar .qlabel{display:none}
     .quickbar button{padding:6px 9px;font-size:12.5px;min-height:36px}
     .quickbar .sw{width:28px;height:28px;min-height:28px;padding:0;flex:none}
     .quickbar .swatches{gap:5px;flex-wrap:nowrap}
+  }
+  @media(max-width:400px){
+    .tool{min-width:40px}
+    .tool span{font-size:10px}
+    .quickbar .sw{width:24px;height:24px;min-height:24px}
+    .quickbar .swatches{gap:4px}
   }
   .quickbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
   .quickbar .qlabel{font-size:12.5px;color:var(--sub);font-weight:700;margin-right:2px}
@@ -453,7 +459,7 @@
       <!-- 스티커 -->
       <section class="section" data-sec="sticker" aria-label="스티커">
         <h2>스티커</h2>
-        <p class="desc">한 사진에 여러 개를 붙이실 수 있습니다. 붙인 스티커는 끌어서 옮기고 모서리를 끌어 크기를 바꾸실 수 있습니다. 노란 도형 스티커는 색상을 바꿀 수 있고, 겹쳐서 고르기 어려우면 캔버스 아래 겹친 요소 고르기 버튼을 눌러 주세요.</p>
+        <p class="desc">한 사진에 여러 개를 붙이실 수 있습니다. 붙인 스티커는 끌어서 옮기고 모서리를 끌어 크기를 바꾸고, 회전과 기울기도 조절하실 수 있습니다. 노란 도형 스티커는 색상을 바꿀 수 있고, 겹쳐서 고르기 어려우면 캔버스 아래 겹친 요소 고르기 버튼을 눌러 주세요.</p>
         <div class="group">
           <div class="sticker-grid" id="stickerGrid"></div>
         </div>
@@ -467,6 +473,8 @@
             <input type="range" id="stickerSize" min="40" max="520" step="2">
             <label for="stickerRotate">회전 <span class="val" id="stickerRotateVal"></span></label>
             <input type="range" id="stickerRotate" min="-180" max="180" step="1">
+            <label for="stickerSkew">기울기 <span class="val" id="stickerSkewVal"></span></label>
+            <input type="range" id="stickerSkew" min="-30" max="30" step="1">
           </div>
           <div class="group">
             <span class="glabel">스티커 색상</span>
@@ -591,7 +599,7 @@ function defaultText(x,y,guide){
     shadow:8,skew:0,rotation:0,bgBox:false,bgColor:"#111111",bgOpacity:70};
 }
 function defaultSticker(glyph){
-  return {id:uid(),type:"sticker",glyph:glyph,x:0.5,y:0.5,size:170,rotation:0,color:"#ffd60a",tint:false};
+  return {id:uid(),type:"sticker",glyph:glyph,x:0.5,y:0.5,size:170,rotation:0,skew:0,color:"#ffd60a",tint:false};
 }
 
 var state={
@@ -642,7 +650,7 @@ function sanitizeElement(raw){
     var s=defaultSticker(Array.from(String(raw.glyph||"★")).slice(0,8).join(""));
     s.id=typeof raw.id==="string"&&raw.id?raw.id:uid();
     s.x=clamp(raw.x,0,1); s.y=clamp(raw.y,0,1);
-    s.size=clamp(raw.size,40,520); s.rotation=clamp(raw.rotation,-180,180);
+    s.size=clamp(raw.size,40,520); s.rotation=clamp(raw.rotation,-180,180); s.skew=clamp(raw.skew||0,-30,30);
     s.color=/^#[0-9a-fA-F]{6}$/.test(raw.color||"")?raw.color:"#ffd60a"; s.tint=!!raw.tint;
     return s;
   }
@@ -683,7 +691,7 @@ function parseDesignJSON(text){
   return {kind:data.kind,design:design,imageDataUrl:imageDataUrl};
 }
 function designSnapshot(){
-  return {ratio:state.ratio,fit:state.fit,bg:state.bg,bgStyle:state.bgStyle,bgStyle:state.bgStyle,photoZoom:state.photoZoom,
+  return {ratio:state.ratio,fit:state.fit,bg:state.bg,bgStyle:state.bgStyle,photoZoom:state.photoZoom,
     photoX:state.photoX,photoY:state.photoY,
     elements:state.elements.map(function(e){var c=JSON.parse(JSON.stringify(e));delete c._box;delete c._rotSide;return c})};
 }
@@ -944,8 +952,10 @@ function drawScene(c,W,H,forExport){
         });
       }
     }else{
+      if(el.skew) c.transform(1,0,-Math.tan(el.skew*Math.PI/180),1,0,0);
       var ss=el.size*(W/1080);
-      el._box={x:cx-ss/2,y:cy-ss/2,w:ss,h:ss,cx:cx,cy:cy};
+      var shearS=Math.abs(Math.tan((el.skew||0)*Math.PI/180))*ss;
+      el._box={x:cx-(ss+shearS)/2,y:cy-ss/2,w:ss+shearS,h:ss,cx:cx,cy:cy};
       if(SHAPE_STICKERS[el.glyph]){
         drawShapeSticker(c,el.glyph,ss,el.color);
       }else{
@@ -998,9 +1008,9 @@ function syncQuickBar(){
   var el=selected();
   $("quickBar").classList.toggle("hidden",!el);
   if(el)$("quickLabel").textContent=(el.type==="text"?"텍스트":"스티커")+" "+Math.round(el.rotation||0)+"도"+
-    (el.type==="text"&&el.skew?" 기울기 "+el.skew+"도":"");
-  $("qSkewL").classList.toggle("hidden",!(el&&el.type==="text"));
-  $("qSkewR").classList.toggle("hidden",!(el&&el.type==="text"));
+    (el.skew?" 기울기 "+el.skew+"도":"");
+  $("qSkewL").classList.toggle("hidden",!el);
+  $("qSkewR").classList.toggle("hidden",!el);
   $("quickColors").classList.toggle("hidden",!(el&&el.type==="sticker"));
   $("qTintOff").classList.toggle("hidden",!(el&&el.type==="sticker"&&!SHAPE_STICKERS[el.glyph]&&el.tint));
   $("qCycle").classList.toggle("hidden",!(el&&overlappingElements(el).length>1));
@@ -1422,17 +1432,17 @@ $("qRot0").addEventListener("click",function(){rotateSelected(null)});
 $("qSmall").addEventListener("click",function(){resizeSelected(0.85)});
 $("qBig").addEventListener("click",function(){resizeSelected(1.18)});
 function skewSelected(delta){
-  var el=selected();if(!el||el.type!=="text")return;
+  var el=selected();if(!el)return;
   pushHistory();
   el.skew=clamp((el.skew||0)+delta,-30,30);
-  syncTextPanel();render();
+  syncTextPanel();syncStickerPanel();render();
   toast("기울기 "+el.skew+"도");
 }
 $("qSkewL").addEventListener("click",function(){skewSelected(-5)});
 $("qSkewR").addEventListener("click",function(){skewSelected(5)});
 buildSwatches($("quickColors"),"#ffd60a",function(col){
   var el=selected();
-  if(el&&el.type==="sticker"){pushHistory();el.color=col;el.tint=true;syncStickerPanel();render()}
+  if(el&&el.type==="sticker"){pushHistory();el.color=col;if(!SHAPE_STICKERS[el.glyph])el.tint=true;syncStickerPanel();render()}
 },false,"빠른 스티커 색상");
 $("qDup").addEventListener("click",duplicateSelected);
 $("qDel").addEventListener("click",deleteSelected);
@@ -1476,6 +1486,7 @@ function syncStickerPanel(){
   if(!isSt)return;
   $("stickerSize").value=el.size;$("stickerSizeVal").textContent=Math.round(el.size)+"px";
   $("stickerRotate").value=el.rotation;$("stickerRotateVal").textContent=Math.round(el.rotation)+"도";
+  $("stickerSkew").value=el.skew||0;$("stickerSkewVal").textContent=(el.skew||0)+"도";
   markSwatches($("stickerSwatches"),el.color);
   var isShape=!!SHAPE_STICKERS[el.glyph];
   $("stickerSwatches").classList.remove("disabled");
@@ -1498,8 +1509,11 @@ $("stickerSize").addEventListener("input",function(){
 $("stickerRotate").addEventListener("input",function(){
   var el=selected();if(el&&el.type==="sticker"){el.rotation=Number(this.value);$("stickerRotateVal").textContent=this.value+"도";render()}
 });
+$("stickerSkew").addEventListener("input",function(){
+  var el=selected();if(el&&el.type==="sticker"){el.skew=Number(this.value);$("stickerSkewVal").textContent=this.value+"도";render()}
+});
 buildSwatches($("stickerSwatches"),"#ffd60a",function(col){
-  var el=selected();if(el&&el.type==="sticker"){el.color=col;el.tint=true;render()}
+  var el=selected();if(el&&el.type==="sticker"){el.color=col;if(!SHAPE_STICKERS[el.glyph])el.tint=true;render()}
   markSwatches($("stickerSwatches"),col);
 },true,"스티커 색상");
 $("dupSticker").addEventListener("click",duplicateSelected);
@@ -2260,7 +2274,7 @@ $("runChecks").addEventListener("click",function(){
   var labels={photoZoom:"사진 확대",photoX:"사진 가로 위치",photoY:"사진 세로 위치",
     textSize:"글자 크기",textWidth:"줄 너비",textRotate:"텍스트 회전",skewAmt:"텍스트 기울기",
     strokeWidth:"외곽선 두께",shadowAmt:"그림자",boxOpacity:"배경 박스 진하기",
-    bgBoxToggle:"배경 박스 켜기",stickerSize:"스티커 크기",stickerRotate:"스티커 회전"};
+    bgBoxToggle:"배경 박스 켜기",stickerSize:"스티커 크기",stickerRotate:"스티커 회전",stickerSkew:"스티커 기울기"};
   Object.keys(labels).forEach(function(id){var el=$(id);if(el)el.setAttribute("aria-label",labels[id])});
 })();
 
