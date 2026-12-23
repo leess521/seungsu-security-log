@@ -215,6 +215,9 @@
         <button type="button" id="qRot0">회전 초기화</button>
         <button type="button" id="qSmall">작게</button>
         <button type="button" id="qBig">크게</button>
+        <button type="button" id="qSkewL">기울기 -</button>
+        <button type="button" id="qSkewR">기울기 +</button>
+        <span class="swatches hidden" id="quickColors" aria-label="스티커 색상 빠른 선택"></span>
         <button type="button" id="qDup">복제</button>
         <button type="button" id="qDel">삭제</button>
       </div>
@@ -370,7 +373,7 @@
           <div class="group">
             <span class="glabel">스티커 색상</span>
             <div class="swatches" id="stickerSwatches"></div>
-            <p class="desc" id="stickerColorNote" style="margin:8px 0 0">화살표와 동그라미와 별과 하트와 느낌표 도형 스티커에 색상이 적용됩니다.</p>
+            <p class="desc" id="stickerColorNote" style="margin:8px 0 0">도형 스티커는 색상이 바뀌고, 이모지 스티커는 고른 색상의 원형 배경이 깔립니다.</p>
           </div>
           <div class="group row">
             <button class="btn small" id="dupSticker" type="button">복제</button>
@@ -512,7 +515,7 @@ function defaultText(x,y,guide){
     shadow:8,skew:0,rotation:0,bgBox:false,bgColor:"#111111",bgOpacity:70};
 }
 function defaultSticker(glyph){
-  return {id:uid(),type:"sticker",glyph:glyph,x:0.5,y:0.5,size:170,rotation:0,color:"#ffd60a"};
+  return {id:uid(),type:"sticker",glyph:glyph,x:0.5,y:0.5,size:170,rotation:0,color:"#ffd60a",tint:false};
 }
 
 var state={
@@ -563,7 +566,7 @@ function sanitizeElement(raw){
     s.id=typeof raw.id==="string"&&raw.id?raw.id:uid();
     s.x=clamp(raw.x,0,1); s.y=clamp(raw.y,0,1);
     s.size=clamp(raw.size,40,520); s.rotation=clamp(raw.rotation,-180,180);
-    s.color=/^#[0-9a-fA-F]{6}$/.test(raw.color||"")?raw.color:"#ffd60a";
+    s.color=/^#[0-9a-fA-F]{6}$/.test(raw.color||"")?raw.color:"#ffd60a"; s.tint=!!raw.tint;
     return s;
   }
   throw new Error("알 수 없는 요소 종류가 들어 있습니다.");
@@ -604,7 +607,7 @@ function parseDesignJSON(text){
 function designSnapshot(){
   return {ratio:state.ratio,fit:state.fit,bg:state.bg,photoZoom:state.photoZoom,
     photoX:state.photoX,photoY:state.photoY,
-    elements:JSON.parse(JSON.stringify(state.elements))};
+    elements:state.elements.map(function(e){var c=JSON.parse(JSON.stringify(e));delete c._box;delete c._rotSide;return c})};
 }
 function applyDesign(d){
   state.ratio=d.ratio;state.fit=d.fit;state.bg=d.bg;
@@ -614,8 +617,21 @@ function applyDesign(d){
 }
 
 /* ---------- 기록 ---------- */
+function historySnapshot(){
+  return JSON.stringify({design:designSnapshot(),photoDataUrl:state.photoDataUrl});
+}
+function restoreHistory(json){
+  var data=JSON.parse(json);
+  var design=data&&data.design?data.design:data;
+  applyDesign(sanitizeDesign(design));
+  var url=data&&data.design?data.photoDataUrl:state.photoDataUrl;
+  if(url!==state.photoDataUrl){
+    if(url){loadPhotoFromDataUrl(url,"",true).catch(function(){})}
+    else{state.photo=null;state.photoDataUrl=null;state.photoName="";$("removePhoto").classList.add("hidden");render()}
+  }
+}
 function pushHistory(snap){
-  undoStack.push(snap||JSON.stringify(designSnapshot()));
+  undoStack.push(snap||historySnapshot());
   if(undoStack.length>60) undoStack.shift();
   redoStack=[];
   syncHistoryBtns();
@@ -626,14 +642,14 @@ function syncHistoryBtns(){
 }
 $("undoBtn").addEventListener("click",function(){
   if(!undoStack.length)return;
-  redoStack.push(JSON.stringify(designSnapshot()));
-  applyDesign(sanitizeDesign(JSON.parse(undoStack.pop())));
+  redoStack.push(historySnapshot());
+  restoreHistory(undoStack.pop());
   syncHistoryBtns();toast("이전 상태로 되돌렸습니다.");
 });
 $("redoBtn").addEventListener("click",function(){
   if(!redoStack.length)return;
-  undoStack.push(JSON.stringify(designSnapshot()));
-  applyDesign(sanitizeDesign(JSON.parse(redoStack.pop())));
+  undoStack.push(historySnapshot());
+  restoreHistory(redoStack.pop());
   syncHistoryBtns();toast("다시 실행했습니다.");
 });
 
@@ -753,7 +769,7 @@ function drawScene(c,W,H,forExport){
     c.translate(cx,cy);
     c.rotate((el.rotation||0)*Math.PI/180);
     if(el.type==="text"){
-      if(el.skew) c.transform(1,0,Math.tan(el.skew*Math.PI/180),1,0,0);
+      if(el.skew) c.transform(1,0,-Math.tan(el.skew*Math.PI/180),1,0,0);
       var lay=layoutText(c,el,W,H);
       var shearW=Math.abs(Math.tan((el.skew||0)*Math.PI/180))*lay.boxH;
       el._box={x:cx-(lay.boxW+shearW)/2,y:cy-lay.boxH/2,w:lay.boxW+shearW,h:lay.boxH,cx:cx,cy:cy};
@@ -795,7 +811,12 @@ function drawScene(c,W,H,forExport){
       if(SHAPE_STICKERS[el.glyph]){
         drawShapeSticker(c,el.glyph,ss,el.color);
       }else{
-        c.font=ss+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+        if(el.tint){
+          c.save();c.fillStyle=el.color;
+          c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=ss*0.06;c.shadowOffsetY=ss*0.03;
+          c.beginPath();c.arc(0,0,ss*0.54,0,Math.PI*2);c.fill();c.restore();
+        }
+        c.font=(el.tint?ss*0.82:ss)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
         c.textAlign="center";c.textBaseline="middle";
         c.shadowColor="rgba(0,0,0,.4)";c.shadowBlur=ss*0.06;c.shadowOffsetY=ss*0.03;
         c.fillText(el.glyph,0,ss*0.04);
@@ -814,8 +835,11 @@ function drawScene(c,W,H,forExport){
       [[-b.w/2-8,-b.h/2-8],[b.w/2+8,-b.h/2-8],[-b.w/2-8,b.h/2+8],[b.w/2+8,b.h/2+8]].forEach(function(p){
         c.beginPath();c.arc(p[0],p[1],Math.max(13,W*0.018),0,Math.PI*2);c.fill();c.stroke();
       });
-      c.beginPath();c.moveTo(0,-b.h/2-8);c.lineTo(0,-b.h/2-8-Math.max(40,W*0.052));c.strokeStyle="#ffffff";c.stroke();
-      c.beginPath();c.arc(0,-b.h/2-8-Math.max(48,W*0.062),Math.max(15,W*0.021),0,Math.PI*2);
+      var rotDist=Math.max(48,W*0.062);
+      var side=(b.cy-b.h/2-8-rotDist<10)?1:-1;
+      el._rotSide=side;
+      c.beginPath();c.moveTo(0,side*(b.h/2+8));c.lineTo(0,side*(b.h/2+8+Math.max(40,W*0.052)));c.strokeStyle="#ffffff";c.stroke();
+      c.beginPath();c.arc(0,side*(b.h/2+8+rotDist),Math.max(15,W*0.021),0,Math.PI*2);
       c.fillStyle="#e1306c";c.fill();c.strokeStyle="#ffffff";c.stroke();
       c.restore();
     }
@@ -833,7 +857,11 @@ function render(){
 function syncQuickBar(){
   var el=selected();
   $("quickBar").classList.toggle("hidden",!el);
-  if(el)$("quickLabel").textContent=(el.type==="text"?"텍스트":"스티커")+" "+Math.round(el.rotation||0)+"도";
+  if(el)$("quickLabel").textContent=(el.type==="text"?"텍스트":"스티커")+" "+Math.round(el.rotation||0)+"도"+
+    (el.type==="text"&&el.skew?" 기울기 "+el.skew+"도":"");
+  $("qSkewL").classList.toggle("hidden",!(el&&el.type==="text"));
+  $("qSkewR").classList.toggle("hidden",!(el&&el.type==="text"));
+  $("quickColors").classList.toggle("hidden",!(el&&el.type==="sticker"));
 }
 
 /* ---------- 토스트 ---------- */
@@ -871,12 +899,20 @@ function loadPhotoFromDataUrl(dataUrl,name,quiet){
 function handlePhotoFile(file){
   var v=validateImageFile(file);
   if(!v.ok){toast(v.reason,true);return}
-  var reader=new FileReader();
-  reader.onload=function(){
-    loadPhotoFromDataUrl(String(reader.result),file.name).catch(function(e){toast(e.message,true)});
-  };
-  reader.onerror=function(){toast("파일을 읽지 못했습니다. 다시 시도해 주세요.",true)};
-  reader.readAsDataURL(file);
+  file.arrayBuffer().then(function(buf){
+    var b=new Uint8Array(buf.slice(0,8));
+    var isPng=b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47;
+    var isJpeg=b[0]===0xff&&b[1]===0xd8&&b[2]===0xff;
+    if(!isPng&&!isJpeg){toast("파일 내용이 PNG나 JPEG가 아닙니다. 지금 작업은 그대로 유지됩니다.",true);return}
+    var reader=new FileReader();
+    reader.onload=function(){
+      var before=historySnapshot();
+      loadPhotoFromDataUrl(String(reader.result),file.name).then(function(){pushHistory(before)})
+        .catch(function(e){toast(e.message,true)});
+    };
+    reader.onerror=function(){toast("파일을 읽지 못했습니다. 다시 시도해 주세요.",true)};
+    reader.readAsDataURL(file);
+  }).catch(function(){toast("파일을 읽지 못했습니다. 다시 시도해 주세요.",true)});
 }
 function pickPhoto(){$("photoInput").click()}
 $("photoInput").addEventListener("change",function(){
@@ -885,6 +921,7 @@ $("photoInput").addEventListener("change",function(){
 });
 ["topPhoto","railPhoto","pickPhoto"].forEach(function(id){$(id).addEventListener("click",pickPhoto)});
 $("removePhoto").addEventListener("click",function(){
+  pushHistory();
   state.photo=null;state.photoDataUrl=null;state.photoName="";
   this.classList.add("hidden");render();toast("사진을 지웠습니다.");
 });
@@ -1128,6 +1165,19 @@ $("qRotR").addEventListener("click",function(){rotateSelected(15)});
 $("qRot0").addEventListener("click",function(){rotateSelected(null)});
 $("qSmall").addEventListener("click",function(){resizeSelected(0.85)});
 $("qBig").addEventListener("click",function(){resizeSelected(1.18)});
+function skewSelected(delta){
+  var el=selected();if(!el||el.type!=="text")return;
+  pushHistory();
+  el.skew=clamp((el.skew||0)+delta,-30,30);
+  syncTextPanel();render();
+  toast("기울기 "+el.skew+"도");
+}
+$("qSkewL").addEventListener("click",function(){skewSelected(-5)});
+$("qSkewR").addEventListener("click",function(){skewSelected(5)});
+buildSwatches($("quickColors"),"#ffd60a",function(col){
+  var el=selected();
+  if(el&&el.type==="sticker"){pushHistory();el.color=col;el.tint=true;syncStickerPanel();render()}
+},false,"빠른 스티커 색상");
 $("qDup").addEventListener("click",duplicateSelected);
 $("qDel").addEventListener("click",deleteSelected);
 
@@ -1171,10 +1221,10 @@ function syncStickerPanel(){
   $("stickerRotate").value=el.rotation;$("stickerRotateVal").textContent=Math.round(el.rotation)+"도";
   markSwatches($("stickerSwatches"),el.color);
   var isShape=!!SHAPE_STICKERS[el.glyph];
-  $("stickerSwatches").classList.toggle("disabled",!isShape);
+  $("stickerSwatches").classList.remove("disabled");
   $("stickerColorNote").textContent=isShape
     ?"지금 고른 도형 스티커에 색상이 바로 적용됩니다."
-    :"지금 고른 이모지 스티커는 색상을 바꿀 수 없습니다. 화살표와 동그라미와 별과 하트와 느낌표 도형 스티커에서 색상을 바꾸실 수 있습니다.";
+    :"지금 고른 이모지 스티커는 고른 색상의 원형 배경이 뒤에 깔립니다.";
 }
 $("stickerSize").addEventListener("input",function(){
   var el=selected();if(el&&el.type==="sticker"){el.size=Number(this.value);$("stickerSizeVal").textContent=this.value+"px";render()}
@@ -1183,7 +1233,7 @@ $("stickerRotate").addEventListener("input",function(){
   var el=selected();if(el&&el.type==="sticker"){el.rotation=Number(this.value);$("stickerRotateVal").textContent=this.value+"도";render()}
 });
 buildSwatches($("stickerSwatches"),"#ffd60a",function(col){
-  var el=selected();if(el&&el.type==="sticker"){el.color=col;render()}
+  var el=selected();if(el&&el.type==="sticker"){el.color=col;el.tint=true;render()}
   markSwatches($("stickerSwatches"),col);
 },true,"스티커 색상");
 $("dupSticker").addEventListener("click",duplicateSelected);
@@ -1211,7 +1261,7 @@ function localPoint(el,p){
 function hitHandle(el,p){
   if(!el||!el._box)return null;
   var lp=localPoint(el,p);var b=lp.b;var d=dims();
-  var rotY=-b.h/2-8-Math.max(48,d[0]*0.062);
+  var rotY=(el._rotSide||-1)*(b.h/2+8+Math.max(48,d[0]*0.062));
   if(Math.hypot(lp.x-0,lp.y-rotY)<Math.max(72,d[0]*0.075))return "rotate";
   var corners=[[-b.w/2-8,-b.h/2-8],[b.w/2+8,-b.h/2-8],[-b.w/2-8,b.h/2+8],[b.w/2+8,b.h/2+8]];
   for(var i=0;i<corners.length;i++){
@@ -1234,9 +1284,10 @@ cv.addEventListener("pointerdown",function(e){
   pointers.set(e.pointerId,p);
   if(pointers.size===2){
     var pts=Array.from(pointers.values());
-    var el=selected();
+    var el=selected()||hitElement({x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2});
+    if(el&&state.selectedId!==el.id){state.selectedId=el.id;syncTextPanel();syncStickerPanel();render()}
     if(el){
-      drag={mode:"pinch",el:el,snap:drag&&drag.snap?drag.snap:JSON.stringify(designSnapshot()),
+      drag={mode:"pinch",el:el,snap:drag&&drag.snap?drag.snap:historySnapshot(),
         dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
         angle:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),
         size:el.size,rotation:el.rotation||0,moved:false};
@@ -1244,7 +1295,7 @@ cv.addEventListener("pointerdown",function(e){
     return;
   }
   if(pointers.size>2)return;
-  var snap=JSON.stringify(designSnapshot());
+  var snap=historySnapshot();
   var sel=selected();
   var handle=hitHandle(sel,p);
   var hit=hitElement(p);
@@ -1342,10 +1393,17 @@ function endPointer(e){
 }
 cv.addEventListener("pointerup",endPointer);
 cv.addEventListener("pointercancel",endPointer);
+var wheelSnap=null,wheelTimer=null;
 cv.addEventListener("wheel",function(e){
   var el=selected();
   if(!el||!(e.ctrlKey||e.metaKey))return;
   e.preventDefault();
+  if(wheelSnap===null)wheelSnap=historySnapshot();
+  clearTimeout(wheelTimer);
+  wheelTimer=setTimeout(function(){
+    if(wheelSnap!==null&&wheelSnap!==historySnapshot())pushHistory(wheelSnap);
+    wheelSnap=null;
+  },600);
   var max=el.type==="text"?320:520,min=el.type==="text"?20:40;
   el.size=clamp(el.size*(e.deltaY<0?1.06:0.94),min,max);
   syncTextPanel();syncStickerPanel();render();
@@ -1376,9 +1434,16 @@ function download(format){
   var now=new Date();
   var stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+
     String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
-  a.href=exportDataUrl(format,1);
   a.download="이미지-텍스트-"+stamp+(format==="jpeg"?".jpg":".png");
-  document.body.appendChild(a);a.click();a.remove();
+  var d=dims();
+  var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
+  drawScene(c.getContext("2d"),d[0],d[1],true);render();
+  c.toBlob(function(blob){
+    if(!blob){a.href=exportDataUrl(format,1);document.body.appendChild(a);a.click();a.remove();return}
+    var url=URL.createObjectURL(blob);
+    a.href=url;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  },format==="jpeg"?"image/jpeg":"image/png",0.92);
   toast((format==="jpeg"?"JPEG":"PNG")+" 파일을 내려받았습니다. 메타데이터는 포함되지 않았습니다.");
 }
 $("dlPng").addEventListener("click",function(){download("png")});
@@ -1395,14 +1460,19 @@ function copyImage(){
   var d=dims();
   var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
   drawScene(c.getContext("2d"),d[0],d[1],true);render();
-  c.toBlob(function(blob){
-    if(!blob){toast("이미지를 만들지 못했습니다. PNG 다운로드를 이용해 주세요.",true);return}
-    navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){
-      toast("이미지를 복사했습니다. 원하는 곳에 붙여넣으시면 됩니다.");
-    }).catch(function(){
-      toast("복사가 거부됐습니다. PNG 다운로드를 이용해 주세요.",true);
-    });
-  },"image/png");
+  var blobPromise=new Promise(function(resolve,reject){
+    c.toBlob(function(blob){blob?resolve(blob):reject(new Error("blob"))},"image/png");
+  });
+  var item;
+  try{item=new ClipboardItem({"image/png":blobPromise})}
+  catch(e){item=null}
+  var write=item?navigator.clipboard.write([item])
+    :blobPromise.then(function(blob){return navigator.clipboard.write([new ClipboardItem({"image/png":blob})])});
+  write.then(function(){
+    toast("이미지를 복사했습니다. 원하는 곳에 붙여넣으시면 됩니다.");
+  }).catch(function(){
+    toast("복사가 거부됐습니다. PNG 다운로드를 이용해 주세요.",true);
+  });
 }
 $("copyImg").addEventListener("click",copyImage);
 $("copyImg2").addEventListener("click",copyImage);
@@ -1552,7 +1622,12 @@ $("jsonInput").addEventListener("change",function(){
   var f=this.files[0];this.value="";
   if(!f)return;
   if(f.size>30*1024*1024){toast("JSON 파일이 너무 커서 가져오지 않았습니다. 지금 작업은 그대로 유지됩니다.",true);return}
-  f.text().then(function(text){
+  var readText=f.text?f.text():new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){resolve(String(r.result))};
+    r.onerror=reject;r.readAsText(f);
+  });
+  readText.then(function(text){
     var parsed;
     try{parsed=parseDesignJSON(text)}
     catch(e){toast(e.message+" 지금 작업은 그대로 유지됩니다.",true);return}
@@ -1693,15 +1768,16 @@ $("runChecks").addEventListener("click",function(){
 /* ---------- 조정 기록과 이름 ---------- */
 (function(){
   var pending=null;
-  function capture(){if(pending===null)pending=JSON.stringify(designSnapshot())}
+  function capture(){if(pending===null)pending=historySnapshot()}
   function commit(){
-    if(pending!==null&&pending!==JSON.stringify(designSnapshot()))pushHistory(pending);
+    if(pending!==null&&pending!==historySnapshot())pushHistory(pending);
     pending=null;
   }
   document.querySelectorAll("#panel input,#panel select,#panel textarea").forEach(function(el){
     if(el.id==="tplName")return;
     el.addEventListener("pointerdown",capture);
     el.addEventListener("focus",capture);
+    el.addEventListener("keydown",capture);
     el.addEventListener("change",commit);
   });
   document.querySelectorAll("#panel .sw,#alignSeg button").forEach(function(el){
