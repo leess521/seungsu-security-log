@@ -1,272 +1,1827 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>이승수 보안 학습 아카이빙</title>
-  <link rel="stylesheet" href="./style.css?v=20261217-4" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>이승수</title>
+<meta name="description" content="이승수. 소개, 여정, 과제, 학습, 프로젝트, 퀴즈, 자격증, 목표.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" as="style" data-font-css href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" data-font-css href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=UnifrakturMaguntia&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=UnifrakturMaguntia&display=swap">
+</noscript>
+<style>
+:root{
+  /* Default state is dial 0%: black background, white text.
+     Turning the dial up brightens --bg all the way to white at 100%. */
+  --bg:rgb(0,0,0); --ink:rgb(255,255,255); --muted:rgb(158,158,158); --line:rgb(41,41,41);
+  --panel:rgb(34,34,34); --panel-ink:rgb(255,255,255); --accent:#c8f169;
+  --pad:clamp(18px,3.2vw,56px);
+  /* Ring diameter leaves room for the header, selection bar and hint.
+     The top card extends about 1.3% of the ring above the ring itself,
+     so the reserve also keeps that card clear of the 56px header at
+     1920x1080 instead of sliding underneath it. */
+  --ring-size:min(900px,94vw,calc(100svh - 212px));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+body{
+  height:100svh; overflow:hidden; overscroll-behavior:none;
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+::selection{background:var(--accent);color:#111110}
+
+
+/* ---------- intro (reference sequence) ---------- */
+/* The intro veil is the page background itself: it starts black
+   (the dial default, 0%) with a white name, and follows the dial
+   to white with a dark name when the dial is turned up. */
+.intro-veil{position:fixed;inset:0;z-index:80;touch-action:none;background:var(--bg);clip-path:inset(0 0 0 0);will-change:clip-path}
+.intro-front{position:fixed;inset:0;z-index:81;touch-action:none;color:var(--ink);display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 var(--pad) 46px;pointer-events:none}
+.intro-name{position:absolute;inset:0;margin:auto;width:min(80vw,900px);height:auto;overflow:visible}
+.intro-name text{font-family:"UnifrakturMaguntia",serif;font-size:132px;letter-spacing:.01em}
+.intro-name-fill{fill:var(--ink)}
+.intro-role,.intro-count{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.intro-count{font-variant-numeric:tabular-nums}
+.intro-progress{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;height:2px;background:var(--line);overflow:hidden}
+.intro-progress i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left center}
+.intro-skip{
+  position:fixed;left:50%;z-index:82;transform:translateX(-50%);
+  bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:inline-flex;align-items:center;min-height:44px;padding:0 20px;
+  border:1px solid var(--line);border-radius:99px;color:var(--panel-ink);background:var(--panel);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;white-space:nowrap;
+}
+.intro-skip:hover{border-color:var(--ink)}
+.intro-skip:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+body.settled .intro-skip{display:none}
+body.intro-lock{overflow:hidden}
+.ring-center,.ring-foot{opacity:0;visibility:hidden;transition:opacity .8s ease .15s,visibility 0s .95s}
+body.settled .ring-center,body.settled .ring-foot{opacity:1;visibility:visible;transition:opacity .8s ease .15s}
+@media (prefers-reduced-motion:reduce){.ring-center,.ring-foot{transition:none}}
+
+/* ---------- header ---------- */
+header{
+  position:fixed;inset:0 0 auto 0;z-index:40;height:56px;touch-action:none;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 var(--pad);border-bottom:1px solid var(--line);
+  background:var(--bg);
+}
+.where{display:flex;gap:14px;align-items:baseline;color:var(--muted);white-space:nowrap}
+.where b{color:var(--ink);font-weight:500;text-decoration:underline dotted;text-underline-offset:4px}
+.wordmark{font-family:"UnifrakturMaguntia",serif;font-size:24px;line-height:1;white-space:nowrap}
+.head-right{display:flex;align-items:center;gap:26px;justify-content:flex-end}
+.dial-wrap{display:flex;align-items:center;gap:10px}
+.dial-val{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);min-width:40px;text-align:right}
+.dial{
+  width:50px;height:50px;border-radius:50%;border:1.5px solid var(--ink);
+  position:relative;flex:none;touch-action:none;cursor:grab;background:var(--panel);
+  box-shadow:0 5px 16px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease;
+}
+.dial::after{content:"";position:absolute;inset:-14px;border-radius:50%}
+.dial:hover{transform:scale(1.05)}
+.dial:active{cursor:grabbing;transform:scale(.97)}
+.dial:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dial .needle{position:absolute;inset:0;transform:rotate(-135deg)}
+.dial .needle::before{
+  content:"";position:absolute;left:50%;top:5px;width:3px;height:15px;
+  background:var(--panel-ink);transform:translateX(-50%);border-radius:2px;
+}
+.dial .hub{
+  position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;
+  background:var(--panel-ink);transform:translate(-50%,-50%);
+}
+
+/* ---------- hero ---------- */
+main{height:100svh;padding-top:56px;touch-action:none}
+/* The first screen is the whole page and it never moves. Scroll
+   gestures are read as input only and spin the ring in place. */
+.hero{
+  height:100%;
+  display:grid;grid-template-columns:1fr;justify-items:center;align-items:center;
+  padding:8px var(--pad);
+}
+.hero-copy{
+  position:absolute;left:50%;top:calc(var(--ring-size)/2);z-index:5;
+  /* Narrower than before so the copy block sits further from the
+     dashed circle and the diagonal cards' inner corners. */
+  width:min(348px,calc(var(--ring-size)*0.43));pointer-events:none;order:4;
+  opacity:0;visibility:hidden;transform:translate(-50%,-50%) translateY(18px) scale(.97);
+  transition:opacity .9s ease .1s,transform .9s cubic-bezier(.16,1,.3,1) .1s,visibility 0s 1s;
+}
+body.settled .hero-copy{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition:opacity .9s ease .1s,transform .9s cubic-bezier(.16,1,.3,1) .1s}
+/* Clicking a category dismisses the centre strengths right away,
+   as the category content rises over them. Closing the content
+   brings the strengths back with the home state. */
+body.settled.copy-hidden .hero-copy{
+  opacity:0;visibility:hidden;transform:translate(-50%,-50%) translateY(-10px) scale(.98);
+  transition:opacity .3s ease,transform .3s ease,visibility 0s .3s;
+}
+.hero-copy .mono{color:var(--muted);display:block;margin-bottom:8px}
+.hero-copy h1{
+  font-size:clamp(20px,calc(var(--ring-size)*0.036),26px);line-height:1.24;font-weight:650;letter-spacing:-.03em;
+  text-wrap:balance;word-break:keep-all;
+}
+.hero-copy h1 .dim{color:var(--muted)}
+.strengths{margin-top:10px;border-top:1px solid var(--line)}
+.strength{
+  display:grid;grid-template-columns:32px 1fr;gap:9px;
+  padding:6px 0;border-bottom:1px solid var(--line);align-items:start;
+}
+.strength .no{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);padding-top:5px}
+.strength h2{word-break:keep-all;font-size:clamp(13.5px,calc(var(--ring-size)*0.021),16px);font-weight:650;letter-spacing:-.02em;line-height:1.35}
+.strength p{word-break:keep-all;margin-top:2px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+/* Current activity and its evidence, readable on the first screen
+   at 1366x768 and 1920x1080 even where the strength paragraphs
+   drop out on short screens. On phones the same two lines move
+   below the ring, where there is room for them at full width. */
+.hero-facts{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.hero-facts p{word-break:keep-all;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.hero-facts b{color:var(--ink);font-weight:650}
+.rise{opacity:0;transform:translateY(26px)}
+body.ready .rise{opacity:1;transform:none;transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+body.ready .rise.d1{transition-delay:.08s}body.ready .rise.d2{transition-delay:.16s}
+body.ready .rise.d3{transition-delay:.24s}body.ready .rise.d4{transition-delay:.32s}
+
+/* ---------- ring menu ---------- */
+.ring-zone{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ring{
+  position:relative;order:1;width:var(--ring-size);aspect-ratio:1;flex:none;
+  container-type:size;touch-action:none;cursor:grab;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.hero,.ring-zone,.ring-foot{touch-action:none}
+.ring:active{cursor:grabbing}
+.ring::before,.ring::after{
+  content:"";position:absolute;border:1px solid var(--line);border-radius:50%;
+  opacity:0;transition:opacity .9s ease;
+}
+body.ring-visible .ring::before,body.ring-visible .ring::after{opacity:1}
+.ring::before{inset:6.5%}
+/* Inner dashed circle frames the centre copy. Its radius is 29% of the ring,
+   while a card's inner corner never comes closer than about 32.8% of the ring
+   from the centre at any rotation angle, so the dashed line keeps a clear
+   gap of roughly 4% of the ring size from every card instead of grazing
+   the diagonal cards' corners. */
+.ring::after{inset:21%;border-style:dashed}
+/* Category cards combine the two directions: a minimal line symbol
+   with a one-line meta at the bottom, on dark glass with a lime
+   edge and an active LED. The glass stays dark at every dial value,
+   so the light card text keeps its contrast across the whole dial:
+   swept over background 0 to 255, the weakest card text (the meta
+   line on the lightest glass highlight over a white background)
+   still measures about 5.3:1. */
+.card{
+  position:absolute;left:50%;top:50%;z-index:2;width:13.4%;aspect-ratio:5/6;
+  box-shadow:0 24px 48px rgba(0,0,0,.18),0 3px 10px rgba(0,0,0,.12);
+  border:1px solid rgba(200,241,105,.55);
+  margin:0;padding:clamp(8px,1.6cqw,13px);text-align:left;border-radius:13px;
+  background:linear-gradient(150deg,rgba(52,58,48,.94),rgba(20,23,19,.96) 55%,rgba(34,38,31,.94));
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  color:#ffffff;
+  display:flex;flex-direction:column;justify-content:space-between;gap:4px;
+  will-change:transform;
+}
+/* Glass sheen along the top edge. */
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,0) 42%);
+}
+.card>*{position:relative;z-index:1}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .tag{
+  white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:clamp(7.5px,1.35cqw,10px);font-weight:500;letter-spacing:0;
+  padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:#ffffff;
+  border:1px solid rgba(255,255,255,.16);
+}
+.card .led{
+  flex:none;width:7px;height:7px;border-radius:50%;
+  background:rgba(200,241,105,.30);
+  box-shadow:inset 0 0 0 1px rgba(200,241,105,.45);
+}
+.card .symbol{display:block;width:clamp(18px,3.4cqw,28px);height:clamp(18px,3.4cqw,28px);color:#e8ece2}
+.card .symbol svg{display:block;width:100%;height:100%}
+.card-bottom{display:block;width:100%}
+.card .name{display:block;white-space:nowrap;font-size:clamp(11.5px,2.35cqw,20px);font-weight:750;letter-spacing:-.03em;line-height:1.15}
+.card .meta{
+  display:block;white-space:nowrap;overflow:hidden;
+  margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.18);
+  font-size:clamp(8px,1.5cqw,10.5px);font-weight:500;letter-spacing:.02em;line-height:1.3;color:#dde4d2;
+}
+/* Hover brightens only the lime edge, never the glass itself,
+   so card text contrast is identical in the hover state. */
+.card:hover{border-color:var(--accent)}
+.card.sel{border-color:var(--accent)}
+.card.sel .tag{background:var(--accent);border-color:var(--accent);color:#111110}
+.card.sel .symbol{color:var(--accent)}
+.card.sel .led{
+  background:var(--accent);
+  box-shadow:0 0 9px rgba(200,241,105,.95),0 0 3px rgba(200,241,105,.9);
+}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ring-center{
+  order:2;display:flex;align-items:center;gap:18px;pointer-events:none;min-height:38px;
+}
+.ring-center .no{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:.1em}
+.ring-center .cur{font-size:clamp(20px,2vw,28px);font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.ring-foot{order:3;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.ring-hint{color:var(--muted)}
+.replay-btn{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+  border:1px solid var(--line);border-radius:99px;color:var(--muted);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;white-space:nowrap;
+  transition:color .2s ease,border-color .2s ease;
+}
+.replay-btn:hover{color:var(--ink);border-color:var(--ink)}
+.replay-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.replay-btn .replay-icon{font-size:14px;line-height:1}
+
+/* ---------- category view ---------- */
+.view{
+  position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);
+  display:flex;flex-direction:column;
+  clip-path:inset(100% 0 0 0);visibility:hidden;
+  transition:clip-path .65s cubic-bezier(.76,0,.24,1),visibility 0s .65s;
+}
+.view.open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .65s cubic-bezier(.76,0,.24,1)}
+.view-bar{
+  height:56px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 var(--pad);border-bottom:1px solid var(--line);
+}
+.view-bar .mono{color:var(--muted)}
+.view-bar .mid{font-family:"UnifrakturMaguntia",serif;font-size:22px;line-height:1}
+.close-btn{justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:0 2px 0 16px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.close-btn:hover{text-decoration:underline;text-underline-offset:4px}
+.view-body{flex:1;display:flex;flex-direction:column;padding:clamp(24px,5vh,56px) var(--pad);min-height:0}
+.view-body .no{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);letter-spacing:.1em}
+.view-body h2{font-size:clamp(44px,7.5vw,104px);font-weight:750;letter-spacing:-.045em;line-height:1.02;margin:8px 0 clamp(18px,3.5vh,36px)}
+.frame{
+  flex:1;border:1px solid var(--line);border-radius:12px;min-height:0;
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+  padding:clamp(20px,4vh,40px) clamp(18px,3.5vw,44px);
+}
+.detail-lead{
+  max-width:760px;font-size:clamp(17px,2vw,23px);line-height:1.55;
+  font-weight:550;letter-spacing:-.02em;word-break:keep-all;
+}
+.detail-rows{margin-top:clamp(22px,4vh,40px);border-top:1px solid var(--line)}
+.detail-row{
+  display:grid;grid-template-columns:180px 1fr;gap:24px;
+  padding:16px 0;border-bottom:1px solid var(--line);align-items:start;
+}
+.detail-row dt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.detail-row dd{max-width:760px;font-size:15.5px;line-height:1.65;word-break:keep-all}
+.detail-link{
+  display:inline-block;margin-top:24px;font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  text-decoration:underline;text-underline-offset:5px;
+}
+.detail-link:hover{color:var(--muted)}
+.detail-row-link{
+  display:block;margin-top:8px;font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+  text-decoration:underline;text-underline-offset:5px;text-align:left;padding:0;
+}
+.detail-row-link:hover{color:var(--muted)}
+.detail-row-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.view-nav{
+  flex:none;display:flex;justify-content:space-between;gap:16px;
+  padding:10px var(--pad) calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border-top:1px solid var(--line);
+}
+.view-nav button{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.view-nav button:hover{color:var(--ink)}
+.view-nav button b{color:var(--ink);font-weight:500}
+
+
+.detail-section{margin-top:clamp(28px,4.5vh,44px)}
+.detail-section h3{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.detail-section .detail-rows{margin-top:0;border-top:0}
+.detail-para{max-width:760px;margin-top:14px;font-size:15.5px;line-height:1.7;word-break:keep-all}
+.project-list{border-top:1px solid var(--line)}
+.project{padding:18px 0;border-bottom:1px solid var(--line)}
+.project-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.project-head h4{font-size:clamp(18px,2vw,23px);font-weight:700;letter-spacing:-.025em}
+.project-status{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;
+  padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);white-space:nowrap;
+}
+.project p{max-width:760px;margin-top:7px;font-size:15px;line-height:1.65;color:var(--muted);word-break:keep-all}
+.project .detail-link{margin-top:10px}
+.quiz-section{margin-top:clamp(22px,3.5vh,34px)}
+.quiz-box{margin-top:16px;max-width:880px;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,24px)}
+.quiz-meta{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted)}
+.quiz-q{margin-top:12px;font-size:clamp(17px,2vw,20px);font-weight:650;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+.quiz-choices{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+@media (min-width:720px){.quiz-choices{grid-template-columns:1fr 1fr}}
+.quiz-choice{
+  display:flex;align-items:center;min-height:48px;
+  text-align:left;padding:13px 15px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--panel-ink);font-size:15px;line-height:1.45;word-break:keep-all;
+  transition:border-color .2s ease;
+}
+.quiz-choice:hover:not(:disabled){border-color:var(--ink)}
+.quiz-choice:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.quiz-choice.correct{background:var(--accent);color:#111110;border-color:var(--accent);font-weight:650}
+/* No opacity fade here: it dropped the wrong choice's text contrast
+   to about 2.4:1 at mid brightness. Strikethrough and a dashed
+   border mark it while the text keeps full contrast. */
+.quiz-choice.wrong{text-decoration:line-through;border-style:dashed}
+.quiz-choice:disabled{cursor:default}
+.quiz-feedback{margin-top:16px;font-size:15px;line-height:1.65;word-break:keep-all}
+.quiz-feedback b{font-weight:700}
+.quiz-next{
+  margin-top:16px;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 20px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+}
+.quiz-next:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+@media (min-width:901px) and (max-height:940px){
+  /* 1440x900 and its neighbours: the centre copy tightens a step
+     and the copy block is narrower than the ring's diagonal gap,
+     so the wider glass cards keep a clear margin from the intro,
+     the strengths and the activity lines instead of touching them.
+     At 1440x900 the ring is 688px, a diagonal card's inner edge
+     sits about 164px from the centre, and the copy half-width is
+     about 148px. */
+  .hero-copy h1{font-size:21px;line-height:1.22}
+  .strength{padding:5px 0}
+  .strength p{font-size:11px;line-height:1.42}
+  .hero-facts p{font-size:11px;line-height:1.45}
+}
+@media (min-width:901px) and (max-height:820px){
+  .strength p{display:none}
+  .strength{padding:4px 0}
+  /* The activity and evidence lines stay on short screens such as
+     1366x768, so the rest of the centre copy tightens by about
+     their height and the block keeps clear of the diagonal cards. */
+  .hero-copy .mono{margin-bottom:4px}
+  .hero-copy h1{font-size:19px;line-height:1.2}
+  .strengths{margin-top:6px}
+  .hero-facts{margin-top:6px;padding-top:6px}
+  .hero-facts p{font-size:11px;line-height:1.45}
+}
+@media (min-width:901px) and (max-height:700px){
+  /* Short desktop windows: the centre copy widens a little and the
+     type tightens, so the intro, the three strengths and the
+     activity and evidence lines all stay inside the smaller ring
+     instead of spilling over the cards. */
+  .hero-copy{width:min(348px,calc(var(--ring-size)*0.52))}
+  .hero-copy .mono{margin-bottom:2px}
+  .hero-copy h1{font-size:16.5px;line-height:1.18}
+  .strengths{margin-top:4px}
+  .strength{padding:2px 0}
+  .strength h2{font-size:13px;line-height:1.28}
+  .hero-facts{margin-top:5px;padding-top:5px}
+  .hero-facts p{font-size:10.5px;line-height:1.4}
+}
+@media (max-width:900px){
+  /* Phones get the same first screen as desktop: the intro and the
+     three strengths sit in the empty centre of the ring instead of
+     below it. That takes a bigger ring, smaller cards pushed
+     further out, and centre copy sized from the ring itself, so
+     the whole block scales with the circle at any phone size. */
+  /* The reserve below the ring holds the selection line, the hint
+     and the activity and evidence lines, plus the bottom tab bar,
+     so all of them stay on the first screen at any phone height. */
+  :root{--ring-size:min(500px,92vw,calc(100svh - 284px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))))}
+  .where .clock,.where .cur-in{display:none}
+  .hero{padding:10px var(--pad) calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .ring-zone{gap:8px;margin-bottom:104px}
+  /* Vertical swipes starting on the ring or a card are scroll
+     input for the ring, never page scroll. */
+  .ring,.card{touch-action:none}
+  /* The outer circle passes through the card centres, as on
+     desktop. The inner dashed circle is dropped here: the centre
+     copy is taller than any dashed circle that would clear the
+     cards, so the line would cut through the text. */
+  .ring::after{display:none}
+  /* Slightly wider than before so the symbol, name and one-line
+     meta all fit inside the glass card without clipping. */
+  .card{width:16.5%;padding:5px;border-radius:11px;gap:2px}
+  /* Wider invisible tap area around each phone card, so a fingertip
+     landing just off the visible edge still opens that category
+     instead of missing the card and doing nothing. */
+  .card::after{content:"";position:absolute;inset:-10px}
+  .card .tag{font-size:clamp(7.5px,2.2cqw,10px);padding:2px 6px}
+  .card .led{width:6px;height:6px}
+  .card .symbol{width:13px;height:13px}
+  .card .name{font-size:clamp(11px,3.2cqw,15px)}
+  .card .meta{font-size:7.5px;margin-top:2px;padding-top:2px}
+  .ring-center{gap:12px;min-height:40px}
+  .ring-center .cur{font-size:20px}
+  .ring-foot{order:3}
+  /* Centre copy: the same absolute centring as desktop (left 50%,
+     top at half the ring), with type sized from the ring. Strength
+     paragraphs stay out, matching the desktop short-screen centre;
+     the intro lines and the three strength titles are what fits
+     inside the circle. The block is 41% of the ring wide, so its
+     edge sits at 20.5% of the ring from the centre: a diagonal
+     card's inner corner reaches in to about 22.5% (centre radius
+     43.5% at 45 degrees, minus half the 16.5% card width), and the
+     narrower block keeps a clear gap from that corner instead of
+     running under the card and losing its last characters. The
+     type shrinks a step with the width, because the narrower lines
+     wrap once more and the taller block still has to clear the top
+     and bottom cards, whose inner edges sit at about 33.6% of the
+     ring from the centre. */
+  .hero-copy{width:calc(var(--ring-size)*0.41)}
+  .hero-copy .mono{font-size:calc(var(--ring-size)*0.027);margin-bottom:calc(var(--ring-size)*0.008)}
+  .hero-copy h1{font-size:calc(var(--ring-size)*0.038);line-height:1.22}
+  .strengths{margin-top:calc(var(--ring-size)*0.014)}
+  .strength{
+    grid-template-columns:calc(var(--ring-size)*0.05) 1fr;
+    gap:calc(var(--ring-size)*0.014);
+    padding:calc(var(--ring-size)*0.006) 0;
+  }
+  /* The last row's rule would run into the diagonal cards. */
+  .strength:last-child{border-bottom:0}
+  .strength .no{font-size:calc(var(--ring-size)*0.027);padding-top:calc(var(--ring-size)*0.007)}
+  .strength h2{font-size:calc(var(--ring-size)*0.0325);line-height:1.3}
+  .strength p{display:none}
+  /* The centre copy spans the full ring height and centres the
+     intro and strengths in it. That gives the activity and
+     evidence lines a fixed anchor: they sit just below the hint
+     at full width, readable instead of hidden, and they fade
+     with the centre copy when a category opens. */
+  .hero-copy{
+    top:0;height:var(--ring-size);
+    display:flex;flex-direction:column;justify-content:center;
+    transform:translate(-50%,18px) scale(.97);
+  }
+  body.settled .hero-copy{transform:translate(-50%,0)}
+  body.settled.copy-hidden .hero-copy{transform:translate(-50%,-10px) scale(.98)}
+  .hero-facts{
+    position:absolute;left:50%;top:calc(var(--ring-size) + 96px);
+    transform:translateX(-50%);width:min(94vw,460px);
+    margin-top:0;padding-top:10px;text-align:center;
+  }
+  .hero-facts p{font-size:12.5px;line-height:1.55}
+  /* Category content on phones: the view rises faster and its header
+     takes less height, so the detail text itself is on screen right
+     after one tap instead of below a large title block. */
+  .view{transition:clip-path .38s cubic-bezier(.76,0,.24,1),visibility 0s .38s}
+  .view.open{transition:clip-path .38s cubic-bezier(.76,0,.24,1)}
+  .view-body{padding:14px var(--pad) 12px}
+  .view-body h2{font-size:38px;margin:4px 0 14px}
+  .frame{padding:18px 16px}
+  .detail-row{grid-template-columns:1fr;gap:5px;padding:14px 0}
+  .detail-row dt{padding-top:0}
+  .detail-lead{font-size:16.5px}
+}
+@media (max-width:900px) and (max-height:520px){
+  /* Short landscape phones keep the same fixed first screen: the
+     ring shrinks to the height and the centre copy drops the
+     strengths, instead of the page scrolling to fit a big ring.
+     The intro stays in the centre and the activity and evidence
+     lines stay visible beside or inside it, below. */
+  :root{--ring-size:min(340px,88vw,calc(100svh - 196px))}
+  .ring-zone{margin-bottom:0}
+  .strengths{display:none}
+  .hero-copy{
+    top:calc(var(--ring-size)/2);height:auto;display:block;
+    width:calc(var(--ring-size)*0.66);
+    transform:translate(-50%,-50%) translateY(18px) scale(.97);
+  }
+  body.settled .hero-copy{transform:translate(-50%,-50%)}
+  body.settled.copy-hidden .hero-copy{transform:translate(-50%,-50%) translateY(-10px) scale(.98)}
+  .hero-copy h1{font-size:calc(var(--ring-size)*0.055)}
+  .hero-facts{
+    position:static;transform:none;width:auto;
+    margin-top:8px;padding-top:6px;text-align:left;
+  }
+  .hero-facts p{font-size:11px;line-height:1.45}
+}
+@media (min-width:601px) and (max-width:900px) and (max-height:520px){
+  /* Wide but short: there is empty space beside the ring, so the
+     activity and evidence lines sit there at a readable width
+     instead of squeezing into the centre with the intro. */
+  .hero-facts{
+    position:absolute;top:50%;
+    left:calc(var(--ring-size)*0.86 + 20px);
+    transform:translateY(-50%);
+    width:min(280px,calc(50vw - var(--ring-size)/2 - 48px));
+    margin-top:0;padding-top:8px;
+  }
+  .hero-facts p{font-size:12px;line-height:1.55}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-copy,body.settled .hero-copy,body.settled.copy-hidden .hero-copy{transition:none}
+  .rise{opacity:1;transform:none}
+  body.ready .rise{transition:none}
+  .view,.view.open{transition:none}
+}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <a href="#" class="brand">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span>이승수 보안 학습 아카이빙</span>
-    </a>
-    <nav class="nav-actions" aria-label="주요 메뉴" role="tablist">
-      <button type="button" class="nav-tab-btn is-active" id="tab-prologue-btn" role="tab" aria-selected="true" aria-controls="prologue-section">프롤로그</button>
-      <button type="button" class="nav-tab-btn" id="tab-archive-btn" role="tab" aria-selected="false" aria-controls="archive-section">아카이빙</button>
-      <a href="#profile-card" class="nav-tab-btn">공개범위</a>
-      <button type="button" class="status-badge admin-only" id="autosave-settings-btn" hidden>자동저장 설정</button>
-      <button type="button" class="btn-primary admin-only" id="write-post-btn" hidden>+ 글쓰기</button>
-    </nav>
-  </header>
 
-  <section class="hero" aria-label="아카이빙 소개 배너">
-    <div class="hero-inner">
-      <p class="hero-kicker">SECURITY STUDY ARCHIVE</p>
-      <h1 class="hero-title">이승수의 보안 학습 아카이빙</h1>
-      <p class="hero-subtitle">모의해킹과 취약점 진단을 목표로 주차별 학습 내용, 모의 퀴즈, 성취도를 기록합니다.</p>
+
+<div class="intro-veil" id="introVeil" aria-hidden="true"></div>
+<div class="intro-front" id="introFront" aria-hidden="true">
+  <svg class="intro-name" viewBox="0 0 820 230" overflow="visible">
+    <defs><mask id="introMask" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="3000" height="3000">
+      <g id="introCells" fill="#fff" shape-rendering="crispEdges"></g></mask></defs>
+    <text class="intro-name-fill" x="410" y="152" text-anchor="middle" mask="url(#introMask)">seung su lee</text>
+  </svg>
+  <span class="intro-role">Security / Seoul</span>
+  <span class="intro-count" id="introCount">0%</span>
+  <div class="intro-progress"><i id="introBar"></i></div>
+</div>
+<button class="intro-skip" id="introSkip" type="button">건너뛰기 →</button>
+
+<header>
+  <div class="where mono"><span><span class="cur-in">Currently in </span><b>Seoul</b></span><span class="clock" id="clock">-- --</span></div>
+  <div class="wordmark">seung su lee</div>
+  <div class="head-right">
+    <div class="dial-wrap">
+      <span class="dial-val" id="dialVal">0%</span>
+      <button class="dial" id="dial" role="slider" aria-label="배경 밝기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" disabled aria-hidden="true">
+        <span class="needle" id="needle"></span><span class="hub"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="ring-zone" id="ringZone">
+      <div class="ring" id="ring" aria-label="카테고리 원형 메뉴"></div>
+    <div class="hero-copy">
+      <span class="mono">Seung Su Lee / Seoul</span>
+      <h1>보안 학습자, 전직 매장 운영 책임자.<br><span class="dim">모의해킹과 취약점 진단 직무를 준비하고 있습니다.</span></h1>
+      <div class="strengths">
+        <div class="strength">
+          <span class="no">01</span>
+          <div>
+            <h2>피크타임 병목 해소와 명확한 구두 전달</h2>
+            <p>상황 피크타임 병목, 행동 우선순위와 동선 조정, 결과 매뉴얼 구성과 오전 미팅 주관. 근거 약 11년 경력.</p>
+          </div>
+        </div>
+        <div class="strength">
+          <span class="no">02</span>
+          <div>
+            <h2>자체 문제 출제와 보고서화 기반의 자기주도 학습</h2>
+            <p>상황 매일 쌓이는 수업, 행동 보고서 정리와 자체 출제와 오답 복기, 결과 1주차부터 5주차 기록. 근거 퀴즈 250/296.</p>
+          </div>
+        </div>
+        <div class="strength">
+          <span class="no">03</span>
+          <div>
+            <h2>반복 훈련을 통한 기본기 축적</h2>
+            <p>상황 기초가 가르는 분야, 행동 트럼펫과 주짓수 기초 반복, 결과 학습 기록 루틴. 근거 트럼펫 전공과 주짓수 수련.</p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-facts">
+        <p><b>활동</b> ALEPH 정보보안 과정 수강, Table Lock 6인 팀 프로젝트</p>
+        <p><b>근거</b> 약 11년 경력, 누적 퀴즈 250/296, T01 승인, T02 제출</p>
+      </div>
+    </div>
+      <div class="ring-foot">
+        <p class="ring-hint mono">Scroll to spin / Click to open</p>
+        <button class="replay-btn" id="replayBtn" type="button" disabled aria-hidden="true" aria-label="첫 로딩 화면 다시보기"><span class="replay-icon" aria-hidden="true">↻</span>다시보기</button>
+      </div>
     </div>
   </section>
+</main>
 
-  <main class="container">
-    <aside class="sidebar" aria-label="프로필 및 분류">
-      <section class="card" id="profile-card" aria-label="프로필 및 공개범위">
-        <div class="profile-top">
-          <img
-            id="profile-img"
-            src="./%EC%8A%A4%ED%81%AC%EB%A6%B0%EC%83%B7%202026-12-15%20142454.png"
-            alt="이승수 프로필 사진"
-            class="profile-img" width="72" height="72" loading="lazy" decoding="async"
-            onerror="this.style.display='none'"
-          />
-          <div>
-            <h2 class="profile-name">이승수</h2>
-            <button type="button" class="btn-secondary admin-only" id="change-photo-btn" hidden>사진 변경</button>
-          </div>
-        </div>
-        <p class="profile-bio">
-          11년 양식 주방 섹션 리더 경력을 바탕으로, 현재 모의해킹과 취약점 진단을 목표로 보안 역량을 쌓고 있습니다.
-        </p>
+<section class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="viewTitle" aria-hidden="true" inert>
+  <div class="view-bar">
+    <span class="mono" id="viewNo">01 / 08</span>
+    <span class="mid">seung su lee</span>
+    <button class="close-btn" id="closeBtn">Close ✕</button>
+  </div>
+  <div class="view-body">
+    <span class="no" id="viewTag">01</span>
+    <h2 id="viewTitle">소개</h2>
+    <div class="frame" id="viewFrame"></div>
+  </div>
+  <div class="view-nav">
+    <button id="prevBtn">← <b id="prevName"></b></button>
+    <button id="nextBtn"><b id="nextName"></b> →</button>
+  </div>
+</section>
 
-        <div id="scope-policy-box" class="scope-policy-box">
-          <p>
-            <strong>대상, 목적:</strong> 모의해킹과 취약점 진단을 목표로 학습 중인 보안 입문자로서, 주간 학습 기록과 퀴즈 성취도, 실습 정리 과정을 투명하게 보여 주기 위한 개인 학습 아카이빙 페이지입니다.
-          </p>
-          <p><strong>공개 정보 3가지</strong></p>
-          <ul>
-            <li>주간 보안, 네트워크 학습 기록 및 퀴즈 성취도 요약</li>
-            <li>11년 양식 주방 섹션 리더 경력 기반 소통, 조율, 실행 태도 및 자기소개</li>
-            <li>민감정보를 제외한 학습, 실습 기록 및 아카이빙 결과물</li>
-          </ul>
-          <p><strong>비공개 정보 3가지</strong></p>
-          <ul>
-            <li>개인 연락처(전화번호, 이메일) 및 상세 주소</li>
-            <li>가족, 지인, 강사, 동료 등 타인 실명 및 사적 정보</li>
-            <li>비밀번호, 토큰, API 키, 내부 시스템 설정값 등 보안 비밀값</li>
-          </ul>
-        </div>
-      </section>
+<script>
+(function(){
+  "use strict";
+  var CATS=["소개","여정","과제","학습","프로젝트","퀴즈","자격증","목표"];
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function pad(n){return (n<10?"0":"")+n;}
 
-      <section class="card archive-only" id="sidebar-search-card" aria-label="아카이브 내 검색" hidden>
-        <h2 class="section-label">아카이브 내 검색</h2>
-        <input
-          type="search"
-          id="search-input"
-          class="search-input"
-          placeholder="제목, 세부 주제, 내용 검색..."
-          aria-label="제목, 세부 주제, 내용 검색"
-        />
-      </section>
+  /* Seoul clock */
+  var clock=document.getElementById("clock");
+  function tickClock(){
+    try{
+      var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
+      clock.textContent=parts.replace(":"," ");
+    }catch(e){ clock.textContent=""; }
+  }
+  tickClock(); setInterval(tickClock,20000);
 
-      <section class="card archive-only" id="sidebar-category-card" aria-label="주차별 카테고리" hidden>
-        <h2 class="section-label">주차별 카테고리</h2>
-        <ul class="category-list" id="category-list"></ul>
-      </section>
-    </aside>
+  /* ---------- brightness dial ---------- */
+  var dial=document.getElementById("dial"), needle=document.getElementById("needle"),
+      dialVal=document.getElementById("dialVal"), brightness=0;
+  function gray(n){n=Math.max(0,Math.min(255,Math.round(n)));return "rgb("+n+","+n+","+n+")";}
+  var themeMeta=document.querySelector('meta[name="theme-color"]');
+  function applyBrightness(v){
+    brightness=Math.max(0,Math.min(100,v));
+    var t=brightness/100, r=document.documentElement.style;
+    /* The dial value IS the page background, end to end:
+       0%   background rgb(0,0,0) black,     text white (255)
+       50%  background rgb(128,128,128),     text black (0)
+       100% background rgb(255,255,255) white, text black (0)
+       Every layer that covers the screen (html, body, header, the
+       intro veil, the category view) paints with this same --bg, and
+       html/body also get it set directly below, so no fixed black
+       layer can sit on top of a bright value. The background only
+       ever gets lighter as the value rises. Text flips once, when
+       the rounded background reaches 118 (about 46%): white on 117
+       is 4.61:1 and black on 118 is 4.62:1, so body text stays at
+       or above 4.5:1 at every value. */
+    var bgVal=255*t;
+    var inkVal=Math.round(bgVal)<118?255:0;
+    /* Muted text sits between background and text, moving almost all
+       the way to the text color near the flip point, where any 4.5:1
+       text on mid gray has to be near black or near white, and softer
+       at both ends. Swept over the whole dial, muted text on the
+       background bottoms out at about 4.61:1 near 46%, so the whole
+       41-51% band clears 4.5:1 as well. It never crosses to the far
+       side of the text color, so nothing brightens while the value
+       drops. Borders stay decorative and softer. */
+    var mutedVal=bgVal+(inkVal-bgVal)*(0.62+0.38*Math.sin(Math.PI*t));
+    var lineVal=bgVal+(inkVal-bgVal)*0.16;
+    /* Cards stay a step lighter than the background at every value.
+       Card text flips when the rounded card color reaches 118, the
+       same point as body text, so card text also stays above 4.5:1
+       (minimum about 4.61:1) across the whole dial. */
+    var panelVal=bgVal+34-20*t;
+    var panelInkVal=Math.round(panelVal)<118?255:0;
+    r.setProperty("--bg",gray(bgVal));
+    /* Paint the actual page background directly as well, so the
+       canvas behind everything follows the dial even if a variable
+       consumer is ever missed. */
+    r.backgroundColor=gray(bgVal);
+    if(document.body)document.body.style.backgroundColor=gray(bgVal);
+    r.setProperty("--ink",gray(inkVal));
+    r.setProperty("--muted",gray(mutedVal));
+    r.setProperty("--line",gray(lineVal));
+    r.setProperty("--panel",gray(panelVal));
+    r.setProperty("--panel-ink",gray(panelInkVal));
+    if(themeMeta)themeMeta.setAttribute("content",gray(bgVal));
+    r.colorScheme=inkVal===255?"dark":"light";
+    needle.style.transform="rotate("+(-135+brightness*2.7)+"deg)";
+    dialVal.textContent=Math.round(brightness)+"%";
+    dial.setAttribute("aria-valuenow",String(Math.round(brightness)));
+    dial.setAttribute("aria-valuetext",Math.round(brightness)+"%");
+  }
+  applyBrightness(brightness);
+  var dialDrag=null;
+  /* Angle is measured from straight up, clockwise: lower left is
+     -135deg and means 0, straight up is 0deg and means 50, lower
+     right is +135deg and means 100. A tap on the dial jumps the
+     needle to the tapped angle. A drag then adds the angle the
+     finger actually turned, step by step, instead of re-reading the
+     absolute angle: turning clockwise through the wedge below the
+     dial keeps raising the value out of 0 toward 100, and turning
+     back counterclockwise lowers it again, so the value can never
+     get stuck on black in that wedge. Grabbing the hub and dragging
+     up or down works too. */
+  function dialAngle(e){
+    var b=dial.getBoundingClientRect();
+    var dx=e.clientX-(b.left+b.width/2), dy=e.clientY-(b.top+b.height/2);
+    if(Math.hypot(dx,dy)<7)return null;
+    return Math.atan2(dx,-dy)*180/Math.PI;
+  }
+  dial.addEventListener("pointerdown",function(e){
+    if(dialDrag)return;
+    var a=dialAngle(e);
+    dialDrag={id:e.pointerId,angle:a,y:e.clientY};
+    try{dial.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+    if(a!==null&&a>=-135&&a<=135)applyBrightness((a+135)/2.7);
+  });
+  dial.addEventListener("pointermove",function(e){
+    if(!dialDrag||e.pointerId!==dialDrag.id)return;
+    var a=dialAngle(e);
+    if(a!==null&&dialDrag.angle!==null){
+      var d=a-dialDrag.angle;
+      while(d>180)d-=360;
+      while(d<-180)d+=360;
+      if(d!==0)applyBrightness(brightness+d/2.7);
+      dialDrag.angle=a;
+    }else{
+      /* Hub grab, or the finger crossed the centre: vertical drag. */
+      var dy=dialDrag.y-e.clientY;
+      if(dy!==0)applyBrightness(brightness+dy/1.5);
+      if(a!==null)dialDrag.angle=a;
+    }
+    dialDrag.y=e.clientY;
+  });
+  dial.addEventListener("wheel",function(e){
+    e.preventDefault();
+    applyBrightness(brightness+(e.deltaY<0?5:-5));
+  },{passive:false});
+  function endDial(e){
+    if(dialDrag&&e.pointerId===dialDrag.id)dialDrag=null;
+  }
+  dial.addEventListener("pointerup",endDial);
+  dial.addEventListener("pointercancel",endDial);
+  dial.addEventListener("keydown",function(e){
+    var step=e.shiftKey?10:5, handled=true;
+    if(e.key==="ArrowRight"||e.key==="ArrowUp")applyBrightness(brightness+step);
+    else if(e.key==="ArrowLeft"||e.key==="ArrowDown")applyBrightness(brightness-step);
+    else if(e.key==="Home")applyBrightness(0);
+    else if(e.key==="End")applyBrightness(100);
+    else handled=false;
+    if(handled)e.preventDefault();
+  });
 
-    <div class="main-content">
-      <!-- 프롤로그 탭 화면 -->
-      <section class="card" id="prologue-section" role="tabpanel" aria-labelledby="tab-prologue-btn">
-        <span class="tag-pill">공지, 프롤로그</span>
-        <div class="card-header-row">
-          <h2 class="card-title">소개 및 근거로 보는 장점 3가지</h2>
-          <div class="btn-group">
-            <button type="button" class="btn-secondary" id="toggle-all-strengths-btn" aria-expanded="true">전체 접기 ▲</button>
-            <button type="button" class="btn-primary" id="open-archive-btn">아카이빙 보기 →</button>
-          </div>
-        </div>
-        <p style="margin: 10px 0 0 0; font-size: 14px; color: #4b5563;">
-          화려한 포장보다 매일 쌓이는 기록과 검증을 믿습니다. 각 항목을 눌러 세부 내용을 확인하실 수 있습니다.
-        </p>
+  /* ---------- ring menu ---------- */
+  /* Tap versus drag is judged by finger travel in pixels, with a
+     generous slop. The old check used ring angle, where a few pixels
+     of natural fingertip jitter on a phone already counted as a
+     drag, so the first tap was swallowed and the content only
+     opened on a second, steadier tap. */
+  var TAP_SLOP=16, suppressClickUntil=0;
+  var ring=document.getElementById("ring"), cards=[], selected=0;
+  /* One-line meta under each name, taken from that category's own
+     content, and a minimal line symbol drawn per category. */
+  var CARD_META=["11년 경력","요리/보안","T02 제출","1-5주차","6인 팀","250/296","3종 준비","모의해킹"];
+  var CARD_SYMBOL=[
+    '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>',
+    '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18c4.5 0 2.5-6 7-8.5"/>',
+    '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="m9 12.5 2 2 4-4.5"/>',
+    '<path d="M12 6C10 4.5 7.5 4 5 4v14c2.5 0 5 .5 7 2 2-1.5 4.5-2 7-2V4c-2.5 0-5 .5-7 2z"/><path d="M12 6v14"/>',
+    '<path d="m12 4 8 4-8 4-8-4z"/><path d="m4 12 8 4 8-4"/><path d="m4 16 8 4 8-4"/>',
+    '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6A2.6 2.6 0 1 1 12 12.4V14"/><path d="M12 17.2h.01"/>',
+    '<circle cx="12" cy="10" r="5"/><path d="m9.6 10 1.8 1.8 3.2-3.6"/><path d="m8.6 14.2-1.6 5.8 5-2.5 5 2.5-1.6-5.8"/>',
+    '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>'
+  ];
+  CATS.forEach(function(name,i){
+    var b=document.createElement("button");
+    b.className="card"; b.type="button"; b.disabled=true;
+    b.setAttribute("aria-hidden","true");
+    b.setAttribute("aria-label",pad(i+1)+" "+name+" 내용 열기");
+    b.innerHTML='<span class="card-top"><span class="tag">'+pad(i+1)+'/08</span>'+
+      '<span class="led" aria-hidden="true"></span></span>'+
+      '<span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '+
+      'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+      CARD_SYMBOL[i]+"</svg></span>"+
+      '<span class="card-bottom"><span class="name">'+name+'</span>'+
+      '<span class="meta">'+CARD_META[i]+"</span></span>";
+    /* A click opens the category content straight away, whichever
+       card it is. Dragging still only spins and selects, because a
+       drag release is filtered out by the moved check. A tap is
+       already opened on pointerup below, so the click that follows
+       it is ignored instead of opening the view a second time.
+       Keyboard activation (detail 0) always opens. */
+    b.addEventListener("click",function(e){
+      if(e.detail!==0&&(moved>TAP_SLOP||Date.now()<suppressClickUntil))return;
+      openView(i);
+    });
+    ring.appendChild(b); cards.push(b);
+  });
+  var center=document.createElement("div");
+  center.className="ring-center";
+  center.innerHTML='<div class="no" id="ringNo">01 / 08</div><div class="cur" id="ringCur">소개</div>';
+  document.getElementById("ringZone").appendChild(center);
+  var ringNo=center.querySelector("#ringNo"), ringCur=center.querySelector("#ringCur");
 
-        <div id="strengths-container">
-          <article class="strength-item">
-            <h3 class="strength-title"><button type="button" class="strength-toggle" aria-expanded="true" aria-controls="strength-body-1"><span>1. 피크타임 병목 해소와 명확한 구두 전달 (현장 소통, 위기 대응, 문제 해결)</span><span aria-hidden="true">▲</span></button></h3>
-            <div class="strength-body" id="strength-body-1">
-            <p><strong>상황:</strong> 다수 주문이 동시에 몰리는 피크타임 주방에서 조리 순서 혼선과 음식 서비스 지연(한 테이블 당 20분 내에 서비스가 기준이었으나 그 이상 딜레이가 됨)이 발생했습니다.</p>
-            <p><strong>행동:</strong> 주방 책임자로서 우선순위 기준을 세우고 협업이 필요한 파트의 경우 동선 최적화 및 전처리 작업량을 피크 시간대에 맞게 조절(기존 준비량에서 피크타임 대비 30% 증량하여 작업)하였습니다. 또한 예약자 현황에 맞춰 당일 서비스 특이사항을 체크하여 매일 서비스타임 시작 전 미팅을 통해 오퍼레이션이 원활할 수 있게 조율 하였습니다.</p>
-            <p><strong>결과:</strong> 조리 동선이 정비되어 음식 서비스 흐름이 안정(20분 내로 모든 테이블 음식이 서비스)되었고, 전처리 작업량 기준 재확립으로 피크 타임 주방 근무 직원의 업무 가중화가 해결 되었습니다.</p>
-            <p><strong>근거:</strong> 10년간의 주방 경력과 책임자 실무 경험</p>
-          </div>
-          </article>
+  var angle=0, targetAngle=0, velocity=0, dragging=null, moved=0, hovering=false;
+  /* Angular velocity of the spring that chases targetAngle, in
+     degrees per frame. It is what makes scroll and drag releases
+     coast and overshoot a little instead of easing dead. */
+  var spinVel=0, snapTimer=0;
+  var syncWhileSettling=false;
+  var introDone=false;
+  var cardMotion=cards.map(function(){return {rise:0,spread:0};});
+  function clamp01(v){return Math.max(0,Math.min(1,v));}
+  function lerpNum(a,b,t){return a+(b-a)*t;}
+  function easeOutQuint(t){return 1-Math.pow(1-t,5);}
+  function easeSpread(t){
+    var c=1.2;
+    return t<.5
+      ? (Math.pow(2*t,2)*((c+1)*2*t-c))/2
+      : (Math.pow(2*t-2,2)*((c+1)*(t*2-2)+c)+2)/2;
+  }
+  function layout(){
+    /* Phone cards sit further out (0.435) so the centre copy fits
+       inside the ring the way it does on desktop. */
+    var size=ring.clientWidth, radius=size*(window.innerWidth<=900?0.435:0.432);
+    cards.forEach(function(card,i){
+      var motion=cardMotion[i];
+      var riseE=easeOutQuint(clamp01(motion.rise));
+      var spreadE=easeSpread(clamp01(motion.spread));
+      var a=(angle+i*45-90)*Math.PI/180;
+      var finalX=Math.cos(a)*radius, finalY=Math.sin(a)*radius;
+      /* Stage 1: cards arrive one by one from below into a fanned stack. */
+      var stackX=(i-3.5)*size*0.062;
+      var stackY=size*0.155-Math.abs(i-3.5)*size*0.012;
+      var startX=stackX*1.35;
+      var startY=size*(reduced?0.36:0.8);
+      var risenX=lerpNum(startX,stackX,riseE);
+      var risenY=lerpNum(startY,stackY,riseE);
+      /* Stage 2: only after the stack is complete do the cards unfold into the ring. */
+      var x=lerpNum(risenX,finalX,spreadE);
+      var y=lerpNum(risenY,finalY,spreadE);
+      var stackRot=(i-3.5)*3.1;
+      var rot=lerpNum(stackRot,0,spreadE)+(1-riseE)*(i%2?5:-5);
+      var sc=0.9+0.1*riseE;
+      card.style.transform="translate(-50%,-50%) translate("+x+"px,"+y+"px) rotate("+rot+"deg) scale("+sc+")";
+      card.style.opacity=motion.rise<=0?"0":String(Math.min(1,motion.rise*5));
+      var shadowY=8+16*riseE, shadowBlur=18+30*riseE;
+      var shadowA=0.1+0.08*riseE+(card.classList.contains("sel")?0.07:0);
+      /* The lime edge rides in the shadow stack: a dark outer rim
+         keeps the edge readable on a white background, the inset
+         line is the lime edge itself, and the selected card adds
+         a lime glow to match its lit LED. */
+      var sel=card.classList.contains("sel");
+      card.style.boxShadow="0 0 0 1px rgba(10,12,10,.65),inset 0 0 0 1px rgba(200,241,105,"+(sel?0.85:0.28)+")"+
+        (sel?",0 0 18px rgba(200,241,105,.30)":"")+
+        ",0 "+shadowY+"px "+shadowBlur+"px rgba(0,0,0,"+shadowA+"),0 3px 10px rgba(0,0,0,.12)";
+      card.style.pointerEvents=introDone?"":"none";
+      card.style.zIndex=motion.spread<1?String(10+i):"2";
+    });
+  }
+  function nearestSelected(){return ((Math.round(-angle/45)%8)+8)%8;}
+  function syncSelection(){
+    var i=nearestSelected();
+    if(i!==selected)select(i,false);
+  }
+  function select(i,rotate){
+    selected=(i+CATS.length)%CATS.length;
+    cards.forEach(function(c,j){c.classList.toggle("sel",j===selected);});
+    ringNo.textContent=pad(selected+1)+" / 08";
+    ringCur.textContent=CATS[selected];
+    if(rotate)syncWhileSettling=false;
+    if(rotate&&!reduced){
+      var want=-selected*45;
+      var diff=((want-angle)%360+540)%360-180;
+      targetAngle=angle+diff; kick();
+    }else if(rotate){ angle=-selected*45; targetAngle=angle; spinVel=0; layout(); }
+  }
+  select(0,false);
 
-          <article class="strength-item">
-            <h3 class="strength-title"><button type="button" class="strength-toggle" aria-expanded="true" aria-controls="strength-body-2"><span>2. 자체 문제 출제와 보고서화 기반의 자기주도 학습 (검증, 기록화)</span><span aria-hidden="true">▲</span></button></h3>
-            <div class="strength-body" id="strength-body-2">
-            <p><strong>상황:</strong> IT 비전공 상태에서 정보보안 기초와 네트워크 기본 개념, 리눅스 활용법 등 기본적인 내용들의 전문성을 확립해야 했습니다.</p>
-            <p><strong>행동:</strong> 수업 후 핵심 내용을 보고서 형태로 정리하고, 스스로 문제를 만들어 풀이하며 오디오 스크립트로 이동 시간과 쉬는 시간, 식사 시간까지 알뜰하게 활용하여 반복 학습 하였습니다.</p>
-            <p><strong>결과:</strong> 1주차 보안 기초, 제로트러스트(9회차 86문항, 88.4%, 최종 평가 100%)와 2주차 네트워크, 서브네팅(86.0%)에 이어, 4~5주차 심화 네트워크 평가에서도 1회차 43.3%(13/30)에서 오답 복기 후 2회차 96.7%(58/60)로 53.4%p 끌어올리며 전 과정 누적 <span id="prologue-total">250 / 296</span>문항 기준 평균 정답률 <span id="prologue-accuracy">84.5%</span>를 기록하고 있습니다.</p>
-            <p><strong>근거:</strong> 주차별 아카이빙 게시판의 학습 보고서 및 자체 문제 풀이 기록</p>
-          </div>
-          </article>
+  ring.addEventListener("pointerdown",function(e){
+    if(!introDone)return;
+    var b=ring.getBoundingClientRect();
+    var cardEl=e.target&&e.target.closest?e.target.closest(".card"):null;
+    dragging={id:e.pointerId,
+              a:Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI,
+              start:angle,last:angle,t:performance.now(),
+              x:e.clientX,y:e.clientY,lastY:e.clientY,active:false,
+              mode:null,pointerType:e.pointerType,scrollVel:0,
+              card:cardEl?cards.indexOf(cardEl):-1};
+    moved=0; velocity=0;
+    /* Grabbing the ring catches it: any scroll-driven spin stops
+       where the finger or cursor took hold. */
+    spinVel=0; targetAngle=angle; clearTimeout(snapTimer);
+  });
+  window.addEventListener("pointermove",function(e){
+    if(!dragging||e.pointerId!==dragging.id)return;
+    var b=ring.getBoundingClientRect();
+    var a=Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI;
+    moved=Math.max(moved,Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y));
+    var now=performance.now();
+    if(!dragging.active){
+      /* Inside the tap slop the ring stays still, so fingertip
+         jitter neither nudges the card out from under the finger
+         nor turns the tap into a drag. Past the slop the drag
+         starts from the current finger angle, with no jump. */
+      if(moved<=TAP_SLOP)return;
+      dragging.active=true;
+      /* A near-vertical touch gesture is a scroll swipe, wherever
+         on the ring it starts: finger travel feeds the same scroll
+         spin as the wheel, so swipe up always advances to the next
+         category and swipe down always goes back, with the screen
+         staying put. Other drags turn the ring by the angle around
+         its centre, as before. */
+      dragging.mode=(dragging.pointerType==="touch"&&
+        Math.abs(e.clientY-dragging.y)>Math.abs(e.clientX-dragging.x)*1.4)
+        ?"scroll":"angular";
+      dragging.a=a; dragging.start=angle; dragging.last=angle;
+      if(dragging.mode==="scroll"){
+        /* lastY still holds the touch start, so this first step
+           includes the slop travel and the ring lands exactly
+           under the finger instead of trailing it. The touch
+           start time stays in dragging.t for the same reason:
+           the first velocity sample spans the whole gesture so
+           far, not a zero-length interval. */
+        trackScroll(dragging,dragging.lastY-e.clientY);
+        dragging.lastY=e.clientY;
+      }else dragging.t=now;
+      return;
+    }
+    if(dragging.mode==="scroll"){
+      trackScroll(dragging,dragging.lastY-e.clientY);
+      dragging.lastY=e.clientY;
+      return;
+    }
+    var d=a-dragging.a;
+    while(d>180)d-=360; while(d<-180)d+=360;
+    velocity=(dragging.start+d-dragging.last)/Math.max(1,now-dragging.t)*16;
+    dragging.last=dragging.start+d; dragging.t=now;
+    angle=dragging.start+d; targetAngle=angle;
+    layout(); syncSelection();
+  });
+  function endRing(cancelled,e){
+    if(!dragging||(e&&e.pointerId!==dragging.id))return;
+    var drag=dragging;
+    dragging=null;
+    if(!cancelled&&!drag.active&&moved<=TAP_SLOP&&drag.card>=0){
+      /* One tap opens the detail right here on release, without
+         waiting for the click event, which phones can drop when
+         the finger moved slightly or the card shifted. The click
+         that still follows is suppressed above. A pointercancel
+         means the browser took the gesture over, so
+         that path never opens anything. */
+      velocity=0;
+      suppressClickUntil=Date.now()+600;
+      openView(drag.card);
+    }else if(drag.active&&drag.mode==="scroll"){
+      /* The ring already followed the finger during the swipe.
+         Releasing it only hands the remaining finger speed to
+         the spring, which coasts a little and settles on the
+         nearest card. A pointercancel settles without momentum. */
+      velocity=0;
+      settleAfterScroll(cancelled?0:drag.scrollVel,drag.t);
+    }else if(drag.active){
+      /* A normal release coasts with inertia and settles on the
+         nearest card at the top, keeping the centre selection in
+         step on the way. A pointercancel means the browser took
+         the gesture over, usually for vertical page scroll on
+         phones, so no inertia is applied there: the ring simply
+         settles on the card nearest where the drag was cut off. */
+      var projected=cancelled?angle
+        :angle+(!reduced&&Math.abs(velocity)>0.4?velocity*14:0);
+      /* Hand part of the flick speed to the spring so the ring
+         keeps some momentum into the snap instead of restarting
+         from rest, without launching past the card it lands on. */
+      spinVel=cancelled?0:Math.max(-4.5,Math.min(4.5,velocity))*0.35;
+      velocity=0;
+      targetAngle=Math.round(projected/45)*45;
+      syncWhileSettling=true;
+      if(reduced){angle=targetAngle;spinVel=0;layout();syncSelection();syncWhileSettling=false;}
+      else kick();
+    }else velocity=0;
+    setTimeout(function(){moved=0;},60);
+  }
+  window.addEventListener("pointerup",function(e){endRing(false,e);});
+  window.addEventListener("pointercancel",function(e){endRing(true,e);});
+  ring.addEventListener("pointerenter",function(){hovering=true;});
+  ring.addEventListener("pointerleave",function(){hovering=false;});
+  ring.addEventListener("focusin",function(){hovering=true;});
+  ring.addEventListener("focusout",function(){hovering=false;});
+  ring.addEventListener("keydown",function(e){
+    if(!introDone||(e.key!=="ArrowRight"&&e.key!=="ArrowLeft"))return;
+    e.preventDefault();
+    select(selected+(e.key==="ArrowRight"?1:-1),true);
+    cards[selected].focus({preventScroll:true});
+  });
 
-          <article class="strength-item">
-            <h3 class="strength-title"><button type="button" class="strength-toggle" aria-expanded="true" aria-controls="strength-body-3"><span>3. 반복 훈련을 통한 기본기 축적 (장기 지속력, 디테일)</span><span aria-hidden="true">▲</span></button></h3>
-            <div class="strength-body" id="strength-body-3">
-            <p><strong>상황:</strong> 단기간에 눈에 띄는 성과가 나기 어려운 기술, 기초 역량 훈련 과정의 반복으로 꾸준함의 중요성을 깨닫게 됨.</p>
-            <p><strong>행동:</strong> 중학교 시절 클래식 트럼펫 연주와 주짓수 수련에서 익힌 기초 반복 습관을 학습과 운동 루틴에 그대로 적용했습니다.</p>
-            <p><strong>결과:</strong> 흔들리는 날에도 정해진 학습, 기록 단위를 이어가며 장기 과제를 완주할 수 있는 기준을 유지했습니다.</p>
-            <p><strong>근거:</strong> 장기 수련 경험과 주간 단위 학습, 복기 기록 지속</p>
-          </div>
-          </article>
-        </div>
-      </section>
+  var rafRunning=false;
+  function kick(){
+    if(rafRunning)return;
+    rafRunning=true; requestAnimationFrame(frame);
+  }
+  function frame(){
+    if(dragging){rafRunning=false;return;}
+    /* Near-critically damped spring: the ring glides toward its
+       target and settles with barely any overshoot (about a tenth
+       of a degree on a one-card step, down from roughly eight), so
+       scroll and flicks pass softly instead of bouncing past the
+       card and springing back. */
+    var diff=targetAngle-angle;
+    spinVel=(spinVel+diff*0.03)*0.75;
+    angle+=spinVel;
+    if(Math.abs(targetAngle-angle)<0.05&&Math.abs(spinVel)<0.05){
+      angle=targetAngle; spinVel=0; layout();
+      if(syncWhileSettling){syncSelection();syncWhileSettling=false;}
+      rafRunning=false; return;
+    }
+    layout();
+    if(syncWhileSettling)syncSelection();
+    requestAnimationFrame(frame);
+  }
+  layout();
+  window.addEventListener("resize",layout);
 
-      <!-- 아카이빙 탭 화면 -->
-      <div id="archive-section" role="tabpanel" aria-labelledby="tab-archive-btn" hidden>
-        <section class="card" aria-label="학습 성취도 집계">
-          <span class="tag-pill">학습 성취도 집계</span>
-          <div class="stats-header">
-            <h2 class="card-title">누적 학습 및 퀴즈 현황</h2>
-            <span style="font-size: 12px; color: #6b7280;">퀴즈 점수(맞힌 문항 / 전체 문항)가 기록된 글 기준 자동 계산</span>
-          </div>
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div class="stat-label">평균 정답률</div>
-              <div class="stat-value" id="avg-accuracy">-</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">누적 풀이 문항</div>
-              <div class="stat-value" id="total-questions">-</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">기록된 학습 글</div>
-              <div class="stat-value" id="total-posts">-</div>
-            </div>
-          </div>
-        </section>
+  /* ---------- scroll input spins the ring in place ---------- */
+  /* The page itself never scrolls: the first screen is fixed and
+     scroll gestures are read as input only. One full revolution
+     takes about 2.1 screen heights of travel, so a single wheel
+     notch turns the ring roughly two thirds of a card and the
+     pause snap carries it the rest of the way, instead of one
+     notch nearly completing the step on its own.
+     Finger swipes and wheel input share that ratio but apply it
+     differently. A swipe is direct manipulation: each pointermove
+     turns the ring by the finger travel right there in the event,
+     so the cards move while the finger moves and stop when it
+     stops. Routing swipes through the spring instead left the
+     ring frozen for the whole gesture, because the spring frame
+     stands down while a drag is in progress, and the accumulated
+     target only took effect after the finger lifted. Wheel and
+     trackpad deltas have no finger to follow, so they still feed
+     the spring target and glide. */
+  function applyScrollDelta(deltaPx){
+    if(!introDone||(typeof viewOpen!=="undefined"&&viewOpen)||!deltaPx)return 0;
+    /* Swiping up (positive delta) advances to the next category:
+       the top card moves off to the left and the following card
+       rises into its place. Swiping down reverses it. */
+    var d=-deltaPx*360/((window.innerHeight||1)*2.1);
+    angle+=d; targetAngle=angle; spinVel=0;
+    clearTimeout(snapTimer);
+    layout(); syncSelection();
+    return d;
+  }
+  /* Applies one finger step and keeps a smoothed angular velocity
+     in degrees per frame, for the release coast below. */
+  function trackScroll(state,deltaPx){
+    var now=performance.now(), d=applyScrollDelta(deltaPx);
+    if(d){
+      var inst=d/Math.max(1,now-state.t)*16;
+      state.scrollVel=state.scrollVel?state.scrollVel*0.55+inst*0.45:inst;
+    }
+    state.t=now;
+  }
+  /* On release the ring coasts with a share of the finger speed
+     and settles on the card nearest where that coast lands. A
+     finger that paused before lifting leaves no momentum, so a
+     slow drag released mid-card simply snaps to the nearest one. */
+  function settleAfterScroll(vel,lastMoveT){
+    clearTimeout(snapTimer);
+    if(reduced){
+      targetAngle=Math.round(angle/45)*45; angle=targetAngle; spinVel=0;
+      layout(); syncSelection(); syncWhileSettling=false;
+      return;
+    }
+    var v=performance.now()-lastMoveT>90?0:Math.max(-3,Math.min(3,vel||0));
+    targetAngle=Math.round((angle+v*10)/45)*45;
+    spinVel=v*0.35;
+    syncWhileSettling=true;
+    kick();
+  }
+  function feedScrollSpin(deltaPx){
+    if(!introDone||(typeof viewOpen!=="undefined"&&viewOpen))return;
+    if(!deltaPx)return;
+    /* Scrolling down advances to the next category: the top card
+       moves off to the left and the following card rises into its
+       place. Scrolling up reverses it. */
+    targetAngle-=deltaPx*360/((window.innerHeight||1)*2.1);
+    syncWhileSettling=true;
+    if(reduced){
+      angle=targetAngle; spinVel=0; layout(); syncSelection();
+      syncWhileSettling=false;
+      return;
+    }
+    kick();
+    clearTimeout(snapTimer);
+    snapTimer=setTimeout(function(){
+      if(!introDone||dragging||(typeof viewOpen!=="undefined"&&viewOpen))return;
+      targetAngle=Math.round(targetAngle/45)*45;
+      syncWhileSettling=true;
+      kick();
+    },220);
+  }
+  window.addEventListener("wheel",function(e){
+    var inFrame=e.target&&e.target.closest?e.target.closest(".frame"):null;
+    if(typeof viewOpen!=="undefined"&&viewOpen){
+      /* Inside an open category the wheel scrolls its content;
+         everywhere else on the overlay it does nothing. */
+      if(!inFrame)e.preventDefault();
+      return;
+    }
+    /* Never let the wheel scroll the page, even during the intro. */
+    e.preventDefault();
+    if(!introDone||dragging)return;
+    /* The dial reads its own wheel input as brightness. */
+    if(e.target&&e.target.closest&&e.target.closest("#dial"))return;
+    var delta=e.deltaY||e.deltaX;
+    if(e.deltaMode===1)delta*=33;
+    else if(e.deltaMode===2)delta*=window.innerHeight||1;
+    feedScrollSpin(delta);
+  },{passive:false});
 
-        <section class="card" id="posts-section" aria-label="전체보기">
-          <div class="card-header-row">
-            <div>
-              <h2 class="card-title" id="board-heading">전체보기</h2>
-              <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;" id="post-count-text">불러오는 중</p>
-            </div>
-            <button type="button" class="btn-secondary admin-only" id="review-write-btn" hidden>+ 복습 글쓰기</button>
-          </div>
-          <div id="posts-container">
-          </div>
-        </section>
+  /* Vertical touch swipes that start outside the ring: the same
+     scroll input, read from finger travel. Swipes starting on the
+     ring go through the ring drag, and swipes on the dial adjust
+     brightness, so both are left out here. A swipe that ends on
+     the replay button must not also click it. */
+  var swipe=null;
+  window.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"||swipe)return;
+    if(!introDone||(typeof viewOpen!=="undefined"&&viewOpen))return;
+    if(e.target&&e.target.closest&&
+       (e.target.closest(".ring")||e.target.closest("#dial")))return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,active:false,
+           t:performance.now(),scrollVel:0};
+    /* Touching the screen catches a ring still coasting from the
+       previous swipe, the same as grabbing the ring itself. */
+    spinVel=0; targetAngle=angle; clearTimeout(snapTimer);
+  });
+  window.addEventListener("pointermove",function(e){
+    if(!swipe||e.pointerId!==swipe.id)return;
+    if(!swipe.active){
+      if(Math.hypot(e.clientX-swipe.x,e.clientY-swipe.y)<=TAP_SLOP)return;
+      swipe.active=true;
+    }
+    /* Same direct tracking as a swipe starting on the ring: the
+       cards turn with the finger, not after it lifts. lastY
+       still holds the touch start on the first step, so the
+       slop travel is included and nothing trails behind. */
+    trackScroll(swipe,swipe.lastY-e.clientY);
+    swipe.lastY=e.clientY;
+  });
+  function endSwipe(e,cancelled){
+    if(!swipe||e.pointerId!==swipe.id)return;
+    if(swipe.active){
+      suppressClickUntil=Date.now()+600;
+      settleAfterScroll(cancelled?0:swipe.scrollVel,swipe.t);
+    }
+    swipe=null;
+  }
+  window.addEventListener("pointerup",function(e){endSwipe(e,false);});
+  window.addEventListener("pointercancel",function(e){endSwipe(e,true);});
 
-        <section class="card" id="reader-section" aria-label="학습 기록 상세" hidden>
-          <div class="card-header-row">
-            <button type="button" class="btn-secondary" id="back-to-list-btn">← 목록으로</button>
-            <div class="btn-group admin-only" id="reader-admin-actions" hidden>
-              <button type="button" class="btn-secondary" id="edit-post-btn">수정하기</button>
-              <button type="button" class="btn-secondary" id="delete-post-btn">삭제하기</button>
-            </div>
-          </div>
-          <div class="post-meta" style="margin-top: 16px;">
-            <span id="reader-meta"></span>
-            <span id="reader-date"></span>
-          </div>
-          <h2 class="card-title" id="reader-title" tabindex="-1"></h2>
-          <div class="reader-body" id="reader-body" style="margin-top: 14px;"></div>
-        </section>
+  /* Arrow and page keys step the ring one card, for keyboards
+     without a wheel. The dial keeps its own arrow keys. */
+  document.addEventListener("keydown",function(e){
+    if(!introDone||(typeof viewOpen!=="undefined"&&viewOpen))return;
+    if(e.target&&e.target.closest&&e.target.closest("#dial"))return;
+    if(e.key==="ArrowDown"||e.key==="PageDown"){
+      e.preventDefault(); select(selected+1,true);
+    }else if(e.key==="ArrowUp"||e.key==="PageUp"){
+      e.preventDefault(); select(selected-1,true);
+    }
+  });
 
-        <section class="card" id="editor-section" aria-label="학습 기록 작성" hidden>
-          <div class="card-header-row">
-            <h2 class="card-title" id="editor-heading" tabindex="-1">새 학습 기록 작성</h2>
-            <button type="button" class="btn-secondary" id="cancel-editor-btn">취소</button>
-          </div>
-          <form class="editor-form" id="post-form">
-            <div class="form-grid-4">
-              <label>주차
-                <input type="number" id="post-week" min="1" max="52" step="1" required />
-              </label>
-              <label>날짜
-                <input type="date" id="post-date" required />
-              </label>
-              <label>퀴즈 맞힌 수
-                <input type="number" id="post-correct" min="0" step="1" value="0" />
-              </label>
-              <label>퀴즈 전체 문항
-                <input type="number" id="post-total" min="0" step="1" value="0" />
-              </label>
-            </div>
-            <label>세부 주제
-              <input type="text" id="post-topic" placeholder="예: ACL, NAT와 PAT, GRE over IPsec" />
-            </label>
-            <label>제목
-              <input type="text" id="post-title" placeholder="예: [6주차] 핵심 주제" required />
-            </label>
-            <label>요약
-              <textarea id="post-summary" rows="2" placeholder="한 문장 요약과 퀴즈 결과"></textarea>
-            </label>
-            <label>본문 (빈 줄로 문단 구분)
-              <textarea id="post-content" rows="12" placeholder="개념 정리 문단들을 빈 줄로 나눠 입력하세요. 마지막 문단은 퀴즈 복기로 마무리합니다."></textarea>
-            </label>
-            <p class="editor-status" id="editor-status" role="status"></p>
-            <div class="btn-group">
-              <button type="submit" class="btn-primary" id="save-post-btn">저장하고 GitHub에 반영</button>
-            </div>
-          </form>
-        </section>
-      </div>
+  /* ---------- intro sequence: veil, pixel name, count, wipe, cards orbit in ---------- */
+  var veil=document.getElementById("introVeil"), front=document.getElementById("introFront"),
+      countEl=document.getElementById("introCount"), cellsG=document.getElementById("introCells"),
+      barEl=document.getElementById("introBar");
+  /* Pixel cells over the name, built once and reshuffled on every run,
+     including replays. The veil and front are hidden, never removed. */
+  var introCells=[], introOrder=[], introShown=0, introRun=0;
+  if(cellsG){
+    var COLS=72,ROWS=20,CW=820/COLS,CH=230/ROWS;
+    for(var gy=0;gy<ROWS;gy++)for(var gx=0;gx<COLS;gx++){
+      var rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+      rect.setAttribute("x",gx*CW);rect.setAttribute("y",gy*CH);
+      rect.setAttribute("width",CW+0.5);rect.setAttribute("height",CH+0.5);
+      rect.style.display="none"; cellsG.appendChild(rect); introCells.push(rect);
+    }
+    introOrder=introCells.map(function(_,i){return i;});
+  }
+  function shuffleIntroCells(){
+    for(var i=introOrder.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)), t=introOrder[i];
+      introOrder[i]=introOrder[j]; introOrder[j]=t;
+    }
+  }
+  function setIntroControlsEnabled(enabled){
+    /* The dial sits under the intro veil for pointer input, but
+       keyboard focus could still reach it and change brightness
+       mid-intro. Disable it with the other controls, and drop any
+       focus it held when a replay starts. */
+    if(dial){
+      dial.disabled=!enabled;
+      if(enabled)dial.removeAttribute("aria-hidden");
+      else{
+        dial.setAttribute("aria-hidden","true");
+        if(document.activeElement===dial)dial.blur();
+      }
+    }
+    cards.forEach(function(card){
+      card.disabled=!enabled;
+      if(enabled)card.removeAttribute("aria-hidden");
+      else card.setAttribute("aria-hidden","true");
+    });
+    if(replayBtn){
+      replayBtn.disabled=!enabled;
+      if(enabled)replayBtn.removeAttribute("aria-hidden");
+      else replayBtn.setAttribute("aria-hidden","true");
+    }
+  }
+  function finishIntro(){
+    /* Cancels any intro frame still in flight, so skipping mid-run
+       cannot be undone by the animation loop. */
+    introRun++;
+    introDone=true;
+    angle=0; targetAngle=0; velocity=0; spinVel=0; dragging=null; syncWhileSettling=false;
+    clearTimeout(snapTimer);
+    cardMotion.forEach(function(motion){motion.rise=1;motion.spread=1;});
+    setIntroControlsEnabled(true);
+    layout();
+    document.body.classList.add("ready","ring-visible","settled");
+    document.body.classList.remove("intro-lock");
+    if(veil)veil.style.display="none";
+    if(front)front.style.display="none";
+  }
+  function startIntro(){
+    if(!veil||!front){finishIntro();return;}
+    var run=++introRun;
+    introDone=false;
+    angle=0; targetAngle=0; velocity=0; spinVel=0; dragging=null; moved=0; syncWhileSettling=false;
+    clearTimeout(snapTimer);
+    dialDrag=null;
+    if(typeof viewOpen!=="undefined"&&viewOpen)closeView();
+    select(0,false);
+    cardMotion.forEach(function(motion){motion.rise=0;motion.spread=0;});
+    setIntroControlsEnabled(false);
+    document.body.classList.remove("ready","ring-visible","settled");
+    document.body.classList.add("intro-lock");
+    shuffleIntroCells(); introShown=0;
+    introCells.forEach(function(cell){cell.style.display="none";});
+    countEl.textContent="0%";
+    if(barEl)barEl.style.transform="scaleX(0)";
+    veil.style.display=""; front.style.display="";
+    veil.style.clipPath="inset(0 0 0 0)";
+    front.style.clipPath="inset(0 0 0 0)";
+    layout();
+    /* Only the name reveal is slowed; card rise and ring spread keep their original pace. */
+    var COUNT=reduced?900:3800, HOLD=reduced?120:650, WIPE=reduced?500:1150;
+    var WIPE0=COUNT+HOLD;
+    var RISE0=WIPE0+(reduced?120:220), RISE_STAGGER=reduced?60:100, RISE_DUR=reduced?520:900;
+    var STACK_DONE=RISE0+(cards.length-1)*RISE_STAGGER+RISE_DUR;
+    var SPREAD0=STACK_DONE+(reduced?120:220), SPREAD_STAGGER=reduced?45:80, SPREAD_DUR=reduced?600:1150;
+    var INTRO_END=SPREAD0+(cards.length-1)*SPREAD_STAGGER+SPREAD_DUR;
+    var T0=null;
+    function easeInOut(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+    function introFrame(now){
+      if(run!==introRun)return;
+      if(T0===null)T0=now;
+      var t=now-T0;
+      /* phase 1: count + pixel fill */
+      var cp=Math.min(1,t/COUNT), ce=easeInOut(cp);
+      countEl.textContent=Math.round(ce*100)+"%";
+      if(barEl)barEl.style.transform="scaleX("+ce+")";
+      var want=Math.floor(ce*introCells.length);
+      while(introShown<want){introCells[introOrder[introShown]].style.display="";introShown++;}
+      /* phase 2: veil wipes up and reveals the page from the bottom */
+      var wp=clamp01((t-WIPE0)/WIPE);
+      if(wp>0){
+        var we=easeInOut(wp);
+        veil.style.clipPath="inset(0 0 "+(we*100)+"% 0)";
+        front.style.clipPath="inset(0 0 "+(we*100)+"% 0)";
+      }
+      if(t>=WIPE0+80)document.body.classList.add("ready");
+      if(t>=RISE0-120)document.body.classList.add("ring-visible");
+      if(wp>=1&&veil.style.display!=="none"){
+        veil.style.display="none";front.style.display="none";
+        document.body.classList.remove("intro-lock");
+      }
+      /* phase 3: rise into the stack first, then unfold into the circle */
+      for(var k=0;k<cards.length;k++){
+        cardMotion[k].rise=clamp01((t-RISE0-k*RISE_STAGGER)/RISE_DUR);
+        cardMotion[k].spread=clamp01((t-SPREAD0-k*SPREAD_STAGGER)/SPREAD_DUR);
+      }
+      layout();
+      if(t>=INTRO_END){finishIntro();return;}
+      requestAnimationFrame(introFrame);
+    }
+    /* Two frames guarantee the loading screen has painted before
+       time starts, on the first run and on every replay. */
+    requestAnimationFrame(function(){
+      if(run!==introRun)return;
+      requestAnimationFrame(function(){
+        if(run!==introRun)return;
+        requestAnimationFrame(introFrame);
+      });
+    });
+  }
+  var replayBtn=document.getElementById("replayBtn");
+  if(replayBtn)replayBtn.addEventListener("click",function(){
+    if(Date.now()<suppressClickUntil)return;
+    startIntro();
+  });
+  var skipBtn=document.getElementById("introSkip");
+  function skipIntro(){
+    if(introDone)return;
+    var hadFocus=skipBtn&&document.activeElement===skipBtn;
+    finishIntro();
+    if(hadFocus&&cards[selected])cards[selected].focus({preventScroll:true});
+  }
+  if(skipBtn)skipBtn.addEventListener("click",skipIntro);
+  document.addEventListener("keydown",function(e){
+    if(!introDone&&e.key==="Escape")skipIntro();
+  });
+  if(!veil||!front){finishIntro();}
+  else{
+    document.body.classList.add("intro-lock");
+    angle=0; targetAngle=0; layout();
+    var fontCssLinks=Array.prototype.slice.call(document.querySelectorAll("link[data-font-css]"));
+    var fontCssWait=Promise.all(fontCssLinks.map(function(link){
+      if(link.rel==="stylesheet")return Promise.resolve();
+      return new Promise(function(resolve){
+        link.addEventListener("load",resolve,{once:true});
+        link.addEventListener("error",resolve,{once:true});
+      });
+    }));
+    var fontWait=fontCssWait.then(function(){
+      if(!document.fonts||!document.fonts.load)return null;
+      return Promise.all([
+        document.fonts.load('132px "UnifrakturMaguntia"'),
+        document.fonts.load('12px "IBM Plex Mono"')
+      ]);
+    });
+    var fontTimeout=new Promise(function(resolve){setTimeout(resolve,1200);});
+    /* If the intro was skipped while fonts were loading, do not
+       restart it when the wait resolves. */
+    Promise.race([fontWait,fontTimeout]).then(function(){
+      if(!introDone)startIntro();
+    },function(){
+      if(!introDone)startIntro();
+    });
+  }
 
-      <section class="card mini-quiz-box" id="mini-quiz-section" aria-label="미니 퀴즈">
-        <div class="quiz-header">
-          <span class="quiz-badge" id="mini-quiz-tag">100문항 랜덤</span>
-          <span class="quiz-step" id="mini-quiz-streak">정답 0회</span>
-        </div>
-        <h2 class="card-title" style="font-size: 17px; margin-bottom: 8px;">미니 퀴즈</h2>
-        <div id="mini-quiz-body"></div>
-        <div class="quiz-actions">
-          <button type="button" class="quiz-next-btn" id="mini-quiz-check-btn">정답 확인</button>
-          <button type="button" class="btn-secondary" id="mini-quiz-next-btn">다음 랜덤 문제</button>
-        </div>
-        <p class="quiz-feedback" id="mini-quiz-feedback" role="status"></p>
-      </section>
-    </div>
-  </main>
+  /* ---------- category view ---------- */
+  /* Quiz pool covering weeks 1 to 5 of the course. */
+  var QUIZ_BANK=[
+    {"w": 1, "q": "정보보안 3대 요소(CIA) 중 인가되지 않은 노출을 막는 성질은?", "o": ["기밀성", "무결성", "가용성", "부인방지"], "a": 0, "e": "기밀성은 허가된 대상만 정보에 접근하도록 보장합니다."},
+    {"w": 1, "q": "전송과 저장 중 데이터 위변조 없이 정확성을 유지하는 성질은?", "o": ["기밀성", "무결성", "가용성", "식별성"], "a": 1, "e": "무결성은 데이터의 정확성과 완전성을 뜻합니다."},
+    {"w": 1, "q": "인가된 사용자가 제때 정보와 시스템에 접근할 수 있게 하는 요소는?", "o": ["기밀성", "무결성", "가용성", "책임추적성"], "a": 2, "e": "가용성은 서비스의 지속적인 접근 가능성을 의미합니다."},
+    {"w": 1, "q": "제로 트러스트(Zero Trust) 모델의 기본 원칙은?", "o": ["내부망 무조건 신뢰", "절대 신뢰하지 않고 항상 검증", "방화벽만 있으면 충분", "1회 로그인 영구 권한"], "a": 1, "e": "Zero Trust는 'Never Trust, Always Verify'가 핵심입니다."},
+    {"w": 1, "q": "취약한 활동이나 기능을 배제해 위험 원인 자체를 없애는 전략은?", "o": ["위험 회피", "위험 전가", "위험 수용", "위험 완화"], "a": 0, "e": "위험 회피는 위험을 유발하는 요소나 행위를 피하거나 중단합니다."},
+    {"w": 1, "q": "보험이나 외주 계약 등으로 위험 부담을 타 주체와 나누는 전략은?", "o": ["위험 회피", "위험 전가", "위험 수용", "위험 식별"], "a": 1, "e": "위험 전가는 보험이나 계약 등을 통해 위험을 이전합니다."},
+    {"w": 1, "q": "10진수 25를 2진수로 변환한 값은?", "o": ["11001", "10101", "11101", "10011"], "a": 0, "e": "16 + 8 + 1 = 25 → 11001(2)입니다."},
+    {"w": 1, "q": "16진수 2F를 10진수로 변환한 값은?", "o": ["31", "45", "47", "63"], "a": 2, "e": "(2 × 16) + 15 = 47입니다."},
+    {"w": 1, "q": "10진수 192를 16진수로 표기한 것은?", "o": ["0xA0", "0xB0", "0xC0", "0xD0"], "a": 2, "e": "192 = 12 × 16 + 0 → 0xC0입니다."},
+    {"w": 1, "q": "2진수 10110100을 16진수로 변환한 것은?", "o": ["0xB4", "0xA4", "0xC4", "0x94"], "a": 0, "e": "1011(B) + 0100(4) → 0xB4입니다."},
+    {"w": 1, "q": "최소 권한 원칙(Least Privilege)의 주된 목적은?", "o": ["권한 공유", "침해 시 피해 확산 최소화", "로그 축소", "전체 쓰기 허용"], "a": 1, "e": "업무에 꼭 필요한 최소 권한만 부여해 피해를 줄입니다."},
+    {"w": 1, "q": "심층 방어(Defense in Depth)의 특징은?", "o": ["단일 장비 의존", "다층 보안 통제 적용", "패치 생략", "경계 방화벽만 사용"], "a": 1, "e": "여러 계층에 보안 통제를 중복 배치해 방어력을 높입니다."},
+    {"w": 1, "q": "취약점 진단과 모의해킹의 차이로 알맞은 것은?", "o": ["모두 공격만 수행", "진단은 결함과 취약점 탐지, 모의해킹은 공격 시나리오로 영향 검증", "무단 침투 수행", "소스코드만 검토"], "a": 1, "e": "진단은 체계적인 점검과 탐지, 모의해킹은 실제 공격 시뮬레이션으로 영향을 검증합니다."},
+    {"w": 1, "q": "1바이트(Byte)는 몇 비트인가?", "o": ["4비트", "8비트", "16비트", "32비트"], "a": 1, "e": "1바이트는 8비트입니다."},
+    {"w": 1, "q": "2진수 00001111과 11110000의 비트 AND 결과는?", "o": ["00000000", "11111111", "00001111", "11110000"], "a": 0, "e": "겹치는 1 비트가 없으므로 00000000입니다."},
+    {"w": 1, "q": "2진수 00001111과 10100000의 비트 OR 16진수 값은?", "o": ["0xAF", "0xFF", "0xA0", "0x0F"], "a": 0, "e": "10101111(2) = 0xAF입니다."},
+    {"w": 1, "q": "위험(Risk) 평가의 대표 구성 요소 조합은?", "o": ["자산, 위협, 취약점", "OS, 브라우저, 모니터", "IP, MAC, 포트", "키보드, 마우스, 선"], "a": 0, "e": "자산 가치와 위협, 취약점, 영향과 가능성으로 평가합니다."},
+    {"w": 1, "q": "행위자를 로그 등으로 추적할 수 있게 하는 보안 성질은?", "o": ["책임추적성", "가용성", "압축성", "휘발성"], "a": 0, "e": "누가 어떤 행동을 했는지 추적할 수 있는 성질이 책임추적성입니다."},
+    {"w": 1, "q": "10진수 100을 2진수로 변환한 것은?", "o": ["1100100", "1010100", "1110100", "1100010"], "a": 0, "e": "64 + 32 + 4 = 100 → 1100100(2)입니다."},
+    {"w": 1, "q": "제로 트러스트에서 정책 결정과 접근 제어를 담당하는 핵심 지점은?", "o": ["PDP(정책 결정)와 PEP(정책 집행)", "허브와 리피터", "모니터", "모뎀"], "a": 0, "e": "접근 요청을 판단하는 PDP와 실제 차단/허용을 수행하는 PEP입니다."},
+    {"w": 2, "q": "전송 계층(4계층)의 프로토콜 데이터 단위(PDU)는?", "o": ["프레임", "패킷", "세그먼트", "비트"], "a": 2, "e": "4계층 PDU는 세그먼트(TCP)/데이터그램(UDP)입니다."},
+    {"w": 2, "q": "네트워크 계층(3계층)의 주요 주소와 PDU는?", "o": ["MAC, 프레임", "IP, 패킷", "포트, 세그먼트", "도메인, 비트"], "a": 1, "e": "3계층은 IP 주소 기반 경로 설정을 하며 PDU는 패킷입니다."},
+    {"w": 2, "q": "상위 데이터가 하위 계층으로 내려가며 헤더가 붙는 과정은?", "o": ["캡슐화", "역캡슐화", "프래그멘테이션", "해제"], "a": 0, "e": "각 계층의 제어 정보가 추가되는 과정을 캡슐화라 합니다."},
+    {"w": 2, "q": "PC와 스위치 등 서로 다른 장비 연결에 주로 쓰는 케이블은?", "o": ["스트레이트 스루", "크로스오버", "동축", "콘솔만"], "a": 0, "e": "서로 다른 유형의 장비 연결에는 보통 스트레이트 스루를 씁니다."},
+    {"w": 2, "q": "IPv4 /26 마스크와 사용 가능 호스트 수는?", "o": ["255.255.255.192, 62개", "255.255.255.128, 126개", "255.255.255.224, 30개", "255.255.255.240, 14개"], "a": 0, "e": "/26 블록 크기 64에서 네트워크 주소와 브로드캐스트 주소를 제외하면 62개입니다."},
+    {"w": 2, "q": "192.168.10.70/27이 속한 네트워크 주소는?", "o": ["192.168.10.0", "192.168.10.64", "192.168.10.96", "192.168.10.128"], "a": 1, "e": "/27 블록 크기 32 기준 64~95 대역이므로 .64입니다."},
+    {"w": 2, "q": "192.168.10.64/27의 직접 브로드캐스트 주소는?", "o": ["192.168.10.94", "192.168.10.95", "192.168.10.127", "192.168.10.255"], "a": 1, "e": "64~95 블록의 마지막 주소인 192.168.10.95입니다."},
+    {"w": 2, "q": "스위치와 라우터의 기본 차이로 알맞은 것은?", "o": ["스위치는 L2 MAC 스위칭, 라우터는 L3 IP 라우팅", "스위치가 인터넷 경로표 생성", "라우터가 MAC 테이블만 사용", "차이 없음"], "a": 0, "e": "스위치는 LAN 내 L2 프레임 전달, 라우터는 네트워크 간 L3 패킷 전달입니다."},
+    {"w": 2, "q": "광케이블이 구리선보다 갖는 장점으로 옳은 것은?", "o": ["EMI 면역력과 장거리 전송 유리", "전파 신호 사용", "무조건 저가", "도청 불가"], "a": 0, "e": "빛 신호 기반이므로 전자기 간섭에 강하고 장거리에 유리합니다."},
+    {"w": 2, "q": "255.255.255.240의 CIDR 표기는?", "o": ["/26", "/27", "/28", "/29"], "a": 2, "e": "240(11110000)이므로 24 + 4 = /28입니다."},
+    {"w": 2, "q": "사설 IPv4 대역(RFC 1918)에 속하지 않는 것은?", "o": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "8.8.8.0/24"], "a": 3, "e": "8.8.8.8은 공인 IP이며 나머지가 대표 사설 IP 대역입니다."},
+    {"w": 2, "q": "종단 간 신뢰성 있는 전송과 흐름 제어를 담당하는 계층은?", "o": ["물리 계층", "데이터 링크 계층", "전송 계층", "응용 계층"], "a": 2, "e": "전송 계층(4계층)이 종단 간 전달과 흐름/오류 제어를 담당합니다."},
+    {"w": 2, "q": "192.168.1.100과 255.255.255.192의 네트워크 주소는?", "o": ["192.168.1.0", "192.168.1.64", "192.168.1.128", "192.168.1.192"], "a": 1, "e": "100 AND 192 = 64이므로 192.168.1.64입니다."},
+    {"w": 2, "q": "/30 서브넷의 사용 가능 호스트 IP 수는?", "o": ["1개", "2개", "4개", "6개"], "a": 1, "e": "총 4개 주소 중 네트워크 주소와 브로드캐스트 주소를 뺀 2개입니다."},
+    {"w": 2, "q": "UTP 케이블에서 선쌍을 꼬는(Twist) 주된 이유는?", "o": ["길이 단축", "EMI 및 크로스토크 감소", "색상 구분", "전압 상승"], "a": 1, "e": "꼬임 구조로 외부 노이즈와 인접 쌍 간섭(크로스토크)을 줄입니다."},
+    {"w": 2, "q": "이더넷 MAC 주소는 몇 비트인가?", "o": ["32비트", "48비트", "64비트", "128비트"], "a": 1, "e": "MAC 주소는 48비트(6바이트, 16진수 12자리)입니다."},
+    {"w": 2, "q": "192.168.5.129/25 대역의 첫 번째 사용 가능 호스트는?", "o": ["192.168.5.1", "192.168.5.128", "192.168.5.129", "192.168.5.130"], "a": 2, "e": "/25의 128~255 블록에서 네트워크 주소는 .128, 첫 호스트는 .129입니다."},
+    {"w": 2, "q": "브로드캐스트 도메인을 논리적으로 분리하는 기술은?", "o": ["VLAN", "ARP", "DNS", "DHCP"], "a": 0, "e": "VLAN은 물리 스위치 포트를 논리 그룹으로 나눠 브로드캐스트 도메인을 분리합니다."},
+    {"w": 2, "q": "비트(0, 1) 물리 신호를 전송하는 계층은?", "o": ["1계층 물리 계층", "2계층 데이터 링크", "3계층 네트워크", "5계층 세션"], "a": 0, "e": "1계층은 물리 매체 위 비트 신호 전송을 담당합니다."},
+    {"w": 2, "q": "255.255.255.252의 CIDR 표기는?", "o": ["/28", "/29", "/30", "/31"], "a": 2, "e": "252(11111100)이므로 24 + 6 = /30입니다."},
+    {"w": 3, "q": "목적지 MAC이 테이블에 없을 때 스위치가 취하는 동작은?", "o": ["드롭", "플러딩", "라우팅", "NAT"], "a": 1, "e": "미등록 유니캐스트는 수신 포트를 뺀 같은 VLAN 포트로 플러딩합니다."},
+    {"w": 3, "q": "출발지 MAC과 수신 포트를 테이블에 기록하는 동작은?", "o": ["러닝(Learning)", "에이징", "필터링", "블로킹"], "a": 0, "e": "수신 프레임 출발지 MAC을 학습하는 과정이 Learning입니다."},
+    {"w": 3, "q": "802.1Q VLAN 태그의 길이는?", "o": ["2바이트", "4바이트", "8바이트", "16바이트"], "a": 1, "e": "802.1Q 태그는 4바이트입니다."},
+    {"w": 3, "q": "802.1Q 트렁크에서 태그 없이 오가는 기본 VLAN은?", "o": ["Native VLAN", "Management VLAN", "Voice VLAN", "Blackhole VLAN"], "a": 0, "e": "기본 Native VLAN(VLAN 1) 프레임은 태그 없이 전송됩니다."},
+    {"w": 3, "q": "L2 스위치 루프를 방지하는 프로토콜은?", "o": ["STP", "RIP", "ARP", "TELNET"], "a": 0, "e": "Spanning Tree Protocol(STP)이 중복 링크 루프를 차단합니다."},
+    {"w": 3, "q": "STP Root Bridge 선출 1차 기준은?", "o": ["MAC 오름차순", "Bridge ID 최솟값", "포트 번호 최솟값", "대역폭 최댓값"], "a": 1, "e": "Bridge ID가 가장 낮은 스위치가 Root Bridge가 됩니다."},
+    {"w": 3, "q": "RSTP(802.1w)가 기존 STP(802.1D)보다 뛰어난 점은?", "o": ["루프 허용", "빠른 토폴로지 수렴 속도", "VLAN 미지원", "IP 자동할당"], "a": 1, "e": "RSTP는 포트 역할과 제안/동의 교환으로 수렴이 훨씬 빠릅니다."},
+    {"w": 3, "q": "단말 PC 한 대를 연결하는 스위치 포트 모드는?", "o": ["access 모드", "trunk 모드", "ip routing", "loopback"], "a": 0, "e": "단말 연결 포트는 access 모드로 설정합니다."},
+    {"w": 3, "q": "여러 VLAN 트래픽을 스위치 간 링크로 전달하는 모드는?", "o": ["Access", "Trunk", "Passive", "Monitor"], "a": 1, "e": "다수 VLAN 프레임을 태그와 함께 실어 보내는 모드가 Trunk입니다."},
+    {"w": 3, "q": "L2 루프 발생 현상으로 볼 수 없는 것은?", "o": ["브로드캐스트 스톰", "MAC 테이블 흔들림", "중복 프레임", "DNS 도메인 만료"], "a": 3, "e": "L2 루프는 브로드캐스트 스톰, 중복 프레임, MAC 불안정을 일으킵니다."},
+    {"w": 3, "q": "스위치 기본 Priority 값으로 흔히 쓰이는 기준값은?", "o": ["32768", "0", "1024", "65535"], "a": 0, "e": "기본 브리지 우선순위는 32768입니다."},
+    {"w": 3, "q": "장비 초기 CLI 접속에 쓰는 케이블은?", "o": ["Console 케이블", "Crossover", "광케이블", "SFP"], "a": 0, "e": "콘솔 포트를 통해 장비 초기 설정을 진행합니다."},
+    {"w": 3, "q": "비루트 스위치에서 Root Bridge로 가는 최저 비용 포트는?", "o": ["Root Port", "Blocked Port", "Disabled Port", "Err-disabled"], "a": 0, "e": "루트 경로 비용이 가장 낮은 포트가 Root Port입니다."},
+    {"w": 3, "q": "MAC 주소 테이블 기본 Aging Time은 보통 몇 초인가?", "o": ["10초", "60초", "300초", "3600초"], "a": 2, "e": "일반적인 스위치 MAC 테이블 기본 에이징 타임은 300초입니다."},
+    {"w": 3, "q": "서로 다른 VLAN 간 통신을 위해 필요한 장비/기능은?", "o": ["L3 라우터 또는 L3 스위치 라우팅", "더미 허브", "크로스오버 선만", "MAC 해제"], "a": 0, "e": "다른 VLAN/서브넷 간 통신에는 L3 라우팅이 필요합니다."},
+    {"w": 3, "q": "프레임 전체를 수신해 FCS 검사 후 전달하는 방식은?", "o": ["Store-and-Forward", "Cut-Through", "Fragment-Free", "Half-Duplex"], "a": 0, "e": "Store-and-Forward는 전체 프레임을 받아 FCS 오류를 확인합니다."},
+    {"w": 3, "q": "Cut-Through 스위칭의 장점은?", "o": ["목적지 MAC 확인 즉시 전달해 지연이 짧음", "디스크 저장", "최대 오류 검사", "L3 헤더만 확인"], "a": 0, "e": "목적지 MAC 주소를 읽자마자 전달하므로 지연이 낮습니다."},
+    {"w": 3, "q": "STP에서 실제 프레임 전달과 MAC 학습을 하는 상태는?", "o": ["Forwarding", "Blocking", "Listening", "Disabled"], "a": 0, "e": "Forwarding 상태에서만 정상 전달과 MAC 학습이 동작합니다."},
+    {"w": 3, "q": "트렁크 양단 Native VLAN 불일치 시 생길 수 있는 문제는?", "o": ["트래픽 섞임 및 연결 경고/보안 문제", "IPv6 비활성화", "MAC 64비트화", "DHCP 삭제"], "a": 0, "e": "Native VLAN이 다르면 비태그 프레임 해석 오류가 날 수 있습니다."},
+    {"w": 3, "q": "Cisco IOS 특권 모드 진입 명령어는?", "o": ["enable", "configure terminal", "show ip route", "ping"], "a": 0, "e": "enable 입력 시 특권 모드(#)로 전환됩니다."},
+    {"w": 4, "q": "여러 물리 링크를 하나의 논리 링크로 묶는 기술은?", "o": ["이더채널(EtherChannel)", "ARP 스푸핑", "Telnet", "SNMPv1"], "a": 0, "e": "이더채널은 다중 링크를 단일 논리 링크로 묶어 대역폭과 이중화를 제공합니다."},
+    {"w": 4, "q": "IEEE 표준 이더채널 협상 프로토콜은?", "o": ["LACP", "PAgP", "VTP", "CDP"], "a": 0, "e": "LACP는 IEEE 표준, PAgP는 시스코 독점 프로토콜입니다."},
+    {"w": 4, "q": "LACP에서 양쪽 모두 능동적으로 협상을 시작하는 조합은?", "o": ["Active - Active", "Passive - Passive", "On - Passive", "Desirable - Off"], "a": 0, "e": "최소 한쪽이 Active여야 LACP 협상이 시작됩니다."},
+    {"w": 4, "q": "Port Security 위반 시 패킷을 조용히 폐기하는 모드는?", "o": ["Protect", "Restrict", "Shutdown", "Allow"], "a": 0, "e": "Protect는 위반 프레임을 폐기만 합니다."},
+    {"w": 4, "q": "Port Security 위반 시 포트를 err-disabled로 끄는 기본 모드는?", "o": ["Shutdown", "Protect", "Restrict", "Transparent"], "a": 0, "e": "기본 위반 모드는 Shutdown입니다."},
+    {"w": 4, "q": "OSPF 백본 영역 번호는?", "o": ["Area 0", "Area 999", "Area 255", "Area 100"], "a": 0, "e": "OSPF는 Area 0이 백본 영역입니다."},
+    {"w": 4, "q": "OSPF의 라우팅 프로토콜 분류는?", "o": ["링크 상태(Link-State)", "거리 벡터", "정적 전용", "L2 프로토콜"], "a": 0, "e": "OSPF는 링크 상태(LSA/SPF) 프로토콜입니다."},
+    {"w": 4, "q": "EIGRP가 루프 없는 백업 경로를 관리할 때 쓰는 알고리즘, 조건은?", "o": ["DUAL과 Feasibility Condition", "STP와 BPDU", "ARP와 RARP", "SMTP와 POP3"], "a": 0, "e": "EIGRP는 DUAL 알고리즘과 Feasible Distance/Reported Distance를 사용합니다."},
+    {"w": 4, "q": "OSPF 멀티액세스 세그먼트에서 LSA 트래픽을 줄이기 위해 뽑는 라우터는?", "o": ["DR과 BDR", "Root Bridge", "DHCP Relay", "NAT Pool"], "a": 0, "e": "DR/BDR 선출로 인접성 및 LSA 플러딩을 줄입니다."},
+    {"w": 4, "q": "AD(Administrative Distance) 값이 가장 낮은 경로는?", "o": ["직접 연결(Connected, 0)", "RIP(120)", "OSPF(110)", "EIGRP 내부(90)"], "a": 0, "e": "직접 연결 경로의 AD는 0으로 가장 낮습니다."},
+    {"w": 4, "q": "172.16.20.0/24를 4개 서브넷으로 나누려면 빌릴 비트는?", "o": ["1비트", "2비트", "3비트", "4비트"], "a": 1, "e": "2^2 = 4개 서브넷이므로 호스트에서 2비트를 빌립니다."},
+    {"w": 4, "q": "172.16.20.0/26의 두 번째 서브넷 주소는?", "o": ["172.16.20.0", "172.16.20.64", "172.16.20.128", "172.16.20.192"], "a": 1, "e": "/26 블록 크기 64 기준 두 번째는 .64입니다."},
+    {"w": 4, "q": "동적 학습 MAC을 설정에 남기는 Port Security 옵션은?", "o": ["sticky", "aging static", "vlan access", "cdp enable"], "a": 0, "e": "mac-address sticky로 학습된 MAC을 설정에 고정합니다."},
+    {"w": 4, "q": "OSPF Cost 계산의 기본 기준 지표는?", "o": ["대역폭(Bandwidth)", "홉 수만", "MAC 크기", "TTL"], "a": 0, "e": "OSPF Cost는 대역폭 기반으로 산출됩니다."},
+    {"w": 4, "q": "EIGRP 기본 메트릭 계산에 기본 활성화된 K값 요소는?", "o": ["대역폭(Bandwidth)과 지연(Delay)", "신뢰도, 부하만", "MTU, TTL만", "IP, 포트"], "a": 0, "e": "기본적으로 Bandwidth(K1)와 Delay(K3)가 사용됩니다."},
+    {"w": 4, "q": "err-disabled 포트를 수동 복구할 때 쓰는 명령 흐름은?", "o": ["shutdown 후 no shutdown", "reload 후 format", "clear arp", "show vlan brief"], "a": 0, "e": "shutdown 후 no shutdown으로 포트를 다시 살립니다."},
+    {"w": 4, "q": "이더채널 멤버 포트 간 일치 조건이 아닌 것은?", "o": ["속도, Duplex, VLAN/Trunk 일치", "동일 스위치 멤버십", "PC 바탕화면 색", "동일 그룹 번호"], "a": 2, "e": "PC 바탕화면 색은 이더채널 성립과 무관합니다."},
+    {"w": 4, "q": "라우터가 최장 일치(Longest Prefix Match)를 따르는 이유는?", "o": ["더 구체적인 경로를 우선 선택하기 위해", "항상 기본경로 우선", "랜덤 분산", "IP 삭제"], "a": 0, "e": "서브넷 마스크가 가장 긴(구체적인) 경로를 선택합니다."},
+    {"w": 4, "q": "10.1.4.130/25의 브로드캐스트 주소는?", "o": ["10.1.4.127", "10.1.4.255", "10.1.5.127", "10.1.4.191"], "a": 1, "e": "/25의 128~255 블록 브로드캐스트는 10.1.4.255입니다."},
+    {"w": 4, "q": "VLAN 목록과 포트 상태를 확인하는 명령어는?", "o": ["show vlan brief", "show ip nat translations", "show crypto ipsec sa", "debug ip icmp"], "a": 0, "e": "show vlan brief로 VLAN과 포트를 확인합니다."},
+    {"w": 5, "q": "Standard ACL 번호 범위로 옳은 것은?", "o": ["1~99 및 1300~1999", "100~199 및 2000~2699", "10~20만", "8000~9000"], "a": 0, "e": "Standard ACL은 1~99와 1300~1999 범위입니다."},
+    {"w": 5, "q": "Extended ACL 번호 범위로 옳은 것은?", "o": ["100~199 및 2000~2699", "1~99만", "10~50", "500~600"], "a": 0, "e": "Extended ACL은 100~199와 2000~2699 범위입니다."},
+    {"w": 5, "q": "출발지 IP만 보는 Standard ACL은 보통 어디에 가깝게 두는가?", "o": ["목적지(Destination) 근처", "콘솔 포트", "루프백만", "전원부"], "a": 0, "e": "목적지 가까이 배치해야 다른 경로 차단을 줄일 수 있습니다."},
+    {"w": 5, "q": "IP, 프로토콜, 포트까지 거르는 Extended ACL은 보통 어디에 두는가?", "o": ["출발지(Source) 근처", "DNS 내부만", "케이블 중간", "모니터"], "a": 0, "e": "출발지 가까이서 불필요한 트래픽을 조기 차단합니다."},
+    {"w": 5, "q": "ACL 문장 맨 끝에 암묵적으로 존재하는 기본 규칙은?", "o": ["Implicit Deny All", "Implicit Permit All", "로그 자동 전송", "IP 자동 변경"], "a": 0, "e": "일치 조건이 없으면 모두 거부하는 Implicit Deny가 있습니다."},
+    {"w": 5, "q": "와일드카드 마스크에서 '0'과 '1'의 의미는?", "o": ["0=일치 검사, 1=무시", "0=무시, 1=일치 검사", "둘 다 일치", "둘 다 무시"], "a": 0, "e": "와일드카드 마스크는 0 비트를 대조하고 1 비트를 무시합니다."},
+    {"w": 5, "q": "다수 사설 IP가 공인 IP와 포트 번호 조합으로 외부 통신하는 방식은?", "o": ["PAT(NAT Overload)", "Static 1:1", "ARP Proxy", "STP 차단"], "a": 0, "e": "PAT는 포트 번호로 세션을 구분해 다수 호스트를 변환합니다."},
+    {"w": 5, "q": "내부 IP와 외부 IP를 1:1 고정 매핑하는 방식은?", "o": ["Static NAT", "PAT", "Dynamic Pool", "포트포워딩만"], "a": 0, "e": "Static NAT는 1:1 고정 주소 변환입니다."},
+    {"w": 5, "q": "GRE 터널링의 특징으로 알맞은 것은?", "o": ["다양한 프로토콜 캡슐화 가능하나 기본 암호화는 없음", "기본 AES-256 암호화 포함", "L1 신호 전송", "DNS 해석"], "a": 0, "e": "GRE 자체는 암호화 기능이 없으므로 IPsec과 함께 씁니다."},
+    {"w": 5, "q": "GRE over IPsec을 쓰는 주된 이유는?", "o": ["GRE 터널 트래픽의 암호화, 무결성, 인증 확보", "패킷 10바이트 고정", "MAC 제거", "방화벽 해제"], "a": 0, "e": "GRE 터널 위에 IPsec을 결합해 기밀성과 무결성을 보호합니다."},
+    {"w": 5, "q": "IPsec에서 암호화와 무결성, 인증을 제공하는 대표 프로토콜은?", "o": ["ESP", "HTTP", "FTP", "TFTP"], "a": 0, "e": "ESP는 페이로드 암호화와 인증, 무결성을 제공합니다."},
+    {"w": 5, "q": "IPsec 키 교환 및 SA 협상 프로토콜 계열은?", "o": ["IKE", "ARP", "IGMP", "LLDP"], "a": 0, "e": "IKE(IKEv1/IKEv2)가 키와 SA를 협상합니다."},
+    {"w": 5, "q": "단일 호스트 192.168.1.10과 같은 와일드카드 표기는?", "o": ["192.168.1.10 0.0.0.0", "192.168.1.10 255.255.255.255", "192.168.1.10 0.0.0.255", "any"], "a": 0, "e": "전체 32비트를 대조하려면 와일드카드 0.0.0.0을 씁니다."},
+    {"w": 5, "q": "ACL에서 모든 주소를 뜻하는 키워드는?", "o": ["any", "none", "local", "loopback"], "a": 0, "e": "any는 0.0.0.0 255.255.255.255와 같습니다."},
+    {"w": 5, "q": "내부 네트워크의 실제 호스트 주소를 뜻하는 NAT 용어는?", "o": ["Inside Local", "Outside Global", "Root Cost", "Designated Port"], "a": 0, "e": "Inside Local은 내부 측 실제 주소입니다."},
+    {"w": 5, "q": "외부 인터넷 대상이 가진 공인 IP를 뜻하는 NAT 용어는?", "o": ["Outside Global", "Inside Local", "Native VLAN", "Sticky MAC"], "a": 0, "e": "Outside Global은 외부 네트워크의 글로벌 IP 주소입니다."},
+    {"w": 5, "q": "기본 GRE 헤더의 크기는?", "o": ["4바이트", "12바이트", "20바이트", "64바이트"], "a": 0, "e": "표준 GRE 기본 헤더는 4바이트입니다."},
+    {"w": 5, "q": "ACL 항목 평가 순서와 첫 일치 시 동작은?", "o": ["위에서 아래로 순차 검사 후 처음 일치 규칙 즉시 적용", "끝까지 합산 후 다수결", "아래에서 위로 역순", "로그만 남김"], "a": 0, "e": "ACL은 위에서부터 첫 매치(First Match) 규칙을 적용합니다."},
+    {"w": 5, "q": "NAT 변환에 inside/outside 인터페이스와 함께 필요한 것은?", "o": ["변환 대상 트래픽을 지정하는 ACL과 Pool 또는 overload 설정", "Telnet 서버", "FTP 익명", "STP 끄기"], "a": 0, "e": "변환할 트래픽을 걸러내는 ACL과 NAT 규칙이 필요합니다."},
+    {"w": 5, "q": "ESP가 AH와 다른 핵심 차이점은?", "o": ["ESP는 페이로드 암호화를 지원함", "AH가 암호화 지원", "ESP는 무결성 미지원", "L2 전용"], "a": 0, "e": "ESP는 페이로드 암호화를 지원하며 AH는 암호화가 없습니다."}
+  ];
 
-  <footer class="footer">
-    <span>© 이승수 보안 학습 아카이빙</span>
-    <span>개인 연락처 및 상세 주소 비공개</span>
-  </footer>
+  /* The first screen stays brief; the detail views carry the full record. */
+  var DETAILS=[
+    {lead:"서울에 거주하며 모의해킹과 취약점 진단 직무를 준비하고 있습니다. 약 11년 요리사와 매장 운영 책임자로 일한 경력이 있습니다.",
+     sections:[
+       {h:"대상과 공개 범위",rows:[
+         ["대상","이 페이지를 보는 ALEPH 평가자와 채용 담당자입니다. 경력 전환 과정과 현재 학습 상태, 과제 결과물을 한곳에서 확인할 수 있게 구성했습니다."],
+         ["공개 범위","공개 가능한 경력과 학습, 프로젝트 내용만 담았습니다. 전화번호와 이메일, 주소 같은 개인정보와 토큰, 비밀번호 같은 비밀값은 넣지 않았습니다."],
+         ["기록 분리","이 페이지는 제출용 자기소개 페이지입니다. 주차별 학습 기록 아카이빙은 별도 홈페이지에 따로 쌓고 링크로 연결했습니다."]]},
+       {h:"현재 상태",rows:[
+         ["과정","2026년 11월부터 코리아IT아카데미 SKT ALEPH 정보보안 과정을 수강하고 있습니다."],
+         ["준비 직무","모의해킹과 취약점 진단 분야 취업을 준비하고 있습니다."],
+         ["병행","6인 팀 프로젝트 Table Lock을 진행하고 있습니다."],
+         ["홈페이지","이 페이지는 제출용 자기소개 페이지입니다. 소개와 여정, 과제와 학습, 프로젝트와 퀴즈, 자격증과 목표를 정리했으며, 학습 기록 아카이빙은 별도 홈페이지에 따로 쌓고 있습니다."],
+         ["거주","서울에 거주하고 있습니다."]]},
+       {h:"핵심 장점",rows:[
+         ["병목 해소와 전달","상황: 피크타임에 주문이 몰리며 주방 동선에 병목이 생기는 매장 운영 환경. 행동: 매장 운영 책임자로 우선순위와 동선을 조정하고, 주문과 진행 상황을 명확히 구두로 전달했습니다. 결과: 피크타임 병목 해소 매뉴얼을 구성하고 매일 오전 미팅을 주관했으며, VIP 코스 메뉴 구성과 서비스, 매장 운영 전반을 담당했습니다. 근거: 약 11년 양식 요리사와 매장 인차지 책임자 경력입니다.",{label:"근거: 여정 보기",cat:1}],
+         ["자기주도 학습","상황: 매일 새로운 수업 내용이 쌓이고 이해도를 스스로 확인해야 하는 학습 환경. 행동: 수업 내용을 보고서 형태로 정리하고, 직접 만든 문제로 풀이와 오답 복기를 반복합니다. 결과: 1주차부터 5주차까지 핵심 개념 정리와 퀴즈 풀이 및 오답 복기 기록이 쌓였습니다. 근거: 누적 퀴즈 기록 2026년 12월 17일 기준 250/296, 84.5%와 별도 아카이빙 홈페이지의 주차별 기록입니다.",{label:"근거: 학습 기록 아카이빙 홈페이지",href:"https://leess521.github.io/seungsu-security-log/"}],
+         ["기본기 축적","상황: 기초 반복이 실력을 가르는 분야를 오래 이어 온 과정. 행동: 중학교 클래식 트럼펫 전공과 주짓수 수련에서 기초를 반복해 쌓는 훈련을 이어 왔습니다. 결과: 같은 반복 습관을 보안 학습과 기록 루틴에 적용해 매일 정리하고 복기하는 방식으로 자리 잡았습니다. 근거: 중학교 트럼펫 전공 이력과 현재 주짓수 수련입니다.",{label:"근거: 여정 보기",cat:1}]]},
+       {h:"학습 방식",rows:[
+         ["이해","단순 암기보다 제1원리 이해를 먼저 잡고, 어려운 개념은 쉬운 비유로 이해한 뒤 단계적으로 확장합니다."],
+         ["기록","트러블슈팅 과정과 실패 원인을 기록으로 남기는 방식을 중시합니다."],
+         ["복기","틀린 문제와 헷갈린 개념을 오답 복기로 정리해 다시 봅니다."]]}],
+     links:[{label:"학습 기록 아카이빙 홈페이지 열기",href:"https://leess521.github.io/seungsu-security-log/"}]},
+    {lead:"매장 운영에서 쌓은 경험을 보안 실무로 옮기는 과정입니다.",
+     sections:[
+       {h:"시간순 기록",rows:[
+         ["중학교","클래식 트럼펫을 전공했습니다. 반복 훈련으로 기본기를 쌓는 습관이 이때부터 이어졌습니다."],
+         ["요리사와 매장 운영","약 11년간 양식 요리사와 매장 인차지 책임자로 일했습니다. 매장 운영자로 피크타임 병목 해소 매뉴얼 구성과 매일 오전 미팅 주관, VIP 코스 메뉴 구성 및 서비스, 매장 운영 전반에 관한 부분을 담당하여 왔습니다."],
+         ["2026년 9월","매장 운영 근무를 마치고 정보보안 분야로 전환을 준비했습니다."],
+         ["2026년 11월","코리아IT아카데미 SKT ALEPH 정보보안 과정을 시작했습니다."],
+         ["2026년 12월 17일","ALEPH T01 자기소개 웹사이트 과제가 승인 완료됐습니다."],
+         ["2026년 12월 22일","ALEPH T02 보안 출입통제 게임을 제출했습니다."],
+         ["현재","리눅스마스터 2급, 네트워크관리사 2급, 정보보안산업기사 자격증을 준비하고 6인 팀 프로젝트를 진행하고 있습니다."]]},
+       {h:"방향",rows:[
+         ["확장","애플리케이션 보안과 DevSecOps를 다리로 삼아 설계와 규칙을 만드는 자리로 이동하는 방향입니다."],
+         ["장기","보안 아키텍처와 거버넌스 설계자를 장기 목표로 두고 있습니다."]]}]},
+    {lead:"ALEPH 과제 결과물과 다음 과제 기준입니다. 이 홈페이지는 기록을 쌓는 곳이 아니라 제출용 자기소개 페이지입니다.",
+     sections:[
+       {h:"T01 자기소개 웹사이트",rows:[
+         ["대상과 공개 범위","대상은 ALEPH 평가자와 채용 담당자입니다. 공개 가능한 경력과 학습, 프로젝트만 담고 개인정보와 비밀값은 제외했습니다."],
+         ["결과물","제출용 자기소개를 담은 이 홈페이지입니다. 소개, 여정, 과제, 학습, 프로젝트, 퀴즈, 자격증, 목표 여덟 카테고리로 구성돼 있습니다."],
+         ["구성","첫 화면의 원형 메뉴에서 카테고리를 고르면 상세 내용이 바로 열리고, 밝기 다이얼로 화면 명도를 조절할 수 있습니다."],
+         ["상태","2026년 12월 17일 승인 완료됐습니다."],
+         ["운영","이 홈페이지에는 기록을 쌓지 않습니다. 주차별 학습 기록과 퀴즈 기록 아카이빙은 별도 홈페이지에 따로 기록합니다."]]},
+       {h:"T02 보안 출입통제 게임",rows:[
+         ["구성","낮에는 사원증을 심사해 통과와 거부와 구금을 판단하고, 밤에는 생계비를 정산합니다. 규칙이 늘어나며 14일 동안 진행됩니다."],
+         ["판단 기준","구금은 위조와 수배와 불법 소지품, 거부는 만료와 출입 금지 부서와 서류 미비로 나누고, 겹치면 구금이 우선합니다. 문제 칸을 정확히 짚으면 지목 보너스가 붙습니다."],
+         ["부가 요소","방 꾸미기 소품 19종을 직접 끌어다 배치할 수 있고, 방문자 도감과 X-ray 스캐너, 돌발 보안 경보 미니게임이 들어 있습니다. 엔딩은 5종입니다."],
+         ["상태","2026년 12월 22일 제출을 마쳤습니다."]]},
+       {h:"T03 이미지와 텍스트 합성 도구",rows:[
+         ["상태","다음 과제입니다. 계획 시간은 4시간에서 5시간입니다."],
+         ["편집","편집과 미리보기, PNG와 JPEG 다운로드, 미지원 형식 처리가 기준입니다."],
+         ["비율","1:1, 4:5, 9:16 비율의 미리보기와 다운로드 결과가 일치해야 합니다."],
+         ["검사","극단 입력 12건을 검사하고, 템플릿 3개 이상을 생성, 수정, 삭제할 수 있으며 새로고침 후에도 유지돼야 합니다."],
+         ["그 외","JSON 가져오기, 완성 이미지 3개, 사용 권한 확인, 메타데이터 제거가 기준에 들어 있습니다."]]},
+       {h:"검사 기록",rows:[
+         ["첫 화면","1366x768과 1920x1080 첫 화면에 소개와 현재 활동, 근거가 함께 보입니다. 가로 오버플로는 0건입니다."],
+         ["링크","학습 기록 아카이빙 홈페이지와 보안 출입통제 게임 링크가 모두 정상 응답하는지 확인했습니다."],
+         ["Tab 이동","밝기 다이얼과 카테고리 카드, 다시보기 버튼 순서로 Tab 이동이 되고, 상세 화면 안에서는 포커스가 화면 안에 머물며 닫으면 원래 위치로 돌아옵니다."],
+         ["제목 순서","첫 화면 제목 다음에 장점 제목이 이어지고, 상세 화면은 카테고리 제목, 구역 제목, 항목 제목 순서로 내려갑니다."],
+         ["명도 대비","배경 밝기 다이얼 전 구간에서 본문과 보조 텍스트, 카테고리 카드 텍스트 명도 대비가 4.5:1 이상으로 유지됩니다."],
+         ["콘솔 오류","페이지 로딩과 카테고리 열기, 퀴즈 풀이 과정에서 콘솔 오류가 없는지 확인했습니다."],
+         ["상호작용","원형 메뉴는 마우스 클릭과 드래그, 스크롤로 돌릴 수 있고 키보드 방향키와 Enter로도 같은 동작을 합니다. 밝기 다이얼도 드래그와 방향키 모두 됩니다."],
+         ["개인정보와 비밀값","전화번호와 이메일, 주소 같은 개인정보와 토큰, 비밀번호 같은 비밀값은 0건입니다."]]}],
+     links:[{label:"학습 기록 아카이빙 홈페이지 열기",href:"https://leess521.github.io/seungsu-security-log/"},
+            {label:"보안 출입통제 게임 열기",href:"https://leess521.github.io/seungsu-security-log/access-zero/"}]},
+    {lead:"수업 내용을 보고서 형태로 정리하고 자체 문제로 복기합니다. 주차별 기록 아카이빙은 별도 홈페이지에 쌓고, 이 페이지에는 학습 방향과 주제 요약만 담았습니다.",
+     sections:[
+       {h:"기록 현황",rows:[
+         ["기록 범위","별도 아카이빙 홈페이지에 1주차부터 5주차까지 기록이 정리돼 있습니다. 날짜는 2026년 11월 30일, 12월 1일, 12월 5일, 12월 12일, 12월 15일입니다."],
+         ["최신 기록","아카이빙 홈페이지의 2026년 12월 15일자 5주차 기록은 ACL 필터링과 NAT 및 PAT, GRE over IPsec 터널링을 다룹니다."],
+         ["누적 퀴즈","2026년 12월 17일 기준 250/296, 84.5%입니다."]]},
+       {h:"주차별 주제",rows:[
+         ["1주차","정보보안 기초입니다. CIA 3요소와 제로 트러스트, 위험 관리, 진법 변환과 비트 연산을 다룹니다."],
+         ["2주차","네트워크 기초입니다. OSI 계층과 캡슐화, IPv4 서브네팅, 스위치와 라우터의 차이를 다룹니다."],
+         ["3주차","스위칭입니다. MAC 주소 학습과 플러딩, VLAN과 트렁크, STP와 RSTP를 다룹니다."],
+         ["4주차","링크 이중화와 라우팅입니다. EtherChannel과 Port Security, OSPF와 EIGRP를 다룹니다."],
+         ["5주차","접근 제어와 터널링입니다. ACL 필터링과 NAT 및 PAT, GRE over IPsec을 다룹니다."]]},
+       {h:"정리 방식",rows:[
+         ["본문 구조","핵심 개념 정리와 퀴즈 풀이 및 오답 복기로 나눠 기록합니다."],
+         ["보고서 지향","개요, 환경, 상세 분석, 위험 평가, 대응 방안의 실무 보고서 구조를 지향합니다."],
+         ["점검","아카이빙 홈페이지에 기록을 올린 뒤 링크와 퀴즈 동작, 콘솔 오류를 확인합니다."]]}],
+     links:[{label:"학습 기록 아카이빙 홈페이지 열기",href:"https://leess521.github.io/seungsu-security-log/"}]},
+    {lead:"진행 중이거나 계획 중인 프로젝트 목록입니다.",
+     projects:[
+       {name:"Table Lock",status:"진행 중",
+        desc:"6인 팀 프로젝트입니다. 다브랜드와 다지점 F&B 사업부의 예약과 결제와 민감정보를 통합 관리하는 기획으로, 브랜드와 지점 단위 데이터 분리와 직급별 권한, 분기별 원격 보안 점검과 보고 체계를 설계합니다. 개인 포트폴리오용으로 실제로 작동하는 프로그램 결과물로도 진행하고 싶어 하는 주제입니다."},
+       {name:"보안 출입통제 게임",status:"제출 완료",
+        desc:"ALEPH T02 제출작입니다. 낮에는 사원증을 심사하고 밤에는 생계비를 정산하는 14일 구성에 엔딩 5종, 방 꾸미기 소품 19종, 방문자 도감과 X-ray 스캐너가 들어 있습니다. 2026년 12월 22일 제출했습니다.",
+        link:{label:"게임 열기",href:"https://leess521.github.io/seungsu-security-log/access-zero/"}},
+       {name:"개인 홈페이지",status:"제출용",
+        desc:"지금 보고 있는 이 홈페이지입니다. 기록을 쌓는 페이지가 아니라 제출용 자기소개 페이지로, 소개와 여정, 과제와 학습, 프로젝트와 퀴즈, 자격증과 목표를 여덟 카테고리로 정리했습니다. 학습 기록 아카이빙은 별도 홈페이지에 따로 기록합니다.",
+        link:{label:"학습 기록 아카이빙 홈페이지 열기",href:"https://leess521.github.io/seungsu-security-log/"}},
+       {name:"동생과 만드는 타이쿤 게임",status:"계획 중",
+        desc:"동생과 함께 타이쿤 계열 게임을 만들 계획입니다. 운영과 성장을 다루는 경영 시뮬레이션 장르로, 기획부터 제작까지 함께 진행할 예정입니다."}],
+     sections:[
+       {h:"공통 기준",rows:[
+         ["결과물","기획으로 끝내지 않고 실제로 작동하는 결과물을 만드는 쪽을 지향합니다."],
+         ["기록","과정과 실패 원인을 기록으로 남겨 다음 작업의 근거로 씁니다."]]}]},
+    {lead:"배운 범위 안에서만 문제를 내고 틀린 문제를 다시 봅니다. 아래 미니 퀴즈는 1주차부터 5주차까지 배운 내용으로 만든 100문항 풀입니다.",
+     sections:[
+       {h:"기록과 규칙",rows:[
+         ["누적 기록","2026년 12월 17일 기준 250/296, 84.5%입니다."],
+         ["구성","교시별 10문항, 하루 마무리와 주차별 종합 20문항으로 출제합니다."],
+         ["출제 기준","이전 문제와 중복하지 않고, 아직 학습하지 않은 개념은 출제하지 않습니다."],
+         ["복기","틀린 문제와 헷갈린 개념을 오답 복기로 정리합니다."]]}],
+     quiz:true},
+    {lead:"리눅스마스터 2급과 네트워크관리사 2급, 정보보안산업기사 세 자격증을 준비하고 있습니다. 시스템, 네트워크, 정보보안 기본기를 각각 확인하는 구성입니다.",
+     sections:[
+       {h:"준비 중인 자격증",rows:[
+         ["리눅스마스터 2급","시스템 영역입니다. 리눅스 운용과 명령어 사용 능력을 확인하며, 서버 환경을 직접 다루는 기본기에 해당합니다."],
+         ["네트워크관리사 2급","네트워크 영역입니다. 네트워크 기초와 장비 운용 지식을 확인하며, 통신 구조를 이해하는 기본기에 해당합니다."],
+         ["정보보안산업기사","정보보안 영역입니다. 보안 분야 전반의 기초 지식을 확인하며, 시스템과 네트워크 지식을 보안 관점에서 묶습니다."]]},
+       {h:"구성",rows:[
+         ["세 영역","어느 한 영역만으로 채우지 않고 시스템, 네트워크, 정보보안 기본기를 함께 준비하고 있습니다. 세 자격증 모두 준비 중인 상태입니다."]]}]},
+    {lead:"모의해킹과 취약점 진단 직무 취업을 준비하고 있습니다. 이후 애플리케이션 보안과 DevSecOps를 거쳐 보안 아키텍처와 거버넌스 설계자로 성장하는 방향입니다.",
+     sections:[
+       {h:"단계별 목표",rows:[
+         ["지금","모의해킹과 취약점 진단 직무 취업이 목표입니다. 시스템과 서비스의 취약점을 찾고 위험을 판단해 전달하는 실무가 출발점입니다."],
+         ["확장","애플리케이션 보안과 DevSecOps로 범위를 넓힙니다. 완성된 서비스를 진단하는 데서 나아가 개발과 배포 과정에 보안 점검을 넣는 쪽입니다."],
+         ["장기","보안 아키텍처와 거버넌스 설계자가 장기 목표입니다. 개별 취약점 대응을 넘어 보안 구조를 설계하고 조직이 따를 규칙과 기준을 정하는 자리입니다."]]}]}
+  ];
+  var view=document.getElementById("view"), viewOpen=false, current=0, lastFocus=null;
+  var viewNo=document.getElementById("viewNo"), viewTag=document.getElementById("viewTag"),
+      viewTitle=document.getElementById("viewTitle"),
+      prevName=document.getElementById("prevName"), nextName=document.getElementById("nextName");
+  var viewFrame=document.getElementById("viewFrame");
 
-  <button type="button" class="secret-admin-btn" id="secret-admin-btn" title="관리자 모드 전환" aria-label="관리자 모드 전환" aria-pressed="false">🔑</button>
+  /* Mini quiz state lives for the session only. Questions do not
+     repeat until the whole 100-question pool has been seen; the
+     seen set then resets, still avoiding an immediate repeat of
+     the last question. Choices are shuffled on every pick, so the
+     correct answer is not parked in the position the bank stored
+     it in (mostly first). */
+  var quizState={q:null,qIndex:-1,options:[],answer:0,seen:{},seenCount:0,
+                 answered:false,picked:-1,score:0,total:0};
+  function pickQuiz(){
+    if(quizState.seenCount>=QUIZ_BANK.length){
+      quizState.seen={}; quizState.seenCount=0;
+    }
+    var idx;
+    do{idx=Math.floor(Math.random()*QUIZ_BANK.length);}
+    while(quizState.seen[idx]||
+          (quizState.seenCount===0&&QUIZ_BANK.length>1&&idx===quizState.qIndex));
+    quizState.seen[idx]=true; quizState.seenCount++;
+    quizState.qIndex=idx; quizState.q=QUIZ_BANK[idx];
+    var order=quizState.q.o.map(function(_,i){return i;});
+    for(var i=order.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)), t=order[i];
+      order[i]=order[j]; order[j]=t;
+    }
+    quizState.options=order.map(function(k){return quizState.q.o[k];});
+    quizState.answer=order.indexOf(quizState.q.a);
+    quizState.answered=false; quizState.picked=-1;
+  }
+  function renderQuizInto(box,focusNext){
+    if(!quizState.q)pickQuiz();
+    var q=quizState.q;
+    box.textContent="";
+    var meta=document.createElement("div"); meta.className="quiz-meta mono";
+    var week=document.createElement("span"); week.textContent=q.w+"주차 / 100문항 풀";
+    var score=document.createElement("span");
+    score.textContent="맞힌 문제 "+quizState.score+" / 푼 문제 "+quizState.total;
+    meta.appendChild(week); meta.appendChild(score); box.appendChild(meta);
+    var question=document.createElement("p"); question.className="quiz-q";
+    question.textContent=q.q; box.appendChild(question);
+    var choices=document.createElement("div"); choices.className="quiz-choices";
+    quizState.options.forEach(function(text,i){
+      var b=document.createElement("button");
+      b.type="button"; b.className="quiz-choice"; b.textContent=text;
+      if(quizState.answered){
+        b.disabled=true;
+        if(i===quizState.answer)b.classList.add("correct");
+        else if(i===quizState.picked)b.classList.add("wrong");
+      }
+      b.addEventListener("click",function(){
+        if(quizState.answered)return;
+        quizState.answered=true; quizState.picked=i; quizState.total++;
+        if(i===quizState.answer)quizState.score++;
+        renderQuizInto(box,true);
+      });
+      choices.appendChild(b);
+    });
+    box.appendChild(choices);
+    if(quizState.answered){
+      var fb=document.createElement("p"); fb.className="quiz-feedback";
+      fb.setAttribute("role","status");
+      var head=document.createElement("b");
+      head.textContent=quizState.picked===quizState.answer?"정답입니다. ":"오답입니다. ";
+      fb.appendChild(head);
+      fb.appendChild(document.createTextNode(q.e));
+      box.appendChild(fb);
+      var nextBtn=document.createElement("button");
+      nextBtn.type="button"; nextBtn.className="quiz-next";
+      nextBtn.textContent="다음 문제 →";
+      nextBtn.addEventListener("click",function(){
+        pickQuiz(); renderQuizInto(box,false);
+        var first=box.querySelector(".quiz-choice");
+        if(first)first.focus({preventScroll:true});
+      });
+      box.appendChild(nextBtn);
+      if(focusNext){
+        nextBtn.focus({preventScroll:true});
+        /* Feedback and the next button can land below the frame's
+           fold, especially on phones; bring them into view. */
+        nextBtn.scrollIntoView({block:"nearest"});
+      }
+    }
+  }
 
-
-  <dialog class="token-dialog" id="token-dialog" aria-labelledby="token-dialog-title">
-    <h2 class="card-title" id="token-dialog-title">자동저장 설정</h2>
-    <p style="font-size: 14px; color: #4b5563;">이 저장소의 Contents 쓰기 권한만 있는 GitHub Fine-grained 토큰을 권장합니다. 토큰은 이 브라우저에만 저장됩니다.</p>
-    <form method="dialog" id="token-form">
-      <label>GitHub 토큰
-        <input type="password" id="token-input" autocomplete="off" placeholder="github_pat_..." />
-      </label>
-      <div class="btn-group">
-        <button type="submit" class="btn-primary" value="save">저장</button>
-        <button type="submit" class="btn-secondary" value="delete" id="token-delete-btn">저장된 토큰 삭제</button>
-        <button type="submit" class="btn-secondary" value="cancel" formnovalidate>취소</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script src="./posts.js?v=20261217-2"></script>
-  <script src="./quiz-bank.js?v=20261217"></script>
-  <script src="./script.js?v=20261217-3"></script>
+  function renderView(){
+    viewNo.textContent=pad(current+1)+" / 08";
+    viewTag.textContent=pad(current+1);
+    viewTitle.textContent=CATS[current];
+    prevName.textContent=CATS[(current+7)%8];
+    nextName.textContent=CATS[(current+1)%8];
+    var detail=DETAILS[current];
+    viewFrame.textContent="";
+    viewFrame.scrollTop=0;
+    var lead=document.createElement("p");
+    lead.className="detail-lead"; lead.textContent=detail.lead;
+    viewFrame.appendChild(lead);
+    if(detail.projects){
+      var list=document.createElement("div"); list.className="project-list";
+      list.style.marginTop="clamp(22px,4vh,40px)";
+      detail.projects.forEach(function(proj){
+        var item=document.createElement("article"); item.className="project";
+        var head=document.createElement("div"); head.className="project-head";
+        var name=document.createElement("h4"); name.textContent=proj.name;
+        var status=document.createElement("span");
+        status.className="project-status"; status.textContent=proj.status;
+        head.appendChild(name); head.appendChild(status); item.appendChild(head);
+        var desc=document.createElement("p"); desc.textContent=proj.desc;
+        item.appendChild(desc);
+        if(proj.link){
+          var a=document.createElement("a");
+          a.className="detail-link"; a.href=proj.link.href;
+          a.target="_blank"; a.rel="noopener noreferrer";
+          a.textContent=proj.link.label+" \u2197";
+          item.appendChild(a);
+        }
+        list.appendChild(item);
+      });
+      viewFrame.appendChild(list);
+    }
+    if(detail.quiz){
+      var qWrap=document.createElement("section"); qWrap.className="detail-section quiz-section";
+      var qh=document.createElement("h3"); qh.textContent="미니 퀴즈";
+      qWrap.appendChild(qh);
+      var box=document.createElement("div"); box.className="quiz-box";
+      qWrap.appendChild(box);
+      viewFrame.appendChild(qWrap);
+      renderQuizInto(box,false);
+    }
+    (detail.sections||[]).forEach(function(section){
+      var wrap=document.createElement("section"); wrap.className="detail-section";
+      var h=document.createElement("h3"); h.textContent=section.h;
+      wrap.appendChild(h);
+      if(section.rows){
+        var dl=document.createElement("dl"); dl.className="detail-rows";
+        section.rows.forEach(function(row){
+          var rowWrap=document.createElement("div"); rowWrap.className="detail-row";
+          var dt=document.createElement("dt"); dt.textContent=row[0];
+          var dd=document.createElement("dd"); dd.textContent=row[1];
+          /* A row can carry one evidence link: either an external
+             page or another category in this page. */
+          if(row[2]){
+            var ev;
+            if(row[2].href){
+              ev=document.createElement("a");
+              ev.href=row[2].href; ev.target="_blank"; ev.rel="noopener noreferrer";
+              ev.textContent=row[2].label+" \u2197";
+            }else{
+              ev=document.createElement("button");
+              ev.type="button"; ev.textContent=row[2].label+" \u2192";
+              (function(cat){
+                ev.addEventListener("click",function(){current=cat;renderView();select(cat,false);});
+              })(row[2].cat);
+            }
+            ev.className="detail-row-link";
+            dd.appendChild(ev);
+          }
+          rowWrap.appendChild(dt); rowWrap.appendChild(dd); dl.appendChild(rowWrap);
+        });
+        wrap.appendChild(dl);
+      }
+      (section.paras||[]).forEach(function(text){
+        var para=document.createElement("p");
+        para.className="detail-para"; para.textContent=text;
+        wrap.appendChild(para);
+      });
+      viewFrame.appendChild(wrap);
+    });
+    (detail.links||[]).forEach(function(link){
+      var a=document.createElement("a");
+      a.className="detail-link"; a.href=link.href;
+      a.target="_blank"; a.rel="noopener noreferrer";
+      a.textContent=link.label+" \u2197";
+      a.style.marginRight="22px";
+      viewFrame.appendChild(a);
+    });
+  }
+  var pageRegions=Array.prototype.slice.call(
+    document.querySelectorAll("header,main"));
+  function openView(i){
+    current=i; renderView(); select(i,false);
+    lastFocus=document.activeElement;
+    viewOpen=true;
+    /* The centre strengths leave as soon as a category is opened,
+       instead of staying put behind the rising content. */
+    document.body.classList.add("copy-hidden");
+    view.inert=false;
+    /* The page behind the dialog leaves the tab order and the
+       accessibility tree while the view is open. */
+    pageRegions.forEach(function(el){el.inert=true;});
+    view.classList.add("open");
+    view.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    document.getElementById("closeBtn").focus({preventScroll:true});
+  }
+  function closeView(){
+    viewOpen=false;
+    /* Prev and next inside the detail only move the selection, so
+       on close rotate the ring to bring that same card to the top.
+       The selected card, the centre label and the ring position
+       then agree again instead of the ring still showing the card
+       the detail was opened from. */
+    if(introDone)select(current,true);
+    document.body.classList.remove("copy-hidden");
+    view.classList.remove("open");
+    view.setAttribute("aria-hidden","true");
+    view.inert=true;
+    pageRegions.forEach(function(el){el.inert=false;});
+    document.body.style.overflow="";
+    if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+  }
+  document.getElementById("closeBtn").addEventListener("click",closeView);
+  document.getElementById("prevBtn").addEventListener("click",function(){
+    current=(current+7)%8; renderView(); select(current,false);
+  });
+  document.getElementById("nextBtn").addEventListener("click",function(){
+    current=(current+1)%8; renderView(); select(current,false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(!viewOpen)return;
+    if(e.key==="Escape")closeView();
+    else if(e.key==="ArrowLeft")document.getElementById("prevBtn").click();
+    else if(e.key==="ArrowRight")document.getElementById("nextBtn").click();
+    else if(e.key==="Tab"){
+      /* Keep focus inside the dialog even where inert is unsupported. */
+      var focusable=Array.prototype.slice.call(
+        view.querySelectorAll("button,a[href]")).filter(function(el){
+          return !el.disabled&&el.offsetParent!==null;
+        });
+      if(!focusable.length)return;
+      var first=focusable[0], last=focusable[focusable.length-1];
+      if(e.shiftKey&&document.activeElement===first){
+        e.preventDefault(); last.focus({preventScroll:true});
+      }else if(!e.shiftKey&&document.activeElement===last){
+        e.preventDefault(); first.focus({preventScroll:true});
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>
