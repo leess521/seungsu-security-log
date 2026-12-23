@@ -1,0 +1,2343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>밈 메이커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+<!-- 글꼴을 못 불러와도 화면과 캔버스가 시스템 한글 글꼴로 이어지도록 폴백 스택을 둡니다. -->
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #101013;
+    --panel: #1a1a1f;
+    --panel-2: #222229;
+    --line: #32323c;
+    --text: #f4f4f6;
+    --muted: #a7a7b3;
+    --accent: #ffd23f;
+    --accent-text: #1c1a08;
+    --danger: #ff7a7a;
+    --ok: #7ee2a0;
+    --radius: 14px;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .toolbar .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+  .toolbar .label { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .btn {
+    min-height: 38px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: #4a4a58; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.primary:hover { background: #ffdb66; }
+  .btn.small { min-height: 36px; padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+  .btn.danger { color: var(--danger); }
+  .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button {
+    min-height: 38px;
+    padding: 7px 13px;
+    background: var(--panel-2);
+    border: 0;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .meta-badge {
+    font-size: 12px;
+    color: var(--ok);
+    border: 1px solid #2c4a38;
+    background: #16241b;
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr) 348px;
+    grid-template-areas: "left center right";
+    height: calc(100dvh - 59px);
+    min-height: 0;
+  }
+  .panel { overflow-y: auto; padding: 14px; min-height: 0; }
+  .panel-left { grid-area: left; background: var(--panel); border-right: 1px solid var(--line); }
+  .panel-right { grid-area: right; background: var(--panel); border-left: 1px solid var(--line); }
+  .panel h2 { font-size: 15px; margin: 0 0 4px; }
+  .panel .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+  .panel section + section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+  .search {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    margin-bottom: 12px;
+  }
+  .search::placeholder { color: #777784; }
+  .template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .template-card {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--panel-2);
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    min-height: 36px;
+  }
+  .template-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .template-card .name { display: block; padding: 7px 9px 8px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .template-card:hover { border-color: #4a4a58; }
+  .template-card.active { border-color: var(--accent); }
+  .empty-note { font-size: 13px; color: var(--muted); line-height: 1.6; padding: 10px 2px; }
+
+  .my-template {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-2);
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .my-template .name { font-size: 14px; font-weight: 700; margin: 0 0 2px; word-break: break-all; }
+  .my-template .when { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+  .my-template .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rename-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .rename-row input {
+    flex: 1; min-width: 0; min-height: 38px; padding: 7px 10px;
+    border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
+  }
+  .save-row { display: flex; gap: 6px; margin-bottom: 12px; }
+  .save-row input {
+    flex: 1; min-width: 0; min-height: 40px; padding: 8px 11px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2);
+  }
+
+  .stage-wrap {
+    grid-area: center;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background:
+      radial-gradient(circle at 50% 38%, #1d1d24 0, var(--bg) 68%);
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .canvas-box { position: relative; display: inline-block; line-height: 0; }
+  #memeCanvas {
+    display: block;
+    max-width: min(100%, calc(100dvh - 210px));
+    max-height: calc(100dvh - 210px);
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    background: #000;
+  }
+  #overlayCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    border-radius: 6px;
+  }
+  #overlayCanvas.dragging { cursor: grabbing; }
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 10px 16px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stage-bar .hint { line-height: 1.5; }
+  #saveStatus { margin-left: auto; white-space: nowrap; }
+  #saveStatus.fail { color: var(--danger); white-space: normal; }
+  #statusBar {
+    display: none;
+    margin: 0 16px 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+  #statusBar.show { display: block; }
+  #statusBar.error { border-color: #6b3434; background: #2a1a1a; color: #ffc9c9; }
+  #statusBar.ok { border-color: #2c4a38; background: #16241b; color: #c9f2d6; }
+
+  .caption-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel-2);
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .caption-card.selected { border-color: var(--accent); }
+  .caption-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .caption-head .title { font-size: 13px; font-weight: 800; color: var(--muted); margin-right: auto; }
+  .caption-head button {
+    min-width: 36px; min-height: 36px; padding: 4px 9px;
+    border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel); font-size: 13px; font-weight: 600;
+  }
+  .caption-card textarea {
+    width: 100%;
+    min-height: 58px;
+    resize: vertical;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  .field { margin-top: 11px; }
+  .field > label, .field .field-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+  }
+  .field .value { color: var(--text); font-weight: 700; }
+  .field input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); margin: 0; }
+  .field select {
+    width: 100%; min-height: 40px; padding: 7px 10px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+  }
+  .inline-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatch {
+    width: 36px; height: 36px; border-radius: 9px;
+    border: 2px solid var(--line); padding: 0;
+  }
+  .swatch.active { border-color: var(--accent); }
+  input[type="color"] {
+    width: 44px; height: 38px; padding: 2px;
+    border-radius: 9px; border: 1px solid var(--line); background: var(--panel);
+  }
+  .toggle {
+    min-height: 38px; padding: 6px 12px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--panel);
+    font-size: 13px; font-weight: 700; color: var(--muted);
+  }
+  .toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .align-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .align-seg button {
+    min-width: 44px; min-height: 38px; border: 0; background: var(--panel);
+    color: var(--muted); font-size: 13px; font-weight: 700; padding: 6px 10px;
+  }
+  .align-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .add-caption { width: 100%; justify-content: center; min-height: 44px; font-size: 15px; }
+
+  .action-list { display: grid; gap: 8px; }
+  .action-list .btn { justify-content: flex-start; width: 100%; }
+  .action-list .desc { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+  .btn.primary .desc { color: #5c5518; }
+
+  .test-summary { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .test-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .test-list li {
+    display: flex; gap: 8px; align-items: baseline;
+    font-size: 13px; line-height: 1.5;
+    border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+    background: var(--panel-2);
+  }
+  .test-list .mark { font-weight: 900; flex: none; }
+  .test-list .pass { color: var(--ok); }
+  .test-list .fail { color: var(--danger); }
+  .test-list .detail { color: var(--muted); font-size: 12px; display: block; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(0,0,0,.62);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    max-width: 430px; width: 100%;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px;
+  }
+  .modal h3 { margin: 0 0 10px; font-size: 17px; }
+  .modal p { margin: 0 0 18px; font-size: 14px; line-height: 1.65; color: var(--muted); }
+  .modal .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+  .file-hidden { display: none; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 232px minmax(0,1fr) 308px; }
+  }
+  @media (max-width: 860px) {
+    .layout {
+      display: flex; flex-direction: column;
+      height: auto;
+    }
+    .stage-wrap { order: 1; }
+    .panel-right { order: 2; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .panel-left { order: 3; border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .stage { padding: 14px 12px 6px; }
+    #memeCanvas { max-width: 100%; max-height: 62dvh; }
+    .template-grid { grid-template-columns: repeat(3, 1fr); }
+    #saveStatus { margin-left: 0; }
+    .toolbar { padding: 10px 12px; }
+  }
+  @media (max-width: 480px) {
+    .template-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .template-card .name { font-size: 12px; padding: 6px 7px 7px; }
+    .seg button { padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="group">
+    <button class="btn" id="uploadBtn" type="button">내 이미지 올리기</button>
+    <input class="file-hidden" id="uploadInput" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" />
+  </div>
+  <div class="group" role="group" aria-label="비율 선택">
+    <span class="label">비율</span>
+    <div class="seg" id="ratioSeg">
+      <button type="button" data-ratio="1:1" aria-pressed="true">1:1</button>
+      <button type="button" data-ratio="4:5" aria-pressed="false">4:5</button>
+      <button type="button" data-ratio="9:16" aria-pressed="false">9:16</button>
+    </div>
+  </div>
+  <div class="group" role="group" aria-label="이미지 맞춤 방식">
+    <span class="label">이미지</span>
+    <div class="seg" id="fitSeg">
+      <button type="button" data-fit="fill" aria-pressed="true">채움</button>
+      <button type="button" data-fit="fit" aria-pressed="false">맞춤</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <span class="meta-badge" id="metaBadge">내보낼 때 메타데이터 제거</span>
+  <div class="group">
+    <button class="btn" id="copyBtn" type="button">복사하기</button>
+    <button class="btn" id="downloadJpegBtn" type="button">JPEG 저장</button>
+    <button class="btn primary" id="downloadPngBtn" type="button">PNG 저장</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="panel panel-left" aria-label="템플릿">
+    <section>
+      <h2>템플릿</h2>
+      <p class="sub">직접 그린 샘플 장면입니다. 눌러서 바로 자막을 얹어 보세요.</p>
+      <input class="search" id="templateSearch" type="search" placeholder="템플릿 검색, 예: 야근, 고양이" aria-label="템플릿 검색" />
+      <div class="template-grid" id="templateGrid"></div>
+      <p class="empty-note" id="templateEmpty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
+    </section>
+
+    <section>
+      <h2>내 템플릿</h2>
+      <p class="sub">지금 작업을 이름 붙여 저장해 두면 새로고침 뒤에도 그대로 남아 있습니다.</p>
+      <div class="save-row">
+        <input id="myTemplateName" type="text" maxlength="40" placeholder="템플릿 이름" aria-label="새 템플릿 이름" />
+        <button class="btn" id="saveTemplateBtn" type="button">저장</button>
+      </div>
+      <div id="myTemplateList"></div>
+      <p class="empty-note" id="myTemplateEmpty" hidden>아직 저장한 템플릿이 없습니다. 위 칸에 이름을 적고 저장해 보세요.</p>
+    </section>
+  </aside>
+
+  <main class="stage-wrap">
+    <div class="stage">
+      <div class="canvas-box">
+        <canvas id="memeCanvas" width="1080" height="1080" aria-label="밈 미리보기 캔버스"></canvas>
+        <canvas id="overlayCanvas" width="1080" height="1080" tabindex="0" aria-label="자막 위치 조절 영역입니다. 자막을 끌어 옮기고, 선택한 자막은 방향키로도 옮길 수 있습니다."></canvas>
+      </div>
+    </div>
+    <div id="statusBar" role="status" aria-live="polite"></div>
+    <div class="stage-bar">
+      <span class="hint">자막을 끌어 옮겨 보세요. 미리보기와 저장 파일은 같은 캔버스로 그립니다.</span>
+      <span id="saveStatus">자동 저장 준비 중입니다</span>
+    </div>
+  </main>
+
+  <aside class="panel panel-right" aria-label="자막과 저장">
+    <section>
+      <h2>자막</h2>
+      <p class="sub">자막은 개수 제한 없이 추가하고 지울 수 있습니다. 카드마다 글꼴과 크기와 색상을 따로 정해 보세요.</p>
+      <div id="captionList"></div>
+      <button class="btn add-caption" id="addCaptionBtn" type="button">자막 추가하기</button>
+    </section>
+
+    <section>
+      <h2>JSON으로 주고받기</h2>
+      <p class="sub">작업 상태를 파일로 저장하고 다시 불러올 수 있습니다.</p>
+      <div class="action-list">
+        <button class="btn" id="exportShareBtn" type="button">
+          <span>공유용 JSON 저장<span class="desc">원본 이미지는 빼고 자막과 설정만 담습니다</span></span>
+        </button>
+        <button class="btn" id="exportEditBtn" type="button">
+          <span>편집용 JSON 저장<span class="desc">원본 이미지까지 담아 그대로 이어서 편집합니다</span></span>
+        </button>
+        <button class="btn" id="importJsonBtn" type="button">
+          <span>JSON 불러오기<span class="desc">잘못된 파일이면 지금 작업을 그대로 둡니다</span></span>
+        </button>
+        <input class="file-hidden" id="importJsonInput" type="file" accept="application/json,.json" />
+        <button class="btn" id="resetBtn" type="button">
+          <span>새로 시작하기<span class="desc">샘플 템플릿과 기본 자막으로 되돌립니다</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>극단 입력 검사 12건</h2>
+      <p class="sub">긴 문구와 이모지와 잘못된 파일 같은 극단 입력에서도 편집이 깨지지 않는지 확인합니다. 검사는 지금 작업을 바꾸지 않습니다.</p>
+      <button class="btn" id="runTestsBtn" type="button" style="width:100%;justify-content:center;">검사 실행하기</button>
+      <p class="test-summary" id="testSummary" style="margin-top:12px;">아직 실행한 기록이 없습니다.</p>
+      <ul class="test-list" id="testList"></ul>
+    </section>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="editJsonModal" role="dialog" aria-modal="true" aria-labelledby="editJsonTitle">
+  <div class="modal">
+    <h3 id="editJsonTitle">편집용 JSON을 저장할까요?</h3>
+    <p>편집용 JSON에는 올리신 원본 이미지가 그대로 들어갑니다. 다른 사람에게 보내면 원본까지 함께 전달되니, 공유하실 때는 공유용 JSON을 이용해 주세요.</p>
+    <div class="row">
+      <button class="btn" id="editJsonCancel" type="button">취소하기</button>
+      <button class="btn primary" id="editJsonConfirm" type="button">확인하고 저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ===== 기본 상수 ===== */
+var CANVAS_W = 1080;
+var RATIOS = { "1:1": 1080, "4:5": 1350, "9:16": 1920 };
+var MAX_IMAGE_SIDE = 1600;
+var MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+var DRAFT_KEY = "mim-meikeo-draft-v1";
+var TEMPLATES_KEY = "mim-meikeo-templates-v1";
+var TESTS_KEY = "mim-meikeo-test-results-v1";
+
+/* Google Fonts를 불러오지 못하면 기기의 한글 글꼴로 대신 그립니다. */
+var SANS_FALLBACK = '"Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif';
+var SERIF_FALLBACK = '"AppleMyungjo", Batang, "바탕", serif';
+var FONTS = [
+  { id: "blackhan", label: "블랙한산스, 굵은 밈체", family: '"Black Han Sans"', weight: 400, fallback: SANS_FALLBACK },
+  { id: "jua", label: "주아, 둥근 제목체", family: "Jua", weight: 400, fallback: SANS_FALLBACK },
+  { id: "notosans", label: "본고딕, 깔끔한 고딕", family: '"Noto Sans KR"', weight: 900, fallback: SANS_FALLBACK },
+  { id: "notoserif", label: "본명조, 진지한 명조", family: '"Noto Serif KR"', weight: 900, fallback: SERIF_FALLBACK },
+  { id: "gowun", label: "고운돋움, 부드러운 돋움", family: '"Gowun Dodum"', weight: 400, fallback: SANS_FALLBACK },
+  { id: "plex", label: "플렉스고딕, 단정한 고딕", family: '"IBM Plex Sans KR"', weight: 700, fallback: SANS_FALLBACK }
+];
+var SWATCHES = ["#ffffff", "#111111", "#ffd23f", "#ff5252", "#4dd0e1", "#ff8ac2"];
+
+function fontById(id) {
+  for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === id) return FONTS[i];
+  return FONTS[0];
+}
+function canvasFont(font, size) {
+  return font.weight + " " + size + "px " + font.family + ", " + font.fallback;
+}
+function uid() {
+  return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function $(id) { return document.getElementById(id); }
+
+/* ===== 샘플 장면 그리기 =====
+   외부 이미지를 쓰지 않고 캔버스 도형으로만 그립니다. */
+function rr(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function circle(ctx, x, y, r, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+function face(ctx, x, y, r, skin, mood) {
+  circle(ctx, x, y, r, skin);
+  ctx.strokeStyle = "#23232b";
+  ctx.lineWidth = r * 0.07;
+  ctx.lineCap = "round";
+  var ex = r * 0.36, ey = y - r * 0.12;
+  if (mood === "sleep") {
+    ctx.beginPath(); ctx.moveTo(x - ex - r * 0.16, ey); ctx.lineTo(x - ex + r * 0.16, ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + ex - r * 0.16, ey); ctx.lineTo(x + ex + r * 0.16, ey); ctx.stroke();
+  } else if (mood === "x") {
+    [[x - ex], [x + ex]].forEach(function (p) {
+      ctx.beginPath();
+      ctx.moveTo(p[0] - r * 0.15, ey - r * 0.15); ctx.lineTo(p[0] + r * 0.15, ey + r * 0.15);
+      ctx.moveTo(p[0] + r * 0.15, ey - r * 0.15); ctx.lineTo(p[0] - r * 0.15, ey + r * 0.15);
+      ctx.stroke();
+    });
+  } else {
+    circle(ctx, x - ex, ey, r * 0.09, "#23232b");
+    circle(ctx, x + ex, ey, r * 0.09, "#23232b");
+  }
+  ctx.beginPath();
+  if (mood === "happy") ctx.arc(x, y + r * 0.22, r * 0.34, 0.15 * Math.PI, 0.85 * Math.PI);
+  else if (mood === "sad") ctx.arc(x, y + r * 0.72, r * 0.32, 1.15 * Math.PI, 1.85 * Math.PI);
+  else { ctx.moveTo(x - r * 0.22, y + r * 0.42); ctx.lineTo(x + r * 0.22, y + r * 0.42); }
+  ctx.stroke();
+  circle(ctx, x - r * 0.58, y + r * 0.3, r * 0.16, "rgba(255,130,150,.55)");
+  circle(ctx, x + r * 0.58, y + r * 0.3, r * 0.16, "rgba(255,130,150,.55)");
+}
+function bg(ctx, w, h, top, bottom) {
+  var g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, top);
+  g.addColorStop(1, bottom);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+var SCENES = {
+  coding: function (ctx, w, h) {
+    bg(ctx, w, h, "#141a33", "#232c52");
+    circle(ctx, w * 0.84, h * 0.16, w * 0.055, "#f5eeda");
+    circle(ctx, w * 0.815, h * 0.145, w * 0.048, "#1a2142");
+    for (var i = 0; i < 40; i++) {
+      circle(ctx, (i * 173) % w, (i * 97) % (h * 0.5), 3, "rgba(255,255,255,.7)");
+    }
+    ctx.fillStyle = "#0d1020";
+    ctx.fillRect(0, h * 0.78, w, h * 0.22);
+    rr(ctx, w * 0.24, h * 0.3, w * 0.52, h * 0.38, 18);
+    ctx.fillStyle = "#0b2b26"; ctx.fill();
+    ctx.strokeStyle = "#3ddc97"; ctx.lineWidth = 6; ctx.stroke();
+    var lines = [0.4, 0.3, 0.44, 0.26, 0.38, 0.2];
+    lines.forEach(function (len, idx) {
+      rr(ctx, w * (0.29 + (idx % 2) * 0.05), h * (0.36 + idx * 0.05), w * len, h * 0.022, 8);
+      ctx.fillStyle = idx % 3 === 0 ? "#ffd23f" : "#3ddc97";
+      ctx.fill();
+    });
+    rr(ctx, w * 0.46, h * 0.68, w * 0.08, h * 0.1, 6); ctx.fillStyle = "#39406b"; ctx.fill();
+    face(ctx, w * 0.5, h * 0.86, w * 0.085, "#f2c49b", "sleep");
+    ctx.fillStyle = "#2b335c";
+    ctx.beginPath(); ctx.arc(w * 0.5, h * 1.02, w * 0.17, Math.PI, 0); ctx.fill();
+  },
+  meeting: function (ctx, w, h) {
+    bg(ctx, w, h, "#cfe8e2", "#9fd0c4");
+    rr(ctx, w * 0.08, h * 0.1, w * 0.84, h * 0.34, 20); ctx.fillStyle = "#ffffff"; ctx.fill();
+    [0.2, 0.34, 0.26].forEach(function (len, idx) {
+      rr(ctx, w * 0.14, h * (0.17 + idx * 0.09), w * len * 1.6, h * 0.035, 10);
+      ctx.fillStyle = idx === 0 ? "#1f7a6d" : "#b9d8d1"; ctx.fill();
+    });
+    ctx.fillStyle = "#7a4a2b";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.06, h * 0.98); ctx.lineTo(w * 0.2, h * 0.66);
+    ctx.lineTo(w * 0.8, h * 0.66); ctx.lineTo(w * 0.94, h * 0.98);
+    ctx.closePath(); ctx.fill();
+    face(ctx, w * 0.26, h * 0.58, w * 0.085, "#f2c49b", "flat");
+    face(ctx, w * 0.5, h * 0.55, w * 0.095, "#e8a97e", "sleep");
+    face(ctx, w * 0.74, h * 0.58, w * 0.085, "#f7d3ae", "happy");
+    rr(ctx, w * 0.58, h * 0.36, w * 0.2, h * 0.11, 26); ctx.fillStyle = "#ffffff"; ctx.fill();
+    [0.64, 0.68, 0.72].forEach(function (x) { circle(ctx, w * x, h * 0.415, w * 0.014, "#7a8a86"); });
+  },
+  payday: function (ctx, w, h) {
+    bg(ctx, w, h, "#ffe9a8", "#ffd23f");
+    for (var i = 0; i < 14; i++) {
+      circle(ctx, (i * 211 + 60) % w, (i * 149 + 40) % h, w * 0.045, "#f7b731");
+      circle(ctx, (i * 211 + 60) % w, (i * 149 + 40) % h, w * 0.033, "#ffd95e");
+    }
+    rr(ctx, w * 0.18, h * 0.34, w * 0.64, h * 0.4, 42); ctx.fillStyle = "#6b3f22"; ctx.fill();
+    rr(ctx, w * 0.18, h * 0.34, w * 0.64, h * 0.12, 42); ctx.fillStyle = "#8a5a33"; ctx.fill();
+    rr(ctx, w * 0.6, h * 0.48, w * 0.22, h * 0.14, 30); ctx.fillStyle = "#54300f"; ctx.fill();
+    circle(ctx, w * 0.71, h * 0.55, w * 0.032, "#ffd23f");
+    rr(ctx, w * 0.3, h * 0.16, w * 0.4, h * 0.2, 14); ctx.fillStyle = "#7ec850"; ctx.fill();
+    circle(ctx, w * 0.5, h * 0.26, w * 0.055, "#a8e063");
+    face(ctx, w * 0.5, h * 0.88, w * 0.08, "#f2c49b", "happy");
+  },
+  coffee: function (ctx, w, h) {
+    bg(ctx, w, h, "#ffd9c9", "#ffb59a");
+    circle(ctx, w * 0.5, h * 0.52, w * 0.36, "rgba(255,255,255,.35)");
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.3, h * 0.3); ctx.lineTo(w * 0.7, h * 0.3);
+    ctx.lineTo(w * 0.64, h * 0.82); ctx.lineTo(w * 0.36, h * 0.82);
+    ctx.closePath(); ctx.fill();
+    rr(ctx, w * 0.27, h * 0.24, w * 0.46, h * 0.07, 16); ctx.fillStyle = "#8a4b2a"; ctx.fill();
+    ctx.strokeStyle = "#e2543e"; ctx.lineWidth = w * 0.035; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(w * 0.58, h * 0.26); ctx.lineTo(w * 0.72, h * 0.08); ctx.stroke();
+    rr(ctx, w * 0.33, h * 0.46, w * 0.34, h * 0.18, 18); ctx.fillStyle = "#c47b4a"; ctx.fill();
+    face(ctx, w * 0.5, h * 0.55, w * 0.07, "#fff3e6", "happy");
+    ctx.fillStyle = "#e2543e";
+    [[0.18, 0.24], [0.84, 0.34], [0.8, 0.72]].forEach(function (p) {
+      var x = w * p[0], y = h * p[1], s = w * 0.035;
+      ctx.beginPath();
+      ctx.moveTo(x, y + s * 1.2);
+      ctx.bezierCurveTo(x - s * 2, y - s * 0.4, x - s * 0.7, y - s * 1.7, x, y - s * 0.5);
+      ctx.bezierCurveTo(x + s * 0.7, y - s * 1.7, x + s * 2, y - s * 0.4, x, y + s * 1.2);
+      ctx.fill();
+    });
+  },
+  workout: function (ctx, w, h) {
+    bg(ctx, w, h, "#d8f3dc", "#95d5b2");
+    rr(ctx, w * 0.62, h * 0.1, w * 0.28, h * 0.3, 18); ctx.fillStyle = "#ffffff"; ctx.fill();
+    rr(ctx, w * 0.62, h * 0.1, w * 0.28, h * 0.08, 18); ctx.fillStyle = "#e2543e"; ctx.fill();
+    for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 4; c2++) {
+      circle(ctx, w * (0.675 + c2 * 0.055), h * (0.24 + r2 * 0.055), w * 0.014, "#cfe3d4");
+    }
+    ctx.strokeStyle = "#e2543e"; ctx.lineWidth = w * 0.016; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.7, h * 0.24); ctx.lineTo(w * 0.84, h * 0.35);
+    ctx.moveTo(w * 0.84, h * 0.24); ctx.lineTo(w * 0.7, h * 0.35);
+    ctx.stroke();
+    ctx.fillStyle = "#2b2d42";
+    rr(ctx, w * 0.14, h * 0.52, w * 0.09, h * 0.3, 20); ctx.fill();
+    rr(ctx, w * 0.77, h * 0.52, w * 0.09, h * 0.3, 20); ctx.fill();
+    rr(ctx, w * 0.23, h * 0.58, w * 0.07, h * 0.18, 16); ctx.fillStyle = "#45486e"; ctx.fill();
+    rr(ctx, w * 0.7, h * 0.58, w * 0.07, h * 0.18, 16); ctx.fill();
+    rr(ctx, w * 0.3, h * 0.635, w * 0.4, h * 0.07, 20); ctx.fillStyle = "#8d99ae"; ctx.fill();
+    face(ctx, w * 0.34, h * 0.3, w * 0.1, "#f2c49b", "sad");
+  },
+  rain: function (ctx, w, h) {
+    bg(ctx, w, h, "#5b6b8c", "#39445e");
+    ctx.strokeStyle = "rgba(200,220,255,.75)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    for (var i = 0; i < 46; i++) {
+      var x = (i * 137) % w, y = (i * 89) % h;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 16, y + 52); ctx.stroke();
+    }
+    ctx.fillStyle = "#e2543e";
+    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, w * 0.34, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#c73e2c";
+    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.46, w * 0.34, Math.PI, Math.PI * 1.5); ctx.lineTo(w * 0.5, h * 0.46); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.018;
+    ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.12); ctx.lineTo(w * 0.5, h * 0.78); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w * 0.545, h * 0.78, w * 0.045, Math.PI, 0, true); ctx.stroke();
+    face(ctx, w * 0.5, h * 0.62, w * 0.095, "#f2c49b", "sad");
+    ctx.fillStyle = "#2e6f8e";
+    ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.92, w * 0.34, h * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(w * 0.38, h * 0.92, w * 0.09, h * 0.018, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(w * 0.62, h * 0.93, w * 0.07, h * 0.014, 0, 0, Math.PI * 2); ctx.stroke();
+  },
+  game: function (ctx, w, h) {
+    bg(ctx, w, h, "#3b2a5e", "#241743");
+    for (var i = 0; i < 26; i++) {
+      circle(ctx, (i * 191) % w, (i * 113) % h, 4, "rgba(255,255,255,.55)");
+    }
+    ctx.fillStyle = "#17102b";
+    rr(ctx, w * 0.14, h * 0.36, w * 0.72, h * 0.36, 90); ctx.fill();
+    ctx.strokeStyle = "#7b5ea7"; ctx.lineWidth = 7; ctx.stroke();
+    ctx.fillStyle = "#2e2150";
+    rr(ctx, w * 0.22, h * 0.47, w * 0.16, h * 0.045, 10); ctx.fill();
+    rr(ctx, w * 0.278, h * 0.425, w * 0.045, h * 0.135, 10); ctx.fill();
+    circle(ctx, w * 0.7, h * 0.47, w * 0.032, "#ff5252");
+    circle(ctx, w * 0.77, h * 0.53, w * 0.032, "#ffd23f");
+    circle(ctx, w * 0.63, h * 0.53, w * 0.032, "#4dd0e1");
+    circle(ctx, w * 0.7, h * 0.59, w * 0.032, "#7ee2a0");
+    face(ctx, w * 0.5, h * 0.22, w * 0.085, "#f2c49b", "x");
+    ctx.strokeStyle = "#ff7a7a"; ctx.lineWidth = w * 0.014; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.82, h * 0.14); ctx.lineTo(w * 0.86, h * 0.2); ctx.lineTo(w * 0.82, h * 0.24); ctx.lineTo(w * 0.87, h * 0.3);
+    ctx.stroke();
+  },
+  cat: function (ctx, w, h) {
+    bg(ctx, w, h, "#ffe3ee", "#ffb8d1");
+    [[0.2, 0.18], [0.82, 0.14], [0.14, 0.8], [0.86, 0.78]].forEach(function (p) {
+      circle(ctx, w * p[0], h * p[1], w * 0.05, "rgba(255,255,255,.5)");
+    });
+    ctx.fillStyle = "#f4a259";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.26, h * 0.34); ctx.lineTo(w * 0.3, h * 0.12); ctx.lineTo(w * 0.46, h * 0.24);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.74, h * 0.34); ctx.lineTo(w * 0.7, h * 0.12); ctx.lineTo(w * 0.54, h * 0.24);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f7c8d8";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.31, h * 0.3); ctx.lineTo(w * 0.335, h * 0.18); ctx.lineTo(w * 0.42, h * 0.25);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.69, h * 0.3); ctx.lineTo(w * 0.665, h * 0.18); ctx.lineTo(w * 0.58, h * 0.25);
+    ctx.closePath(); ctx.fill();
+    circle(ctx, w * 0.5, h * 0.52, w * 0.3, "#f4a259");
+    ctx.strokeStyle = "#d97f36"; ctx.lineWidth = w * 0.02; ctx.lineCap = "round";
+    [0.44, 0.5, 0.56].forEach(function (x) {
+      ctx.beginPath(); ctx.moveTo(w * x, h * 0.26); ctx.lineTo(w * x, h * 0.34); ctx.stroke();
+    });
+    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.014;
+    ctx.beginPath(); ctx.arc(w * 0.39, h * 0.5, w * 0.045, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w * 0.61, h * 0.5, w * 0.045, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "#e2547a";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.475, h * 0.58); ctx.lineTo(w * 0.525, h * 0.58); ctx.lineTo(w * 0.5, h * 0.615);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.01;
+    ctx.beginPath(); ctx.arc(w * 0.47, h * 0.62, w * 0.03, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w * 0.53, h * 0.62, w * 0.03, 0, Math.PI); ctx.stroke();
+    ctx.strokeStyle = "rgba(35,35,43,.65)"; ctx.lineWidth = 5;
+    [[0.2, 0.56, 0.34, 0.58], [0.21, 0.63, 0.34, 0.62], [0.8, 0.56, 0.66, 0.58], [0.79, 0.63, 0.66, 0.62]].forEach(function (l) {
+      ctx.beginPath(); ctx.moveTo(w * l[0], h * l[1]); ctx.lineTo(w * l[2], h * l[3]); ctx.stroke();
+    });
+    circle(ctx, w * 0.5, h * 0.88, w * 0.075, "#f4a259");
+    [[0.42, 0.82], [0.5, 0.8], [0.58, 0.82]].forEach(function (p) {
+      circle(ctx, w * p[0], h * p[1], w * 0.032, "#f4a259");
+    });
+  },
+  overtime: function (ctx, w, h) {
+    bg(ctx, w, h, "#10182e", "#1d2a4a");
+    circle(ctx, w * 0.86, h * 0.13, w * 0.05, "#f5eeda");
+    rr(ctx, w * 0.14, h * 0.2, w * 0.56, h * 0.68, 10); ctx.fillStyle = "#0b1120"; ctx.fill();
+    for (var r2 = 0; r2 < 6; r2++) for (var c2 = 0; c2 < 4; c2++) {
+      var lit = (r2 * 4 + c2) % 3 !== 0;
+      rr(ctx, w * (0.19 + c2 * 0.13), h * (0.26 + r2 * 0.1), w * 0.09, h * 0.06, 6);
+      ctx.fillStyle = lit ? "#ffd23f" : "#26355c";
+      ctx.fill();
+    }
+    circle(ctx, w * 0.84, h * 0.42, w * 0.11, "#ffffff");
+    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.014; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(w * 0.84, h * 0.42); ctx.lineTo(w * 0.84, h * 0.345); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.84, h * 0.42); ctx.lineTo(w * 0.905, h * 0.455); ctx.stroke();
+    face(ctx, w * 0.84, h * 0.72, w * 0.085, "#f2c49b", "sleep");
+  },
+  cake: function (ctx, w, h) {
+    bg(ctx, w, h, "#fff1d6", "#ffd9a0");
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.8, w * 0.38, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f7c8d8";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.24, h * 0.78); ctx.lineTo(w * 0.76, h * 0.78); ctx.lineTo(w * 0.5, h * 0.34);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff7f9";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.335, h * 0.62); ctx.lineTo(w * 0.665, h * 0.62); ctx.lineTo(w * 0.5, h * 0.34);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f7c8d8";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.41, h * 0.49); ctx.lineTo(w * 0.59, h * 0.49); ctx.lineTo(w * 0.5, h * 0.34);
+    ctx.closePath(); ctx.fill();
+    circle(ctx, w * 0.5, h * 0.3, w * 0.045, "#e2543e");
+    ctx.strokeStyle = "#4a7c59"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.27); ctx.quadraticCurveTo(w * 0.55, h * 0.2, w * 0.6, h * 0.21); ctx.stroke();
+    face(ctx, w * 0.5, h * 0.68, w * 0.06, "#fff7f9", "happy");
+    ctx.strokeStyle = "#8d99ae"; ctx.lineWidth = w * 0.016;
+    ctx.beginPath(); ctx.moveTo(w * 0.84, h * 0.3); ctx.lineTo(w * 0.8, h * 0.62); ctx.stroke();
+    [-0.03, 0, 0.03].forEach(function (off) {
+      ctx.beginPath();
+      ctx.moveTo(w * (0.84 + off), h * 0.3); ctx.lineTo(w * (0.84 + off), h * 0.2);
+      ctx.stroke();
+    });
+  },
+  stage: function (ctx, w, h) {
+    bg(ctx, w, h, "#2a1220", "#471a30");
+    ctx.fillStyle = "rgba(255,236,180,.28)";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5, h * 0.02); ctx.lineTo(w * 0.2, h * 0.9); ctx.lineTo(w * 0.8, h * 0.9);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#a4133c";
+    ctx.fillRect(0, 0, w * 0.16, h);
+    ctx.fillRect(w * 0.84, 0, w * 0.16, h);
+    ctx.fillStyle = "#7f0e2e";
+    for (var i = 0; i < 3; i++) {
+      ctx.fillRect(w * (0.035 + i * 0.045), 0, w * 0.02, h);
+      ctx.fillRect(w * (0.875 + i * 0.045), 0, w * 0.02, h);
+    }
+    ctx.fillStyle = "#1c0a14";
+    ctx.fillRect(0, h * 0.88, w, h * 0.12);
+    face(ctx, w * 0.5, h * 0.44, w * 0.11, "#f2c49b", "flat");
+    ctx.fillStyle = "#23232b";
+    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.95, w * 0.16, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.02; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(w * 0.66, h * 0.9); ctx.lineTo(w * 0.62, h * 0.56); ctx.stroke();
+    circle(ctx, w * 0.615, h * 0.52, w * 0.05, "#45486e");
+    ctx.strokeStyle = "#8d99ae"; ctx.lineWidth = 4;
+    [0.49, 0.52, 0.55].forEach(function (y) {
+      ctx.beginPath(); ctx.moveTo(w * 0.575, h * y); ctx.lineTo(w * 0.655, h * y); ctx.stroke();
+    });
+    circle(ctx, w * 0.34, h * 0.3, w * 0.022, "#bfe3ff");
+    ctx.beginPath();
+    ctx.moveTo(w * 0.34, h * 0.33); ctx.lineTo(w * 0.325, h * 0.4);
+    ctx.strokeStyle = "#bfe3ff"; ctx.lineWidth = 7; ctx.stroke();
+  },
+  clock: function (ctx, w, h) {
+    bg(ctx, w, h, "#dff5e6", "#a8dfc0");
+    rr(ctx, w * 0.68, h * 0.22, w * 0.24, h * 0.66, 14); ctx.fillStyle = "#7a4a2b"; ctx.fill();
+    rr(ctx, w * 0.715, h * 0.27, w * 0.17, h * 0.24, 10); ctx.fillStyle = "#bfe3ff"; ctx.fill();
+    circle(ctx, w * 0.885, h * 0.58, w * 0.02, "#ffd23f");
+    circle(ctx, w * 0.4, h * 0.44, w * 0.27, "#ffffff");
+    ctx.strokeStyle = "#23232b"; ctx.lineWidth = w * 0.022; ctx.stroke();
+    for (var i = 0; i < 12; i++) {
+      var a = (i / 12) * Math.PI * 2;
+      ctx.strokeStyle = "#23232b"; ctx.lineWidth = i % 3 === 0 ? 10 : 5; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.4 + Math.cos(a) * w * 0.215, h * 0.44 + Math.sin(a) * w * 0.215);
+      ctx.lineTo(w * 0.4 + Math.cos(a) * w * 0.245, h * 0.44 + Math.sin(a) * w * 0.245);
+      ctx.stroke();
+    }
+    ctx.lineWidth = w * 0.024;
+    ctx.beginPath(); ctx.moveTo(w * 0.4, h * 0.44); ctx.lineTo(w * 0.4 + w * 0.13, h * 0.44 - w * 0.1); ctx.stroke();
+    ctx.lineWidth = w * 0.016; ctx.strokeStyle = "#e2543e";
+    ctx.beginPath(); ctx.moveTo(w * 0.4, h * 0.44); ctx.lineTo(w * 0.4 - w * 0.03, h * 0.44 - w * 0.2); ctx.stroke();
+    circle(ctx, w * 0.4, h * 0.44, w * 0.022, "#23232b");
+    face(ctx, w * 0.4, h * 0.86, w * 0.075, "#f2c49b", "happy");
+  }
+};
+
+var SAMPLE_TEMPLATES = [
+  { id: "coding", name: "새벽 코딩", tags: "개발 야근 밤 코드 오류", top: "분명 어제까지 됐는데", bottom: "오늘은 왜 안 되지" },
+  { id: "meeting", name: "회의 중 멍", tags: "회의 직장 멍 발표", top: "회의가 길어질수록", bottom: "내 영혼은 로그아웃" },
+  { id: "payday", name: "월급날", tags: "월급 돈 지갑 직장", top: "월급 들어온 날", bottom: "오늘만은 부자다" },
+  { id: "coffee", name: "커피 수혈", tags: "커피 카페 아침 출근", top: "커피 없이는", bottom: "오늘 하루 시작 불가" },
+  { id: "workout", name: "운동은 내일부터", tags: "운동 다이어트 헬스 포기", top: "운동 계획은 완벽했다", bottom: "실행은 내일부터" },
+  { id: "rain", name: "비 오는 출근", tags: "비 우산 출근 날씨", top: "우산 챙긴 줄 알았는데", bottom: "집에 두고 왔다" },
+  { id: "game", name: "게임 패배", tags: "게임 패배 컨트롤러 랭크", top: "한 판만 더 하자더니", bottom: "연패가 시작됐다" },
+  { id: "cat", name: "고양이 집사", tags: "고양이 집사 반려동물 귀여움", top: "집사는 오늘도", bottom: "주인님 눈치를 본다" },
+  { id: "overtime", name: "야근 확정", tags: "야근 직장 밤 퇴근", top: "퇴근 준비 끝났는데", bottom: "갑자기 일이 생겼다" },
+  { id: "cake", name: "다이어트 실패", tags: "케이크 디저트 다이어트 음식", top: "오늘부터 다이어트", bottom: "케이크는 예외로 하자" },
+  { id: "stage", name: "발표 직전", tags: "발표 무대 긴장 마이크", top: "발표 자료는 완벽하다", bottom: "떨리는 건 나뿐이다" },
+  { id: "clock", name: "퇴근 카운트다운", tags: "퇴근 시계 직장 시간", top: "퇴근까지 남은 시간", bottom: "왜 이렇게 안 가니" }
+];
+function sampleById(id) {
+  for (var i = 0; i < SAMPLE_TEMPLATES.length; i++) {
+    if (SAMPLE_TEMPLATES[i].id === id) return SAMPLE_TEMPLATES[i];
+  }
+  return null;
+}
+var sceneCache = {};
+function sceneDataUrl(id) {
+  if (sceneCache[id]) return sceneCache[id];
+  var c = document.createElement("canvas");
+  c.width = 1080; c.height = 1080;
+  var ctx = c.getContext("2d");
+  (SCENES[id] || SCENES.coding)(ctx, 1080, 1080);
+  var url = c.toDataURL("image/png");
+  sceneCache[id] = url;
+  return url;
+}
+
+/* ===== 상태 ===== */
+function makeCaption(text, x, y, extra) {
+  var cap = {
+    id: uid(),
+    text: text || "",
+    x: x, y: y,
+    size: 88,
+    color: "#ffffff",
+    outline: true,
+    outlineWidth: 12,
+    outlineColor: "#111111",
+    align: "center",
+    font: "blackhan",
+    uppercase: false
+  };
+  if (extra) for (var k in extra) cap[k] = extra[k];
+  return cap;
+}
+function defaultState(sampleId) {
+  var sample = sampleById(sampleId) || SAMPLE_TEMPLATES[0];
+  return {
+    ratio: "1:1",
+    fitMode: "fill",
+    sampleId: sample.id,
+    imageDataUrl: null,
+    imageName: "",
+    captions: [
+      makeCaption(sample.top, 0.5, 0.1),
+      makeCaption(sample.bottom, 0.5, 0.9)
+    ]
+  };
+}
+var state = defaultState("coding");
+var currentImage = null;
+var selectedCaptionId = state.captions[0].id;
+var hitBoxes = [];
+
+var memeCanvas = $("memeCanvas");
+var overlayCanvas = $("overlayCanvas");
+var mctx = memeCanvas.getContext("2d");
+var octx = overlayCanvas.getContext("2d");
+
+function canvasHeight() { return RATIOS[state.ratio] || 1080; }
+
+function loadImage(src) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { reject(new Error("이미지를 읽지 못했습니다.")); };
+    img.src = src;
+  });
+}
+function refreshCurrentImage() {
+  var src = state.imageDataUrl || (state.sampleId ? sceneDataUrl(state.sampleId) : null);
+  if (!src) { currentImage = null; return Promise.resolve(null); }
+  return loadImage(src).then(function (img) {
+    currentImage = img;
+    return img;
+  });
+}
+
+var FONT_LOAD_TIMEOUT_MS = 2000;
+function ensureFonts() {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  var jobs = FONTS.map(function (f) {
+    return document.fonts.load(f.weight + " 80px " + f.family, "한글 밈 ABC 123").catch(function () { return null; });
+  });
+  var loaded = Promise.all(jobs);
+  var timedOut = false;
+  var timeout = new Promise(function (resolve) {
+    setTimeout(function () {
+      timedOut = true;
+      resolve();
+    }, FONT_LOAD_TIMEOUT_MS);
+  });
+  /* 글꼴 서버가 멈춰도 무한히 기다리지 않고 폴백 글꼴로 진행합니다.
+     뒤늦게 글꼴이 도착하면 한 번 다시 그려 원래 글꼴로 바꿉니다. */
+  loaded.then(function () { if (timedOut) render(); });
+  return Promise.race([loaded, timeout]);
+}
+
+/* ===== 자막 레이아웃 =====
+   미리보기와 다운로드가 같은 drawSceneToCanvas를 씁니다. */
+function captionDisplayText(cap) {
+  return cap.uppercase ? cap.text.toUpperCase() : cap.text;
+}
+function wrapLine(ctx, line, maxWidth) {
+  if (line === "") return [""];
+  var words = line.split(/(\s+)/);
+  var out = [];
+  var cur = "";
+  function pushCur() { if (cur !== "") { out.push(cur.replace(/\s+$/, "")); cur = ""; } }
+  words.forEach(function (word) {
+    if (word === "") return;
+    if (ctx.measureText(word).width > maxWidth) {
+      pushCur();
+      var chunk = "";
+      Array.from(word).forEach(function (ch) {
+        if (chunk !== "" && ctx.measureText(chunk + ch).width > maxWidth) {
+          out.push(chunk);
+          chunk = ch;
+        } else {
+          chunk += ch;
+        }
+      });
+      cur = chunk;
+      return;
+    }
+    if (cur !== "" && ctx.measureText(cur + word).width > maxWidth) {
+      pushCur();
+      cur = word.replace(/^\s+/, "");
+    } else {
+      cur += word;
+    }
+  });
+  pushCur();
+  return out.length ? out : [""];
+}
+function layoutCaption(ctx, cap, w, h) {
+  var font = fontById(cap.font);
+  var maxWidth = w * 0.92;
+  var size = clamp(cap.size, 16, 220);
+  var lines = [];
+  var lineHeight = 0;
+  var blockW = 0;
+  var blockH = 0;
+  for (var attempt = 0; attempt < 24; attempt++) {
+    ctx.font = canvasFont(font, size);
+    lines = [];
+    captionDisplayText(cap).split("\n").forEach(function (raw) {
+      wrapLine(ctx, raw, maxWidth).forEach(function (l) { lines.push(l); });
+    });
+    if (!lines.length) lines = [""];
+    lineHeight = size * 1.18;
+    blockW = 0;
+    lines.forEach(function (l) {
+      blockW = Math.max(blockW, ctx.measureText(l).width);
+    });
+    blockH = lineHeight * lines.length;
+    if (blockH <= h * 0.94 || size <= 16) break;
+    size = Math.max(16, Math.floor(size * 0.88));
+  }
+  var cx = clamp(cap.x, 0, 1) * w;
+  var cy = clamp(cap.y, 0, 1) * h;
+  var halfW = Math.max(blockW / 2, 30);
+  var halfH = Math.max(blockH / 2, size * 0.6);
+  cx = clamp(cx, Math.min(halfW + 8, w / 2), Math.max(w - halfW - 8, w / 2));
+  cy = clamp(cy, Math.min(halfH + 8, h / 2), Math.max(h - halfH - 8, h / 2));
+  return {
+    lines: lines, size: size, lineHeight: lineHeight,
+    blockW: blockW, blockH: blockH, cx: cx, cy: cy,
+    x: cx - halfW, y: cy - halfH, w: halfW * 2, h: halfH * 2
+  };
+}
+function drawCaption(ctx, cap, w, h) {
+  var box = layoutCaption(ctx, cap, w, h);
+  var font = fontById(cap.font);
+  ctx.save();
+  ctx.font = canvasFont(font, box.size);
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.miterLimit = 2;
+  var drawX = box.cx;
+  if (cap.align === "left") { ctx.textAlign = "left"; drawX = box.cx - box.blockW / 2; }
+  else if (cap.align === "right") { ctx.textAlign = "right"; drawX = box.cx + box.blockW / 2; }
+  else ctx.textAlign = "center";
+  box.lines.forEach(function (line, i) {
+    var ly = box.cy - box.blockH / 2 + box.lineHeight * (i + 0.5);
+    if (cap.outline && cap.outlineWidth > 0) {
+      ctx.strokeStyle = cap.outlineColor;
+      ctx.lineWidth = cap.outlineWidth * (box.size / Math.max(cap.size, 1));
+      ctx.strokeText(line, drawX, ly);
+    }
+    ctx.fillStyle = cap.color;
+    ctx.fillText(line, drawX, ly);
+  });
+  ctx.restore();
+  return box;
+}
+function drawImageCoverContain(ctx, img, w, h, mode) {
+  var scaleCover = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  var scaleContain = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  if (mode === "fit") {
+    ctx.save();
+    try { ctx.filter = "blur(48px) brightness(0.72)"; } catch (e) { /* 필터 미지원 환경 */ }
+    var bw = img.naturalWidth * scaleCover * 1.15;
+    var bh = img.naturalHeight * scaleCover * 1.15;
+    ctx.drawImage(img, (w - bw) / 2, (h - bh) / 2, bw, bh);
+    ctx.restore();
+    var fw = img.naturalWidth * scaleContain;
+    var fh = img.naturalHeight * scaleContain;
+    ctx.drawImage(img, (w - fw) / 2, (h - fh) / 2, fw, fh);
+  } else {
+    var cw = img.naturalWidth * scaleCover;
+    var ch = img.naturalHeight * scaleCover;
+    ctx.drawImage(img, (w - cw) / 2, (h - ch) / 2, cw, ch);
+  }
+}
+function drawSceneToCanvas(ctx, w, h, st, img) {
+  ctx.save();
+  ctx.fillStyle = "#18181d";
+  ctx.fillRect(0, 0, w, h);
+  if (img) drawImageCoverContain(ctx, img, w, h, st.fitMode);
+  var boxes = st.captions.map(function (cap) {
+    var box = drawCaption(ctx, cap, w, h);
+    box.id = cap.id;
+    return box;
+  });
+  ctx.restore();
+  return boxes;
+}
+function render() {
+  var h = canvasHeight();
+  if (memeCanvas.width !== CANVAS_W || memeCanvas.height !== h) {
+    memeCanvas.width = CANVAS_W;
+    memeCanvas.height = h;
+    overlayCanvas.width = CANVAS_W;
+    overlayCanvas.height = h;
+  }
+  hitBoxes = drawSceneToCanvas(mctx, CANVAS_W, h, state, currentImage);
+  drawOverlay();
+}
+function drawOverlay() {
+  var h = canvasHeight();
+  octx.clearRect(0, 0, CANVAS_W, h);
+  var box = null;
+  hitBoxes.forEach(function (b) { if (b.id === selectedCaptionId) box = b; });
+  if (!box) return;
+  octx.save();
+  octx.strokeStyle = "#ffd23f";
+  octx.lineWidth = 4;
+  octx.setLineDash([16, 10]);
+  octx.strokeRect(box.x - 10, box.y - 10, box.w + 20, box.h + 20);
+  octx.setLineDash([]);
+  octx.fillStyle = "#ffd23f";
+  [[box.x - 10, box.y - 10], [box.x + box.w + 10, box.y - 10],
+   [box.x - 10, box.y + box.h + 10], [box.x + box.w + 10, box.y + box.h + 10]].forEach(function (p) {
+    octx.beginPath();
+    octx.arc(p[0], p[1], 9, 0, Math.PI * 2);
+    octx.fill();
+  });
+  octx.restore();
+}
+
+/* ===== 상태 안내와 자동 저장 ===== */
+var statusTimer = null;
+function showStatus(message, kind) {
+  var bar = $("statusBar");
+  bar.textContent = message;
+  bar.className = "show" + (kind ? " " + kind : "");
+  if (statusTimer) clearTimeout(statusTimer);
+  statusTimer = setTimeout(function () { bar.className = ""; }, 7000);
+}
+function snapshotState(st) {
+  return JSON.parse(JSON.stringify(st));
+}
+var autosaveTimer = null;
+function scheduleAutosave() {
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(autosaveDraft, 450);
+}
+function autosaveDraft() {
+  var el = $("saveStatus");
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    el.textContent = "자동 저장됨 " + hh + ":" + mm;
+    el.className = "";
+  } catch (e) {
+    el.textContent = "자동 저장에 실패했습니다. 저장 공간이 부족하니 내 템플릿을 지우거나 공유용 JSON으로 백업해 주세요.";
+    el.className = "fail";
+  }
+}
+function changed() {
+  render();
+  scheduleAutosave();
+}
+
+/* ===== 샘플 템플릿 그리드 ===== */
+function renderTemplateGrid() {
+  var query = $("templateSearch").value.trim().toLowerCase();
+  var grid = $("templateGrid");
+  grid.innerHTML = "";
+  var visible = 0;
+  SAMPLE_TEMPLATES.forEach(function (sample) {
+    var hay = (sample.name + " " + sample.tags).toLowerCase();
+    if (query && hay.indexOf(query) === -1) return;
+    visible++;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "template-card" + (state.sampleId === sample.id && !state.imageDataUrl ? " active" : "");
+    btn.setAttribute("aria-label", sample.name + " 템플릿 적용하기");
+    var img = document.createElement("img");
+    img.src = sceneDataUrl(sample.id);
+    img.alt = sample.name + " 샘플 장면";
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = sample.name;
+    btn.appendChild(img);
+    btn.appendChild(name);
+    btn.addEventListener("click", function () { applySample(sample); });
+    grid.appendChild(btn);
+  });
+  $("templateEmpty").hidden = visible > 0;
+}
+function applySample(sample) {
+  var keepRatio = state.ratio;
+  var keepFit = state.fitMode;
+  state = defaultState(sample.id);
+  state.ratio = keepRatio;
+  state.fitMode = keepFit;
+  selectedCaptionId = state.captions[0].id;
+  syncToolbar();
+  refreshCurrentImage().then(function () {
+    renderTemplateGrid();
+    renderCaptionCards();
+    changed();
+    showStatus(sample.name + " 템플릿을 적용했습니다. 자막을 눌러 문구를 바꿔 보세요.", "ok");
+  });
+}
+
+/* ===== 내 템플릿 CRUD ===== */
+function readMyTemplates() {
+  try {
+    var raw = localStorage.getItem(TEMPLATES_KEY);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.items)) return { seeded: true, items: [] };
+    return parsed;
+  } catch (e) {
+    return { seeded: true, items: [] };
+  }
+}
+function writeMyTemplates(store) {
+  localStorage.setItem(TEMPLATES_KEY, JSON.stringify(store));
+}
+function seedMyTemplatesIfNeeded() {
+  var store = readMyTemplates();
+  if (store) return store;
+  store = {
+    seeded: true,
+    items: ["coding", "cat", "clock"].map(function (id, idx) {
+      var sample = sampleById(id);
+      return {
+        id: uid() + idx,
+        name: "예시, " + sample.name,
+        updatedAt: Date.now(),
+        state: defaultState(id)
+      };
+    })
+  };
+  try { writeMyTemplates(store); } catch (e) { /* 저장 실패 시 화면 안내로 이어집니다 */ }
+  return store;
+}
+var renamingTemplateId = null;
+function formatWhen(ts) {
+  var d = new Date(ts);
+  return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 저장";
+}
+function renderMyTemplates() {
+  var store = seedMyTemplatesIfNeeded();
+  var list = $("myTemplateList");
+  list.innerHTML = "";
+  $("myTemplateEmpty").hidden = store.items.length > 0;
+  store.items.forEach(function (item) {
+    var box = document.createElement("div");
+    box.className = "my-template";
+    if (renamingTemplateId === item.id) {
+      var row = document.createElement("div");
+      row.className = "rename-row";
+      var input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 40;
+      input.value = item.name;
+      input.setAttribute("aria-label", "바꿀 템플릿 이름");
+      var saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "btn small primary";
+      saveBtn.textContent = "이름 저장";
+      var cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn small";
+      cancelBtn.textContent = "취소";
+      saveBtn.addEventListener("click", function () {
+        var name = input.value.trim();
+        if (!name) { showStatus("템플릿 이름을 입력해 주세요.", "error"); return; }
+        updateMyTemplate(item.id, function (it) { it.name = name; });
+        renamingTemplateId = null;
+        renderMyTemplates();
+        showStatus("템플릿 이름을 바꿨습니다.", "ok");
+      });
+      cancelBtn.addEventListener("click", function () {
+        renamingTemplateId = null;
+        renderMyTemplates();
+      });
+      row.appendChild(input);
+      row.appendChild(saveBtn);
+      row.appendChild(cancelBtn);
+      box.appendChild(row);
+      setTimeout(function () { input.focus(); input.select(); }, 0);
+    } else {
+      var name = document.createElement("p");
+      name.className = "name";
+      name.textContent = item.name;
+      var when = document.createElement("p");
+      when.className = "when";
+      when.textContent = formatWhen(item.updatedAt) + ", 자막 " + item.state.captions.length + "개, 비율 " + item.state.ratio;
+      box.appendChild(name);
+      box.appendChild(when);
+    }
+    var actions = document.createElement("div");
+    actions.className = "row";
+    function actionBtn(label, fn, danger) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn small" + (danger ? " danger" : "");
+      b.textContent = label;
+      b.addEventListener("click", fn);
+      actions.appendChild(b);
+    }
+    actionBtn("불러오기", function () { applyMyTemplate(item); });
+    actionBtn("이름 변경", function () {
+      renamingTemplateId = item.id;
+      renderMyTemplates();
+    });
+    actionBtn("덮어쓰기", function () {
+      var ok = updateMyTemplate(item.id, function (it) {
+        it.state = snapshotState(state);
+        it.updatedAt = Date.now();
+      });
+      if (ok) {
+        renderMyTemplates();
+        showStatus("지금 작업으로 템플릿을 덮어썼습니다.", "ok");
+      }
+    });
+    actionBtn("삭제", function () {
+      var store2 = seedMyTemplatesIfNeeded();
+      store2.items = store2.items.filter(function (it) { return it.id !== item.id; });
+      try {
+        writeMyTemplates(store2);
+        renderMyTemplates();
+        showStatus("템플릿을 삭제했습니다.", "ok");
+      } catch (e) {
+        showStatus("삭제 결과를 저장하지 못했습니다. 저장 공간을 확인해 주세요.", "error");
+      }
+    }, true);
+    box.appendChild(actions);
+    list.appendChild(box);
+  });
+}
+function updateMyTemplate(id, mutate) {
+  var store = seedMyTemplatesIfNeeded();
+  var found = null;
+  store.items.forEach(function (it) { if (it.id === id) found = it; });
+  if (!found) return false;
+  mutate(found);
+  try {
+    writeMyTemplates(store);
+    return true;
+  } catch (e) {
+    showStatus("저장 공간이 부족해 템플릿을 저장하지 못했습니다. 안 쓰는 템플릿을 지우고 다시 시도해 주세요.", "error");
+    return false;
+  }
+}
+function applyMyTemplate(item) {
+  var next = normalizeState(snapshotState(item.state));
+  if (!next) {
+    showStatus("템플릿 내용이 올바르지 않아 불러오지 않았습니다. 지금 작업은 그대로입니다.", "error");
+    return;
+  }
+  var prevState = state;
+  var prevImage = currentImage;
+  state = next;
+  refreshCurrentImage().then(function () {
+    selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+    syncToolbar();
+    renderTemplateGrid();
+    renderCaptionCards();
+    changed();
+    showStatus(item.name + " 템플릿을 불러왔습니다.", "ok");
+  }).catch(function () {
+    state = prevState;
+    currentImage = prevImage;
+    render();
+    showStatus("템플릿 이미지를 읽지 못해 불러오지 않았습니다. 지금 작업은 그대로입니다.", "error");
+  });
+}
+$("saveTemplateBtn").addEventListener("click", function () {
+  var input = $("myTemplateName");
+  var name = input.value.trim();
+  if (!name) {
+    var sample = state.sampleId ? sampleById(state.sampleId) : null;
+    name = sample ? sample.name + " 내 버전" : "내 밈 템플릿";
+  }
+  var store = seedMyTemplatesIfNeeded();
+  store.items.unshift({
+    id: uid(),
+    name: name,
+    updatedAt: Date.now(),
+    state: snapshotState(state)
+  });
+  try {
+    writeMyTemplates(store);
+    input.value = "";
+    renderMyTemplates();
+    showStatus("템플릿을 저장했습니다. 새로고침 뒤에도 내 템플릿 목록에 남아 있습니다.", "ok");
+  } catch (e) {
+    showStatus("저장 공간이 부족해 템플릿을 저장하지 못했습니다. 안 쓰는 템플릿을 지우거나 이미지를 줄여서 다시 시도해 주세요.", "error");
+  }
+});
+$("templateSearch").addEventListener("input", renderTemplateGrid);
+
+/* ===== 자막 카드 ===== */
+function captionById(id) {
+  for (var i = 0; i < state.captions.length; i++) {
+    if (state.captions[i].id === id) return state.captions[i];
+  }
+  return null;
+}
+function selectCaption(id, focusCard) {
+  selectedCaptionId = id;
+  document.querySelectorAll(".caption-card").forEach(function (card) {
+    card.classList.toggle("selected", card.getAttribute("data-id") === id);
+  });
+  drawOverlay();
+  if (focusCard && id) {
+    var card = document.querySelector('.caption-card[data-id="' + id + '"]');
+    if (card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+function fieldWrap(labelText, valueText) {
+  var wrap = document.createElement("div");
+  wrap.className = "field";
+  var label = document.createElement("label");
+  var span = document.createElement("span");
+  span.textContent = labelText;
+  label.appendChild(span);
+  var value = null;
+  if (valueText !== undefined) {
+    value = document.createElement("span");
+    value.className = "value";
+    value.textContent = valueText;
+    label.appendChild(value);
+  }
+  wrap.appendChild(label);
+  return { wrap: wrap, value: value };
+}
+function renderCaptionCards() {
+  var list = $("captionList");
+  list.innerHTML = "";
+  if (!state.captions.length) {
+    var note = document.createElement("p");
+    note.className = "empty-note";
+    note.textContent = "자막이 없습니다. 아래 버튼으로 자막을 추가해 보세요.";
+    list.appendChild(note);
+  }
+  state.captions.forEach(function (cap, index) {
+    var card = document.createElement("div");
+    card.className = "caption-card" + (cap.id === selectedCaptionId ? " selected" : "");
+    card.setAttribute("data-id", cap.id);
+    card.addEventListener("pointerdown", function () {
+      if (selectedCaptionId !== cap.id) selectCaption(cap.id, false);
+    });
+
+    var head = document.createElement("div");
+    head.className = "caption-head";
+    var title = document.createElement("span");
+    title.className = "title";
+    title.textContent = "자막 " + (index + 1);
+    head.appendChild(title);
+    var dupBtn = document.createElement("button");
+    dupBtn.type = "button";
+    dupBtn.textContent = "복제";
+    dupBtn.setAttribute("aria-label", "자막 " + (index + 1) + " 복제하기");
+    dupBtn.addEventListener("click", function () {
+      var copy = JSON.parse(JSON.stringify(cap));
+      copy.id = uid();
+      copy.x = clamp(copy.x + 0.04, 0, 1);
+      copy.y = clamp(copy.y + 0.04, 0, 1);
+      state.captions.splice(index + 1, 0, copy);
+      selectedCaptionId = copy.id;
+      renderCaptionCards();
+      changed();
+    });
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.textContent = "삭제";
+    delBtn.setAttribute("aria-label", "자막 " + (index + 1) + " 삭제하기");
+    delBtn.addEventListener("click", function () {
+      state.captions = state.captions.filter(function (c) { return c.id !== cap.id; });
+      if (selectedCaptionId === cap.id) {
+        selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+      }
+      renderCaptionCards();
+      changed();
+      showStatus("자막을 삭제했습니다.", "ok");
+    });
+    head.appendChild(dupBtn);
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    var textarea = document.createElement("textarea");
+    textarea.value = cap.text;
+    textarea.placeholder = "자막 문구를 입력해 주세요. 줄바꿈도 됩니다.";
+    textarea.setAttribute("aria-label", "자막 " + (index + 1) + " 문구");
+    textarea.addEventListener("input", function () {
+      cap.text = textarea.value;
+      changed();
+    });
+    card.appendChild(textarea);
+
+    /* 글꼴과 대문자 */
+    var fontField = fieldWrap("글꼴");
+    var fontSelect = document.createElement("select");
+    fontSelect.setAttribute("aria-label", "자막 " + (index + 1) + " 글꼴");
+    FONTS.forEach(function (f) {
+      var opt = document.createElement("option");
+      opt.value = f.id;
+      opt.textContent = f.label;
+      if (f.id === cap.font) opt.selected = true;
+      fontSelect.appendChild(opt);
+    });
+    fontSelect.addEventListener("change", function () {
+      cap.font = fontSelect.value;
+      ensureFonts().then(changed);
+    });
+    fontField.wrap.appendChild(fontSelect);
+    card.appendChild(fontField.wrap);
+
+    /* 크기 */
+    var sizeField = fieldWrap("글자 크기", String(cap.size));
+    var sizeRange = document.createElement("input");
+    sizeRange.type = "range";
+    sizeRange.min = "24";
+    sizeRange.max = "180";
+    sizeRange.step = "2";
+    sizeRange.value = String(cap.size);
+    sizeRange.setAttribute("aria-label", "자막 " + (index + 1) + " 글자 크기");
+    sizeRange.addEventListener("input", function () {
+      cap.size = Number(sizeRange.value);
+      sizeField.value.textContent = String(cap.size);
+      changed();
+    });
+    sizeField.wrap.appendChild(sizeRange);
+    card.appendChild(sizeField.wrap);
+
+    /* 위치 슬라이더 */
+    var posXField = fieldWrap("가로 위치", Math.round(cap.x * 100) + "%");
+    var posX = document.createElement("input");
+    posX.type = "range";
+    posX.min = "0"; posX.max = "100"; posX.step = "1";
+    posX.value = String(Math.round(cap.x * 100));
+    posX.setAttribute("data-pos", "x");
+    posX.setAttribute("aria-label", "자막 " + (index + 1) + " 가로 위치");
+    posX.addEventListener("input", function () {
+      cap.x = Number(posX.value) / 100;
+      posXField.value.textContent = posX.value + "%";
+      changed();
+    });
+    posXField.wrap.appendChild(posX);
+    card.appendChild(posXField.wrap);
+
+    var posYField = fieldWrap("세로 위치", Math.round(cap.y * 100) + "%");
+    var posY = document.createElement("input");
+    posY.type = "range";
+    posY.min = "0"; posY.max = "100"; posY.step = "1";
+    posY.value = String(Math.round(cap.y * 100));
+    posY.setAttribute("data-pos", "y");
+    posY.setAttribute("aria-label", "자막 " + (index + 1) + " 세로 위치");
+    posY.addEventListener("input", function () {
+      cap.y = Number(posY.value) / 100;
+      posYField.value.textContent = posY.value + "%";
+      changed();
+    });
+    posYField.wrap.appendChild(posY);
+    card.appendChild(posYField.wrap);
+
+    /* 색상 */
+    var colorField = fieldWrap("글자 색상");
+    var colorRow = document.createElement("div");
+    colorRow.className = "inline-row";
+    var swatches = document.createElement("div");
+    swatches.className = "swatches";
+    SWATCHES.forEach(function (hex) {
+      var sw = document.createElement("button");
+      sw.type = "button";
+      sw.className = "swatch" + (cap.color.toLowerCase() === hex ? " active" : "");
+      sw.style.background = hex;
+      sw.setAttribute("aria-label", "글자 색상 " + hex + " 선택하기");
+      sw.addEventListener("click", function () {
+        cap.color = hex;
+        colorInput.value = hex;
+        swatches.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("active"); });
+        sw.classList.add("active");
+        changed();
+      });
+      swatches.appendChild(sw);
+    });
+    var colorInput = document.createElement("input");
+    colorInput.type = "color";
+    colorInput.value = cap.color;
+    colorInput.setAttribute("aria-label", "자막 " + (index + 1) + " 글자 색상 직접 고르기");
+    colorInput.addEventListener("input", function () {
+      cap.color = colorInput.value;
+      swatches.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("active"); });
+      changed();
+    });
+    colorRow.appendChild(swatches);
+    colorRow.appendChild(colorInput);
+    colorField.wrap.appendChild(colorRow);
+    card.appendChild(colorField.wrap);
+
+    /* 외곽선 */
+    var outlineField = fieldWrap("외곽선", cap.outline ? "켜짐, 너비 " + cap.outlineWidth : "꺼짐");
+    var outlineRow = document.createElement("div");
+    outlineRow.className = "inline-row";
+    var outlineToggle = document.createElement("button");
+    outlineToggle.type = "button";
+    outlineToggle.className = "toggle";
+    outlineToggle.textContent = "외곽선";
+    outlineToggle.setAttribute("aria-pressed", String(cap.outline));
+    var outlineColor = document.createElement("input");
+    outlineColor.type = "color";
+    outlineColor.value = cap.outlineColor;
+    outlineColor.setAttribute("aria-label", "자막 " + (index + 1) + " 외곽선 색상");
+    outlineColor.addEventListener("input", function () {
+      cap.outlineColor = outlineColor.value;
+      changed();
+    });
+    outlineRow.appendChild(outlineToggle);
+    outlineRow.appendChild(outlineColor);
+    outlineField.wrap.appendChild(outlineRow);
+    var outlineRange = document.createElement("input");
+    outlineRange.type = "range";
+    outlineRange.min = "0"; outlineRange.max = "28"; outlineRange.step = "1";
+    outlineRange.value = String(cap.outlineWidth);
+    outlineRange.setAttribute("aria-label", "자막 " + (index + 1) + " 외곽선 너비");
+    outlineRange.addEventListener("input", function () {
+      cap.outlineWidth = Number(outlineRange.value);
+      if (cap.outlineWidth > 0 && !cap.outline) {
+        cap.outline = true;
+        outlineToggle.setAttribute("aria-pressed", "true");
+      }
+      outlineField.value.textContent = cap.outline ? "켜짐, 너비 " + cap.outlineWidth : "꺼짐";
+      changed();
+    });
+    outlineToggle.addEventListener("click", function () {
+      cap.outline = !cap.outline;
+      outlineToggle.setAttribute("aria-pressed", String(cap.outline));
+      outlineField.value.textContent = cap.outline ? "켜짐, 너비 " + cap.outlineWidth : "꺼짐";
+      changed();
+    });
+    outlineField.wrap.appendChild(outlineRange);
+    card.appendChild(outlineField.wrap);
+
+    /* 정렬과 대문자 */
+    var alignField = fieldWrap("정렬과 대문자");
+    var alignRow = document.createElement("div");
+    alignRow.className = "inline-row";
+    var alignSeg = document.createElement("div");
+    alignSeg.className = "align-seg";
+    [["left", "왼쪽"], ["center", "가운데"], ["right", "오른쪽"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = pair[1];
+      b.setAttribute("aria-pressed", String(cap.align === pair[0]));
+      b.setAttribute("aria-label", "자막 " + (index + 1) + " " + pair[1] + " 정렬");
+      b.addEventListener("click", function () {
+        cap.align = pair[0];
+        alignSeg.querySelectorAll("button").forEach(function (x) {
+          x.setAttribute("aria-pressed", "false");
+        });
+        b.setAttribute("aria-pressed", "true");
+        changed();
+      });
+      alignSeg.appendChild(b);
+    });
+    var upperToggle = document.createElement("button");
+    upperToggle.type = "button";
+    upperToggle.className = "toggle";
+    upperToggle.textContent = "대문자로";
+    upperToggle.setAttribute("aria-pressed", String(cap.uppercase));
+    upperToggle.addEventListener("click", function () {
+      cap.uppercase = !cap.uppercase;
+      upperToggle.setAttribute("aria-pressed", String(cap.uppercase));
+      changed();
+    });
+    alignRow.appendChild(alignSeg);
+    alignRow.appendChild(upperToggle);
+    alignField.wrap.appendChild(alignRow);
+    card.appendChild(alignField.wrap);
+
+    list.appendChild(card);
+  });
+}
+$("addCaptionBtn").addEventListener("click", function () {
+  var cap = makeCaption("새 자막", 0.5, 0.5);
+  state.captions.push(cap);
+  selectedCaptionId = cap.id;
+  renderCaptionCards();
+  changed();
+  var card = document.querySelector('.caption-card[data-id="' + cap.id + '"] textarea');
+  if (card) { card.focus(); card.select(); }
+});
+function syncPositionSliders(cap) {
+  var card = document.querySelector('.caption-card[data-id="' + cap.id + '"]');
+  if (!card) return;
+  var x = card.querySelector('[data-pos="x"]');
+  var y = card.querySelector('[data-pos="y"]');
+  if (x) {
+    x.value = String(Math.round(cap.x * 100));
+    x.closest(".field").querySelector(".value").textContent = Math.round(cap.x * 100) + "%";
+  }
+  if (y) {
+    y.value = String(Math.round(cap.y * 100));
+    y.closest(".field").querySelector(".value").textContent = Math.round(cap.y * 100) + "%";
+  }
+}
+
+/* ===== 캔버스 드래그 ===== */
+var dragInfo = null;
+function pointerToCanvas(event) {
+  var rect = overlayCanvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) / rect.width * CANVAS_W,
+    y: (event.clientY - rect.top) / rect.height * canvasHeight()
+  };
+}
+overlayCanvas.addEventListener("pointerdown", function (event) {
+  var p = pointerToCanvas(event);
+  var hit = null;
+  for (var i = hitBoxes.length - 1; i >= 0; i--) {
+    var b = hitBoxes[i];
+    if (p.x >= b.x - 14 && p.x <= b.x + b.w + 14 && p.y >= b.y - 14 && p.y <= b.y + b.h + 14) {
+      hit = b;
+      break;
+    }
+  }
+  if (!hit) {
+    selectCaption(null, false);
+    return;
+  }
+  var cap = captionById(hit.id);
+  if (!cap) return;
+  selectCaption(cap.id, false);
+  dragInfo = {
+    id: cap.id,
+    offsetX: p.x - cap.x * CANVAS_W,
+    offsetY: p.y - cap.y * canvasHeight()
+  };
+  overlayCanvas.setPointerCapture(event.pointerId);
+  overlayCanvas.classList.add("dragging");
+  event.preventDefault();
+});
+overlayCanvas.addEventListener("pointermove", function (event) {
+  if (!dragInfo) return;
+  var cap = captionById(dragInfo.id);
+  if (!cap) return;
+  var p = pointerToCanvas(event);
+  cap.x = clamp((p.x - dragInfo.offsetX) / CANVAS_W, 0, 1);
+  cap.y = clamp((p.y - dragInfo.offsetY) / canvasHeight(), 0, 1);
+  render();
+  syncPositionSliders(cap);
+});
+function endDrag() {
+  if (!dragInfo) return;
+  dragInfo = null;
+  overlayCanvas.classList.remove("dragging");
+  scheduleAutosave();
+}
+overlayCanvas.addEventListener("pointerup", endDrag);
+overlayCanvas.addEventListener("pointercancel", endDrag);
+overlayCanvas.addEventListener("keydown", function (event) {
+  var cap = captionById(selectedCaptionId);
+  if (!cap) return;
+  var step = event.shiftKey ? 0.02 : 0.005;
+  var used = true;
+  if (event.key === "ArrowLeft") cap.x = clamp(cap.x - step, 0, 1);
+  else if (event.key === "ArrowRight") cap.x = clamp(cap.x + step, 0, 1);
+  else if (event.key === "ArrowUp") cap.y = clamp(cap.y - step, 0, 1);
+  else if (event.key === "ArrowDown") cap.y = clamp(cap.y + step, 0, 1);
+  else used = false;
+  if (used) {
+    event.preventDefault();
+    render();
+    syncPositionSliders(cap);
+    scheduleAutosave();
+  }
+});
+
+/* ===== 도구 모음 ===== */
+function syncToolbar() {
+  document.querySelectorAll("#ratioSeg button").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-ratio") === state.ratio));
+  });
+  document.querySelectorAll("#fitSeg button").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-fit") === state.fitMode));
+  });
+}
+document.querySelectorAll("#ratioSeg button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.ratio = b.getAttribute("data-ratio");
+    syncToolbar();
+    changed();
+    showStatus("비율을 " + state.ratio + "로 바꿨습니다. 자막 위치는 비율에 맞춰 유지됩니다.", "ok");
+  });
+});
+document.querySelectorAll("#fitSeg button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.fitMode = b.getAttribute("data-fit");
+    syncToolbar();
+    changed();
+    showStatus(state.fitMode === "fill"
+      ? "채움으로 바꿨습니다. 이미지가 캔버스를 가득 채우고 넘치는 부분은 잘립니다."
+      : "맞춤으로 바꿨습니다. 이미지 전체가 보이고 빈 곳은 흐릿한 배경으로 채웁니다.", "ok");
+  });
+});
+
+/* ===== 이미지 업로드 ===== */
+function validateImageFile(file) {
+  if (!file) return { ok: false, message: "선택한 파일이 없습니다." };
+  var type = (file.type || "").toLowerCase();
+  var name = (file.name || "").toLowerCase();
+  var typeOk = type === "image/png" || type === "image/jpeg";
+  var extOk = /\.(png|jpe?g)$/.test(name);
+  if (!typeOk && !extOk) {
+    return {
+      ok: false,
+      message: "지원하지 않는 형식입니다. PNG와 JPEG 파일만 올릴 수 있습니다. 지금 작업은 그대로입니다."
+    };
+  }
+  if (type && !typeOk) {
+    return {
+      ok: false,
+      message: "지원하지 않는 형식입니다. PNG와 JPEG 파일만 올릴 수 있습니다. 지금 작업은 그대로입니다."
+    };
+  }
+  if (file.size && file.size > MAX_UPLOAD_BYTES) {
+    return {
+      ok: false,
+      message: "파일이 너무 큽니다. 25MB 이하의 PNG와 JPEG 파일로 올려 주세요. 지금 작업은 그대로입니다."
+    };
+  }
+  return { ok: true };
+}
+function computeResize(w, h, maxSide) {
+  var scale = Math.min(1, maxSide / Math.max(w, h));
+  return {
+    width: Math.max(1, Math.round(w * scale)),
+    height: Math.max(1, Math.round(h * scale)),
+    resized: scale < 1
+  };
+}
+function imageToResizedDataUrl(img, sourceType) {
+  var size = computeResize(img.naturalWidth, img.naturalHeight, MAX_IMAGE_SIDE);
+  var c = document.createElement("canvas");
+  c.width = size.width;
+  c.height = size.height;
+  var ctx = c.getContext("2d");
+  if (sourceType !== "image/png") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size.width, size.height);
+  }
+  ctx.drawImage(img, 0, 0, size.width, size.height);
+  var url = sourceType === "image/png"
+    ? c.toDataURL("image/png")
+    : c.toDataURL("image/jpeg", 0.92);
+  return { url: url, width: size.width, height: size.height, resized: size.resized };
+}
+$("uploadBtn").addEventListener("click", function () { $("uploadInput").click(); });
+$("uploadInput").addEventListener("change", function (event) {
+  var file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  var check = validateImageFile(file);
+  if (!check.ok) {
+    showStatus(check.message, "error");
+    return;
+  }
+  var objectUrl = URL.createObjectURL(file);
+  loadImage(objectUrl).then(function (img) {
+    var processed = imageToResizedDataUrl(img, file.type);
+    return loadImage(processed.url).then(function (readyImg) {
+      state.sampleId = null;
+      state.imageDataUrl = processed.url;
+      state.imageName = file.name;
+      currentImage = readyImg;
+      renderTemplateGrid();
+      changed();
+      showStatus(processed.resized
+        ? "이미지를 올렸습니다. 큰 이미지라 " + processed.width + "x" + processed.height + " 크기로 줄여서 편집합니다."
+        : "이미지를 올렸습니다. 자막을 얹어 보세요.", "ok");
+    });
+  }).catch(function () {
+    showStatus("이미지를 읽지 못했습니다. 파일이 손상됐는지 확인해 주세요. 지금 작업은 그대로입니다.", "error");
+  }).then(function () {
+    URL.revokeObjectURL(objectUrl);
+  });
+});
+
+/* ===== 다운로드와 복사 =====
+   캔버스로 다시 그린 결과만 내보내므로 원본의 위치 정보와 촬영 정보가 남지 않습니다. */
+function fileStamp() {
+  var d = new Date();
+  function p(n) { return String(n).padStart(2, "0"); }
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function downloadBlob(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function exportImage(kind) {
+  ensureFonts().then(function () {
+    render();
+    var type = kind === "jpeg" ? "image/jpeg" : "image/png";
+    var ext = kind === "jpeg" ? "jpg" : "png";
+    memeCanvas.toBlob(function (blob) {
+      if (!blob) {
+        showStatus("이미지를 만들지 못했습니다. 다시 시도해 주세요.", "error");
+        return;
+      }
+      downloadBlob(blob, "meme-" + fileStamp() + "." + ext);
+      $("metaBadge").textContent = "메타데이터 제거 완료";
+      showStatus("이미지를 저장했습니다. 캔버스로 다시 그려 위치 정보와 촬영 정보 같은 메타데이터를 제거했습니다.", "ok");
+    }, type, 0.92);
+  });
+}
+$("downloadPngBtn").addEventListener("click", function () { exportImage("png"); });
+$("downloadJpegBtn").addEventListener("click", function () { exportImage("jpeg"); });
+$("copyBtn").addEventListener("click", function () {
+  if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+    showStatus("이 브라우저에서는 이미지 복사를 지원하지 않습니다. PNG 저장 버튼을 이용해 주세요.", "error");
+    return;
+  }
+  ensureFonts().then(function () {
+    render();
+    memeCanvas.toBlob(function (blob) {
+      if (!blob) {
+        showStatus("복사할 이미지를 만들지 못했습니다. 다시 시도해 주세요.", "error");
+        return;
+      }
+      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(function () {
+        $("metaBadge").textContent = "메타데이터 제거 완료";
+        showStatus("이미지를 클립보드에 복사했습니다. 원하는 곳에 붙여넣어 보세요. 메타데이터는 제거된 상태입니다.", "ok");
+      }).catch(function () {
+        showStatus("복사에 실패했습니다. 브라우저 권한을 확인하시거나 PNG 저장 버튼을 이용해 주세요.", "error");
+      });
+    }, "image/png");
+  });
+});
+
+/* ===== JSON 내보내기와 불러오기 ===== */
+/* 빠졌거나 숫자가 아닌 값은 기본값으로 채웁니다.
+   Number(null)과 Number("")가 0이라 좌표가 모서리로 붙는 일을 막습니다. */
+function numOr(value, fallback) {
+  if (value === null || value === undefined || typeof value === "boolean") return fallback;
+  if (typeof value === "string" && value.trim() === "") return fallback;
+  var n = Number(value);
+  return isFinite(n) ? n : fallback;
+}
+function normalizeCaption(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  var cap = makeCaption("", 0.5, 0.5);
+  cap.id = typeof raw.id === "string" && raw.id ? raw.id : uid();
+  cap.text = typeof raw.text === "string" ? raw.text.slice(0, 4000) : "";
+  cap.x = clamp(numOr(raw.x, 0.5), 0, 1);
+  cap.y = clamp(numOr(raw.y, 0.5), 0, 1);
+  cap.size = clamp(numOr(raw.size, 88), 16, 220);
+  cap.color = /^#[0-9a-fA-F]{6}$/.test(raw.color || "") ? raw.color : "#ffffff";
+  cap.outline = raw.outline !== false;
+  cap.outlineWidth = clamp(numOr(raw.outlineWidth, 12), 0, 40);
+  cap.outlineColor = /^#[0-9a-fA-F]{6}$/.test(raw.outlineColor || "") ? raw.outlineColor : "#111111";
+  cap.align = ["left", "center", "right"].indexOf(raw.align) >= 0 ? raw.align : "center";
+  cap.font = fontById(raw.font).id;
+  cap.uppercase = raw.uppercase === true;
+  return cap;
+}
+/* base64 문자만 맞는다고 이미지는 아닙니다. 패딩 위치와 길이,
+   그리고 PNG와 JPEG 머리말 바이트가 선언한 형식과 맞는지까지 봅니다. */
+function isValidImageDataUrl(url) {
+  var match = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(url);
+  if (!match) return false;
+  var payload = match[2];
+  if (payload.length % 4 === 1) return false;
+  if (payload.indexOf("=") >= 0 && payload.length % 4 !== 0) return false;
+  var head;
+  try {
+    head = atob(payload.slice(0, 24));
+  } catch (e) {
+    return false;
+  }
+  function byteAt(i) { return i < head.length ? head.charCodeAt(i) : -1; }
+  if (match[1] === "png") {
+    var signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    for (var i = 0; i < signature.length; i++) {
+      if (byteAt(i) !== signature[i]) return false;
+    }
+    return true;
+  }
+  return byteAt(0) === 0xff && byteAt(1) === 0xd8 && byteAt(2) === 0xff;
+}
+function normalizeState(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (!Array.isArray(raw.captions)) return null;
+  var captions = [];
+  for (var i = 0; i < Math.min(raw.captions.length, 60); i++) {
+    var cap = normalizeCaption(raw.captions[i]);
+    if (!cap) return null;
+    captions.push(cap);
+  }
+  var sampleId = sampleById(raw.sampleId) ? raw.sampleId : null;
+  var imageDataUrl = null;
+  if (typeof raw.imageDataUrl === "string" && raw.imageDataUrl) {
+    if (!isValidImageDataUrl(raw.imageDataUrl)) return null;
+    if (raw.imageDataUrl.length > 14 * 1024 * 1024) return null;
+    imageDataUrl = raw.imageDataUrl;
+  }
+  return {
+    ratio: RATIOS[raw.ratio] ? raw.ratio : "1:1",
+    fitMode: raw.fitMode === "fit" ? "fit" : "fill",
+    sampleId: imageDataUrl ? null : (sampleId || "coding"),
+    imageDataUrl: imageDataUrl,
+    imageName: typeof raw.imageName === "string" ? raw.imageName.slice(0, 120) : "",
+    captions: captions
+  };
+}
+function parseImportText(text) {
+  var parsed = JSON.parse(text);
+  var rawState = parsed && parsed.state ? parsed.state : parsed;
+  var next = normalizeState(rawState);
+  if (!next) throw new Error("형식이 올바르지 않습니다.");
+  return next;
+}
+function exportJson(kind) {
+  var payloadState = snapshotState(state);
+  if (kind === "share") {
+    payloadState.imageDataUrl = null;
+    payloadState.imageName = "";
+    if (!payloadState.sampleId) payloadState.sampleId = "coding";
+  }
+  var payload = {
+    app: "mim-meikeo",
+    version: 1,
+    kind: kind,
+    exportedAt: new Date().toISOString(),
+    state: payloadState
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  downloadBlob(blob, "meme-" + kind + "-" + fileStamp() + ".json");
+  showStatus(kind === "share"
+    ? "공유용 JSON을 저장했습니다. 원본 이미지는 포함되지 않았습니다."
+    : "편집용 JSON을 저장했습니다. 원본 이미지가 포함돼 있으니 공유에 주의해 주세요.", "ok");
+}
+$("exportShareBtn").addEventListener("click", function () { exportJson("share"); });
+$("exportEditBtn").addEventListener("click", function () {
+  $("editJsonModal").classList.add("show");
+  $("editJsonConfirm").focus();
+});
+$("editJsonCancel").addEventListener("click", function () {
+  $("editJsonModal").classList.remove("show");
+});
+$("editJsonConfirm").addEventListener("click", function () {
+  $("editJsonModal").classList.remove("show");
+  exportJson("edit");
+});
+$("editJsonModal").addEventListener("click", function (event) {
+  if (event.target === $("editJsonModal")) $("editJsonModal").classList.remove("show");
+});
+$("importJsonBtn").addEventListener("click", function () { $("importJsonInput").click(); });
+$("importJsonInput").addEventListener("change", function (event) {
+  var file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  file.text().then(function (text) {
+    var next;
+    try {
+      next = parseImportText(text);
+    } catch (e) {
+      showStatus("JSON을 불러오지 못했습니다. 파일 형식을 확인해 주세요. 지금 작업은 그대로입니다.", "error");
+      return;
+    }
+    var prevState = state;
+    var prevImage = currentImage;
+    var prevSelected = selectedCaptionId;
+    state = next;
+    refreshCurrentImage().then(function () {
+      selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+      syncToolbar();
+      renderTemplateGrid();
+      renderCaptionCards();
+      changed();
+      showStatus("JSON을 불러왔습니다. 이어서 편집해 보세요.", "ok");
+    }).catch(function () {
+      state = prevState;
+      currentImage = prevImage;
+      selectedCaptionId = prevSelected;
+      syncToolbar();
+      renderTemplateGrid();
+      renderCaptionCards();
+      render();
+      showStatus("JSON 속 이미지를 읽지 못해 불러오지 않았습니다. 지금 작업은 그대로입니다.", "error");
+    });
+  }).catch(function () {
+    showStatus("파일을 읽지 못했습니다. 지금 작업은 그대로입니다.", "error");
+  });
+});
+$("resetBtn").addEventListener("click", function () {
+  state = defaultState("coding");
+  selectedCaptionId = state.captions[0].id;
+  syncToolbar();
+  refreshCurrentImage().then(function () {
+    renderTemplateGrid();
+    renderCaptionCards();
+    changed();
+    showStatus("새로 시작했습니다. 샘플 템플릿에서 자막을 바꿔 보세요.", "ok");
+  });
+});
+
+/* ===== 극단 입력 검사 12건 ===== */
+function offscreen(w, h) {
+  var c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  return c;
+}
+function boxInside(box, w, h) {
+  return box.x >= -1 && box.y >= -1 && box.x + box.w <= w + 1 && box.y + box.h <= h + 1;
+}
+function runExtremeTests() {
+  var before = JSON.stringify(state);
+  var results = [];
+  function record(name, pass, detail) {
+    results.push({ name: name, pass: !!pass, detail: detail || "" });
+  }
+  var c = offscreen(1080, 1080);
+  var ctx = c.getContext("2d");
+
+  try {
+    var longText = "이 문장은 아주 길게 이어지는 자막입니다 ".repeat(30).trim();
+    var cap1 = makeCaption(longText, 0.5, 0.5);
+    var box1 = layoutCaption(ctx, cap1, 1080, 1080);
+    record("긴 문구 600자 이상", boxInside(box1, 1080, 1080) && box1.lines.length > 3,
+      longText.length + "자를 " + box1.lines.length + "줄로 접어 캔버스 안에 넣었습니다.");
+  } catch (e) { record("긴 문구 600자 이상", false, String(e.message || e)); }
+
+  try {
+    var cap2 = makeCaption("   \n\n  ", 0.5, 0.5);
+    var box2 = drawCaption(ctx, cap2, 1080, 1080);
+    record("빈 문구와 공백만 있는 문구", isFinite(box2.w) && isFinite(box2.h),
+      "오류 없이 그려지고 편집이 유지됩니다.");
+  } catch (e) { record("빈 문구와 공백만 있는 문구", false, String(e.message || e)); }
+
+  try {
+    var cap3 = makeCaption("오늘도 화이팅 🔥🔥 밈 완성 😂✨", 0.5, 0.5);
+    var box3 = layoutCaption(ctx, cap3, 1080, 1080);
+    record("이모지와 한글 혼합", boxInside(box3, 1080, 1080),
+      "이모지가 섞여도 너비 계산이 캔버스를 넘지 않습니다.");
+  } catch (e) { record("이모지와 한글 혼합", false, String(e.message || e)); }
+
+  try {
+    var tricky = "따옴표 \"인용\" 과 <꺾쇠> 그리고 역슬래시 \\ 와 줄바꿈\n다음 줄";
+    var round = JSON.parse(JSON.stringify({ text: tricky }));
+    var cap4 = makeCaption(tricky, 0.5, 0.5);
+    var box4 = layoutCaption(ctx, cap4, 1080, 1080);
+    record("특수문자와 혼합 문자", round.text === tricky && boxInside(box4, 1080, 1080),
+      "저장과 복원 뒤에도 문구가 그대로입니다.");
+  } catch (e) { record("특수문자와 혼합 문자", false, String(e.message || e)); }
+
+  try {
+    var manyLines = [];
+    for (var i = 1; i <= 24; i++) manyLines.push(i + "번째 줄입니다");
+    var cap5 = makeCaption(manyLines.join("\n"), 0.5, 0.5, { size: 88 });
+    var box5 = layoutCaption(ctx, cap5, 1080, 1080);
+    record("줄바꿈 24줄", boxInside(box5, 1080, 1080),
+      "글자 크기를 " + box5.size + "까지 줄여 전부 안에 넣었습니다.");
+  } catch (e) { record("줄바꿈 24줄", false, String(e.message || e)); }
+
+  try {
+    var cap6 = makeCaption("최대 크기로 외쳐라", 0.5, 0.5, { size: 180 });
+    var box6 = layoutCaption(ctx, cap6, 1080, 1080);
+    record("최대 글자 크기", boxInside(box6, 1080, 1080),
+      "크기 180에서도 경계를 넘지 않습니다.");
+  } catch (e) { record("최대 글자 크기", false, String(e.message || e)); }
+
+  try {
+    var cap7 = makeCaption("small caption abc", 0.5, 0.5, { size: 24, uppercase: true });
+    var shown = captionDisplayText(cap7);
+    var box7 = layoutCaption(ctx, cap7, 1080, 1080);
+    record("최소 크기와 대문자 변환", shown === "SMALL CAPTION ABC" && boxInside(box7, 1080, 1080),
+      "영문은 대문자로 바뀌어 표시됩니다.");
+  } catch (e) { record("최소 크기와 대문자 변환", false, String(e.message || e)); }
+
+  try {
+    var cap8 = makeCaption("가장자리 자막", 0, 1, { size: 96 });
+    var box8 = layoutCaption(ctx, cap8, 1080, 1080);
+    var cap8b = makeCaption("반대쪽 가장자리", 1, 0, { size: 96 });
+    var box8b = layoutCaption(ctx, cap8b, 1080, 1080);
+    record("가장자리 위치 제한", boxInside(box8, 1080, 1080) && boxInside(box8b, 1080, 1080),
+      "모서리로 끌어도 자막 전체가 안에 남습니다.");
+  } catch (e) { record("가장자리 위치 제한", false, String(e.message || e)); }
+
+  try {
+    var many = defaultState("coding");
+    many.captions = [];
+    for (var j = 0; j < 24; j++) {
+      many.captions.push(makeCaption("자막 " + (j + 1), 0.5, 0.05 + j * 0.04, { size: 40 }));
+    }
+    var boxes9 = drawSceneToCanvas(ctx, 1080, 1080, many, currentImage);
+    record("자막 24개 동시 렌더링", boxes9.length === 24,
+      "자막을 많이 얹어도 렌더링이 끊기지 않습니다.");
+  } catch (e) { record("자막 24개 동시 렌더링", false, String(e.message || e)); }
+
+  try {
+    var rejected = false;
+    try { parseImportText("{깨진 JSON"); } catch (e2) { rejected = true; }
+    var rejected2 = false;
+    try { parseImportText(JSON.stringify({ state: { captions: "아님" } })); } catch (e3) { rejected2 = true; }
+    var rejected3 = false;
+    try {
+      parseImportText(JSON.stringify({ state: { captions: [], imageDataUrl: "https://example.com/x.png" } }));
+    } catch (e4) { rejected3 = true; }
+    var corruptedUrls = [
+      "data:image/png;base64,AAAA",
+      "data:image/png;base64,AB==AB==",
+      "data:image/png;base64,@@@@",
+      "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUg=="
+    ];
+    var corruptedRejected = corruptedUrls.every(function (url) {
+      try {
+        parseImportText(JSON.stringify({ state: { captions: [], imageDataUrl: url } }));
+        return false;
+      } catch (e5) { return true; }
+    });
+    var missing = normalizeCaption({ text: "좌표가 빠진 자막" });
+    var defaultsOk = missing.x === 0.5 && missing.y === 0.5 &&
+      missing.size === 88 && missing.outlineWidth === 12;
+    record("잘못된 JSON과 손상된 base64 거부",
+      rejected && rejected2 && rejected3 && corruptedRejected && defaultsOk,
+      "깨진 파일과 외부 이미지 주소와 손상된 base64는 거부하고, 좌표가 빠진 자막은 가운데 기본값으로 불러옵니다.");
+  } catch (e) { record("잘못된 JSON 안전 거부", false, String(e.message || e)); }
+
+  try {
+    var gif = validateImageFile({ type: "image/gif", name: "a.gif", size: 1000 });
+    var webp = validateImageFile({ type: "image/webp", name: "a.webp", size: 1000 });
+    var svg = validateImageFile({ type: "image/svg+xml", name: "a.svg", size: 1000 });
+    var png = validateImageFile({ type: "image/png", name: "a.png", size: 1000 });
+    var jpg = validateImageFile({ type: "image/jpeg", name: "a.jpg", size: 1000 });
+    record("지원하지 않는 형식 거부", !gif.ok && !webp.ok && !svg.ok && png.ok && jpg.ok,
+      "GIF와 WEBP와 SVG는 거부하고 PNG와 JPEG만 받습니다.");
+  } catch (e) { record("지원하지 않는 형식 거부", false, String(e.message || e)); }
+
+  try {
+    var big = computeResize(4000, 3000, MAX_IMAGE_SIDE);
+    var tall = offscreen(1080, 1920);
+    var tctx = tall.getContext("2d");
+    var cap12 = makeCaption("세로 비율에서도 자막은 안에 남습니다", 0.5, 0.95, { size: 96 });
+    var box12 = layoutCaption(tctx, cap12, 1080, 1920);
+    record("큰 이미지 축소와 9:16 경계",
+      big.width === 1600 && big.height === 1200 && big.resized && boxInside(box12, 1080, 1920),
+      "4000x3000 이미지는 1600x1200으로 줄이고, 세로 캔버스에서도 경계를 지킵니다.");
+  } catch (e) { record("큰 이미지 축소와 9:16 경계", false, String(e.message || e)); }
+
+  var preserved = JSON.stringify(state) === before;
+  return { results: results, preserved: preserved };
+}
+function renderTestResults(recordData) {
+  var list = $("testList");
+  list.innerHTML = "";
+  if (!recordData || !recordData.results) {
+    $("testSummary").textContent = "아직 실행한 기록이 없습니다.";
+    return;
+  }
+  var passed = recordData.results.filter(function (r) { return r.pass; }).length;
+  var when = recordData.ranAt ? new Date(recordData.ranAt) : null;
+  var whenText = when
+    ? when.getFullYear() + "년 " + (when.getMonth() + 1) + "월 " + when.getDate() + "일 " +
+      String(when.getHours()).padStart(2, "0") + ":" + String(when.getMinutes()).padStart(2, "0")
+    : "";
+  $("testSummary").textContent =
+    recordData.results.length + "건 중 " + passed + "건 통과했습니다." +
+    (whenText ? " 마지막 실행은 " + whenText + "입니다." : "") +
+    (recordData.preserved ? " 검사 뒤에도 지금 작업이 그대로입니다." : "");
+  recordData.results.forEach(function (r, idx) {
+    var li = document.createElement("li");
+    var mark = document.createElement("span");
+    mark.className = "mark " + (r.pass ? "pass" : "fail");
+    mark.textContent = r.pass ? "통과" : "실패";
+    var body = document.createElement("span");
+    body.textContent = (idx + 1) + ". " + r.name;
+    if (r.detail) {
+      var detail = document.createElement("span");
+      detail.className = "detail";
+      detail.textContent = r.detail;
+      body.appendChild(detail);
+    }
+    li.appendChild(mark);
+    li.appendChild(body);
+    list.appendChild(li);
+  });
+}
+$("runTestsBtn").addEventListener("click", function () {
+  ensureFonts().then(function () {
+    var outcome = runExtremeTests();
+    var recordData = {
+      ranAt: Date.now(),
+      results: outcome.results,
+      preserved: outcome.preserved
+    };
+    renderTestResults(recordData);
+    render();
+    try {
+      localStorage.setItem(TESTS_KEY, JSON.stringify(recordData));
+    } catch (e) {
+      showStatus("검사 결과는 화면에 표시했지만 저장 공간이 부족해 기록을 남기지 못했습니다.", "error");
+      return;
+    }
+    var passed = outcome.results.filter(function (r) { return r.pass; }).length;
+    showStatus("극단 입력 검사 " + outcome.results.length + "건 중 " + passed + "건을 통과했습니다. 지금 작업은 그대로입니다.",
+      passed === outcome.results.length ? "ok" : "error");
+  });
+});
+
+/* ===== 시작 ===== */
+function restoreDraft() {
+  try {
+    var raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return Promise.resolve(false);
+    var next = normalizeState(JSON.parse(raw));
+    if (!next) return Promise.resolve(false);
+    var prevState = state;
+    state = next;
+    return refreshCurrentImage().then(function () {
+      return true;
+    }).catch(function () {
+      state = prevState;
+      return refreshCurrentImage().then(function () { return false; });
+    });
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
+function init() {
+  syncToolbar();
+  renderTemplateGrid();
+  renderMyTemplates();
+  renderCaptionCards();
+  try {
+    var savedTests = localStorage.getItem(TESTS_KEY);
+    if (savedTests) renderTestResults(JSON.parse(savedTests));
+  } catch (e) { /* 기록이 깨졌으면 빈 상태로 둡니다 */ }
+  ensureFonts().then(restoreDraft).then(function (restored) {
+    return refreshCurrentImage().then(function () {
+      selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+      syncToolbar();
+      renderTemplateGrid();
+      renderCaptionCards();
+      render();
+      autosaveDraft();
+      if (restored) {
+        showStatus("이전 작업을 불러왔습니다. 이어서 편집해 보세요.", "ok");
+      }
+    });
+  }).catch(function () {
+    render();
+  });
+}
+init();
+</script>
+</body>
+</html>
