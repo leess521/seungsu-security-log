@@ -139,6 +139,60 @@
   }
   .template-card:hover { border-color: #4a4a58; }
   .template-card.active { border-color: var(--accent); }
+  .template-group-title {
+    font-size: 13px; font-weight: 800; color: var(--muted);
+    margin: 16px 0 8px; letter-spacing: .02em;
+  }
+  .template-group-title:first-child { margin-top: 2px; }
+  .template-preview {
+    position: relative; display: block; width: 100%; aspect-ratio: 1;
+    overflow: hidden; border-bottom: 1px solid var(--line);
+  }
+  .pv-line {
+    position: absolute; left: 5%; right: 5%; text-align: center;
+    line-height: 1.18; word-break: keep-all; pointer-events: none;
+  }
+  .pv-variety {
+    font-family: "Black Han Sans", "Apple SD Gothic Neo", sans-serif;
+    color: #fff; font-size: 15px;
+    text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000,
+      2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 5px 0 rgba(0,0,0,.55);
+  }
+  .pv-variety-yellow { color: #ffd23f; font-size: 13px; }
+  .pv-inner {
+    font-weight: 800; color: #fff; font-size: 11.5px;
+    text-shadow: 1.5px 0 0 #000, -1.5px 0 0 #000, 0 1.5px 0 #000, 0 -1.5px 0 #000, 0 3px 6px rgba(0,0,0,.6);
+  }
+  .pv-effect {
+    font-family: Jua, "Apple SD Gothic Neo", sans-serif;
+    color: #ff5fa2; font-size: 20px; transform: rotate(-8deg);
+    text-shadow: 2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff,
+      3px 3px 0 #2b0f22, -3px 3px 0 #2b0f22, 3px -3px 0 #2b0f22, -3px -3px 0 #2b0f22, 0 6px 8px rgba(0,0,0,.5);
+  }
+  .pv-romance {
+    font-weight: 500; color: #fff; font-size: 12px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 0 22px rgba(0,0,0,.65);
+  }
+  .pv-romance-pink { color: #ffd6e8; font-size: 11px; }
+  .pv-band {
+    left: 0; right: 0; background: #000; color: #fff;
+    font-weight: 800; font-size: 13px; padding: 8px 6px;
+  }
+  .pv-reels-dialogue {
+    font-family: "Black Han Sans", "Apple SD Gothic Neo", sans-serif;
+    color: #ffd23f; font-size: 14px;
+    text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 0 4px 0 rgba(0,0,0,.5);
+  }
+  .pv-breaking-label {
+    left: 50%; right: auto; transform: translateX(-50%);
+    background: #e03131; color: #fff; font-weight: 800; font-size: 13px;
+    padding: 3px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .pv-breaking {
+    font-weight: 600; color: #fff; font-size: 15px;
+    text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 0 4px 8px rgba(0,0,0,.6);
+  }
+  .pv-movie { color: #ffd23f; font-weight: 600; font-size: 12px; }
   .empty-note { font-size: 13px; color: var(--muted); line-height: 1.6; padding: 10px 2px; }
 
   .my-template {
@@ -217,6 +271,15 @@
   }
   .empty-drop .title { font-size: clamp(20px, 4vw, 30px); font-weight: 800; }
   .empty-drop .sub { font-size: 14px; color: var(--muted); max-width: 340px; }
+  /* 한국 자막 템플릿을 먼저 고른 경우, 자막 미리보기를 가리지 않게
+     사진 넣기 안내를 위쪽 작은 띠로 줄입니다. */
+  .empty-drop.compact {
+    inset: 12px 12px auto 12px; flex-direction: row; gap: 8px;
+    padding: 9px 14px; background: rgba(23,23,29,.88);
+  }
+  .empty-drop.compact .plus { width: 26px; height: 26px; font-size: 18px; flex: none; }
+  .empty-drop.compact .title { font-size: 15px; }
+  .empty-drop.compact .sub { font-size: 12.5px; max-width: none; }
   .stage-bar {
     display: flex;
     flex-wrap: wrap;
@@ -421,9 +484,9 @@
   <aside class="panel panel-left" aria-label="템플릿">
     <section>
       <h2>템플릿</h2>
-      <p class="sub">외국 밈에 널리 쓰이는 대표 템플릿입니다. 고르면 그 밈짤의 원래 자막 자리와 폰트와 효과가 그대로 대입됩니다. 이미지는 Imgflip CDN에서 불러옵니다.</p>
-      <input class="search" id="templateSearch" type="search" placeholder="템플릿 검색, 예: drake, 고양이, 선택" aria-label="템플릿 검색" />
-      <div class="template-grid" id="templateGrid"></div>
+      <p class="sub">해외 밈 템플릿은 사진과 원래 자막 자리가 함께 대입됩니다. 한국 자막 템플릿은 예능과 릴스 자막의 자리와 폰트와 효과가 고정돼 대입되며, 지금 사진 위에 그대로 얹힙니다. 사진이 없으면 먼저 골라 두고 사진을 넣어도 됩니다.</p>
+      <input class="search" id="templateSearch" type="search" placeholder="템플릿 검색, 예: 무한도전, 릴스, drake, 고양이" aria-label="템플릿 검색" />
+      <div id="templateGroups"></div>
       <p class="empty-note" id="templateEmpty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
     </section>
 
@@ -453,7 +516,7 @@
     </div>
     <div id="statusBar" role="status" aria-live="polite"></div>
     <div class="stage-bar">
-      <span class="hint">빈 공간을 눌러 사진을 넣거나 왼쪽 템플릿을 골라 보세요. 자막은 끌어 옮길 수 있고, 미리보기와 저장 파일은 같은 캔버스로 그립니다.</span>
+      <span class="hint">빈 공간을 눌러 사진을 넣거나, 왼쪽에서 한국 자막 템플릿과 해외 밈 템플릿을 골라 보세요. 자막은 끌어 옮길 수 있고, 미리보기와 저장 파일은 같은 캔버스로 그립니다.</span>
       <span id="saveStatus">자동 저장 준비 중입니다</span>
     </div>
   </main>
@@ -467,8 +530,9 @@
         <ul>
           <li><strong>클래식 밈</strong>, Impact(없으면 Anton, 한글은 검은고딕), 흰색 채우기, 검은 외곽선(글자 크기의 약 11%), 가운데 정렬, 위아래 배치, 영문 대문자. 줄 너비는 이미지 폭의 94% 이내, 줄 높이는 글자 크기의 1.08배입니다.</li>
           <li><strong>예능 자막</strong>, 검은고딕, 하단 배치, 굵은 흰 글씨, 두꺼운 검은 테두리와 그림자. 강조 단어는 자막을 복제해 노란색(#ffd23f)으로 바꾸면 됩니다.</li>
-          <li><strong>효과 자막</strong>, 주아, 머리 위쪽에 -8도 기울인 분홍 글씨(#ff5fa2), 흰 테두리.</li>
+          <li><strong>효과 자막</strong>, 주아, 머리 위쪽에 -8도 기울인 분홍 글씨(#ff5fa2), 흰 테두리. 한국 자막 템플릿에서는 진한 바깥 테두리까지 이중으로 들어갑니다.</li>
           <li><strong>영화 자막</strong>, Pretendard, 위아래 검은 띠, 아래 띠 가운데 노란 대사(#ffd23f), 외곽선 없음.</li>
+          <li><strong>한국 자막 템플릿 7종</strong>, 무한도전 자막과 관찰 예능과 효과 자막과 연애 예능과 릴스 제목 밴드와 릴스 속보 자막과 영화 자막입니다. 왼쪽 한국 자막 묶음에서 고르면 자리와 폰트와 색상과 외곽선과 그림자가 고정돼 대입되고, 사진은 지금 것을 그대로 씁니다. 릴스 두 종은 9:16 비율로 함께 바뀝니다.</li>
         </ul>
       </details>
       <div id="captionList"></div>
@@ -658,6 +722,158 @@ function templateById(id) {
   }
   return null;
 }
+
+/* ===== 한국 자막 템플릿 =====
+   무한도전 자막과 관찰 예능, 효과 자막, 연애 예능, 릴스 자막처럼
+   국내에서 널리 쓰이는 자막 양식을 공개 글꼴(검은고딕, 주아, Pretendard)로
+   분위기만 재현했습니다. 방송사 글꼴과 로고는 쓰지 않습니다.
+   사진은 포함하지 않으므로 지금 사진 위에 얹히고, 자막 칸은 빈 상태로
+   예시만 옅게 보입니다. slots의 좌표는 캔버스 기준 비율입니다. */
+var KOREAN_TEMPLATES = [
+  { id: "kr-variety", name: "무한도전 자막", en: "하단 굵은 흰 글씨와 노란 강조",
+    tags: "무한도전 무도 예능 자막 하단 강조 노란색 검은고딕",
+    previewBg: "linear-gradient(165deg, #46586e 0%, #232d3b 58%, #141a23 100%)",
+    preview: [
+      { t: "핵심 단어", cls: "pv-variety pv-variety-yellow", top: "52%" },
+      { t: "무슨 상황이야", cls: "pv-variety", bottom: "8%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.885, size: 84, font: "blackhan", color: "#ffffff",
+        outline: true, outlineWidth: 16, outlineColor: "#000000",
+        shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 7,
+        align: "center", uppercase: false, lineHeightRatio: 1.12, maxWidthRatio: 0.94,
+        label: "하단 대사", placeholder: "지금 이게 무슨 상황이야" },
+      { x: 0.5, y: 0.775, size: 62, font: "blackhan", color: "#ffd23f",
+        outline: true, outlineWidth: 13, outlineColor: "#000000",
+        shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 6,
+        align: "center", uppercase: false, lineHeightRatio: 1.12, maxWidthRatio: 0.9,
+        label: "강조 단어, 노란색", placeholder: "핵심 단어" }
+    ] },
+  { id: "kr-observational", name: "관찰 예능", en: "하단 자막과 머리 위 속마음",
+    tags: "관찰 예능 속마음 괄호 자막 나혼자 리얼리티",
+    previewBg: "linear-gradient(165deg, #5d5348 0%, #332c24 58%, #1d1915 100%)",
+    preview: [
+      { t: "(속으로는 포기했다)", cls: "pv-inner", top: "9%" },
+      { t: "괜찮은 척", cls: "pv-variety", bottom: "8%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.885, size: 76, font: "blackhan", color: "#ffffff",
+        outline: true, outlineWidth: 15, outlineColor: "#000000",
+        shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 6,
+        align: "center", uppercase: false, lineHeightRatio: 1.12, maxWidthRatio: 0.94,
+        label: "하단 자막", placeholder: "아무렇지 않은 척하는 중" },
+      { x: 0.5, y: 0.15, size: 56, font: "pretendard", weight: 800, color: "#ffffff",
+        outline: true, outlineWidth: 10, outlineColor: "#000000",
+        shadow: true, shadowColor: "#000000", shadowBlur: 6, shadowOffsetY: 3,
+        align: "center", uppercase: false, lineHeightRatio: 1.15, maxWidthRatio: 0.92,
+        label: "속마음 괄호 자막", placeholder: "(속으로는 이미 포기했다)" }
+    ] },
+  { id: "kr-effect", name: "효과 자막", en: "기울어진 분홍 괄호 자막",
+    tags: "효과 자막 동공지진 심쿵 분홍 기울임 주아 괄호",
+    previewBg: "linear-gradient(165deg, #6e4a5e 0%, #3d2736 58%, #21141e 100%)",
+    preview: [
+      { t: "(동공지진)", cls: "pv-effect", top: "12%" },
+      { t: "(심쿵)", cls: "pv-effect", bottom: "16%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.17, size: 92, font: "jua", color: "#ff5fa2",
+        outline: true, outlineWidth: 12, outlineColor: "#ffffff",
+        outlineOuterWidth: 24, outlineOuterColor: "#2b0f22",
+        shadow: true, shadowColor: "#000000", shadowBlur: 8, shadowOffsetY: 5,
+        rotation: -8, align: "center", uppercase: false,
+        lineHeightRatio: 1.1, maxWidthRatio: 0.9,
+        label: "효과 자막", placeholder: "(동공지진)" }
+    ] },
+  { id: "kr-romance", name: "연애 예능", en: "가는 흰 글씨와 연분홍 속마음",
+    tags: "연애 예능 내레이션 속마음 괄호 연분홍 감성",
+    previewBg: "linear-gradient(165deg, #4a4e6e 0%, #2a2c42 58%, #171826 100%)",
+    preview: [
+      { t: "(괜히 신경 쓰인다)", cls: "pv-romance pv-romance-pink", bottom: "27%" },
+      { t: "오늘따라 조용했다", cls: "pv-romance", bottom: "9%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.875, size: 56, font: "pretendard", weight: 500, color: "#ffffff",
+        outline: false, outlineWidth: 0,
+        shadow: true, shadowDouble: true, shadowColor: "#000000",
+        shadowBlur: 14, shadowOffsetY: 3,
+        align: "center", uppercase: false, lineHeightRatio: 1.3, maxWidthRatio: 0.92,
+        label: "내레이션", placeholder: "오늘따라 유난히 조용했다" },
+      { x: 0.5, y: 0.765, size: 48, font: "pretendard", weight: 500, color: "#ffd6e8",
+        outline: false, outlineWidth: 0,
+        shadow: true, shadowDouble: true, shadowColor: "#000000",
+        shadowBlur: 12, shadowOffsetY: 3,
+        align: "center", uppercase: false, lineHeightRatio: 1.3, maxWidthRatio: 0.92,
+        label: "속마음 괄호 자막", placeholder: "(괜히 신경 쓰인다)" }
+    ] },
+  { id: "kr-reels-title", name: "릴스 제목 밴드", en: "상단 검은 띠 제목과 노란 대사",
+    tags: "릴스 제목 밴드 상단 검은 띠 숏폼 인스타",
+    ratio: "9:16",
+    previewBg: "linear-gradient(165deg, #3f5a52 0%, #22332e 58%, #121c19 100%)",
+    preview: [
+      { t: "제목을 두 줄로<br />적어 보세요", cls: "pv-band", top: "0" },
+      { t: "여기에 대사 입력", cls: "pv-reels-dialogue", bottom: "9%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.09, size: 72, font: "pretendard", weight: 800, color: "#ffffff",
+        outline: false, outlineWidth: 0, shadow: false,
+        bar: true, barMode: "top", barHeight: 0.18,
+        align: "center", uppercase: false, lineHeightRatio: 1.22, maxWidthRatio: 0.92,
+        label: "상단 제목 밴드", placeholder: "제목을 두 줄로\n적어 보세요" },
+      { x: 0.5, y: 0.88, size: 76, font: "blackhan", color: "#ffd23f",
+        outline: true, outlineWidth: 14, outlineColor: "#000000",
+        shadow: true, shadowColor: "#000000", shadowBlur: 0, shadowOffsetY: 6,
+        align: "center", uppercase: false, lineHeightRatio: 1.12, maxWidthRatio: 0.94,
+        label: "노란 대사", placeholder: "여기에 대사를 적으세요" }
+    ] },
+  { id: "kr-reels-breaking", name: "릴스 속보 자막", en: "속보 라벨과 짧게 끊은 큰 글씨",
+    tags: "릴스 속보 자막 숏폼 인스타 뉴스 큰 글씨",
+    ratio: "9:16",
+    previewBg: "linear-gradient(165deg, #5e4638 0%, #38291f 58%, #1e1611 100%)",
+    preview: [
+      { t: "속보", cls: "pv-breaking-label", bottom: "56%" },
+      { t: "방금 벌어진 일,<br />지금 공개합니다", cls: "pv-breaking", bottom: "7%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.655, size: 44, font: "pretendard", weight: 800, color: "#ffffff",
+        outline: false, outlineWidth: 0, shadow: false,
+        bgColor: "#e03131", bgPadding: 22,
+        align: "center", uppercase: false, lineHeightRatio: 1.15, maxWidthRatio: 0.9,
+        label: "속보 라벨", placeholder: "속보" },
+      { x: 0.5, y: 0.79, size: 84, font: "pretendard", weight: 600, color: "#ffffff",
+        outline: true, outlineWidth: 12, outlineColor: "#000000",
+        shadow: true, shadowColor: "#000000", shadowBlur: 8, shadowOffsetY: 5,
+        align: "center", uppercase: false, lineHeightRatio: 1.18, maxWidthRatio: 0.94,
+        label: "속보 문구", placeholder: "방금 벌어진 일,\n지금 공개합니다" }
+    ] },
+  { id: "kr-movie", name: "영화 자막", en: "위아래 검은 띠와 노랑 대사",
+    tags: "영화 자막 검은 띠 노랑 대사 한 줄",
+    previewBg: "linear-gradient(to bottom, #000 0 16%, #2e3a47 16% 84%, #000 84% 100%)",
+    preview: [
+      { t: "한 줄 대사입니다", cls: "pv-movie", bottom: "5%" }
+    ],
+    slots: [
+      { x: 0.5, y: 0.92, size: 54, font: "pretendard", weight: 600, color: "#ffd23f",
+        outline: false, outlineWidth: 0, shadow: false,
+        bar: true, barMode: "both", barHeight: 0.16,
+        align: "center", uppercase: false, lineHeightRatio: 1.25, maxWidthRatio: 0.92,
+        label: "영화 대사", placeholder: "대사를 한 줄로 적어 보세요" }
+    ] }
+];
+function koreanTemplateById(id) {
+  for (var i = 0; i < KOREAN_TEMPLATES.length; i++) {
+    if (KOREAN_TEMPLATES[i].id === id) return KOREAN_TEMPLATES[i];
+  }
+  return null;
+}
+function koreanCaptions(tpl) {
+  return tpl.slots.map(function (slot) {
+    var extra = {};
+    for (var k in slot) {
+      if (k !== "x" && k !== "y") extra[k] = slot[k];
+    }
+    return makeCaption("", slot.x, slot.y, extra);
+  });
+}
 /* 이미지 기준 자막 자리를 맞춤 영역에 맞춰 캔버스 좌표로 바꿉니다.
    폰트는 Impact, 흰색 채우기와 검은 외곽선 클래식 밈 스타일이 기본이고,
    팻말과 말풍선처럼 밝은 칸은 원래 밈처럼 검은 글씨로 둡니다. */
@@ -689,6 +905,7 @@ function templateState(tpl, ratio) {
     ratio: ratio || "1:1",
     fitMode: "fit",
     templateId: tpl.id,
+    styleTemplateId: null,
     imageDataUrl: null,
     imageName: "",
     captions: templateCaptions(tpl, ratio || "1:1")
@@ -715,7 +932,14 @@ function makeCaption(text, x, y, extra) {
     shadowColor: "#000000",
     shadowBlur: 0,
     shadowOffsetY: 6,
+    shadowDouble: false,
+    outlineOuterWidth: 0,
+    outlineOuterColor: "#000000",
+    bgColor: "",
+    bgPadding: 20,
     bar: false,
+    barMode: "both",
+    barHeight: 0.13,
     lineHeightRatio: 1.08,
     maxWidthRatio: 0.94,
     label: "",
@@ -730,6 +954,7 @@ function defaultState() {
     ratio: "1:1",
     fitMode: "fill",
     templateId: null,
+    styleTemplateId: null,
     imageDataUrl: null,
     imageName: "",
     captions: [
@@ -772,6 +997,15 @@ function updateEmptyDrop() {
   }
   drop.style.display = "";
   var tpl = state.templateId ? templateById(state.templateId) : null;
+  var styleTpl = state.styleTemplateId ? koreanTemplateById(state.styleTemplateId) : null;
+  /* 한국 자막 템플릿을 먼저 고른 상태에서는 자막 미리보기가 보이도록
+     안내를 작은 띠로 줄이고, 사진은 이 띠나 끌어다 놓기로 넣습니다. */
+  drop.classList.toggle("compact", !!(styleTpl && !tpl));
+  if (styleTpl && !tpl && !imageLoading && !imageLoadFailed) {
+    $("emptyDropTitle").textContent = "사진을 넣어주세요";
+    $("emptyDropSub").textContent = styleTpl.name + " 자막이 사진 위에 그대로 얹힙니다.";
+    return;
+  }
   if (tpl && imageLoadFailed) {
     $("emptyDropTitle").textContent = tpl.name + " 이미지를 불러오지 못했습니다";
     $("emptyDropSub").textContent = "네트워크를 확인하고 왼쪽 템플릿을 다시 눌러 보세요. 이 빈 공간을 눌러 내 사진을 넣을 수도 있습니다.";
@@ -951,27 +1185,61 @@ function drawCaption(ctx, cap, w, h) {
   if (cap.align === "left") { ctx.textAlign = "left"; drawX = box.cx - box.blockW / 2; }
   else if (cap.align === "right") { ctx.textAlign = "right"; drawX = box.cx + box.blockW / 2; }
   else ctx.textAlign = "center";
+  var scaleRatio = box.size / Math.max(cap.size, 1);
+  /* 속보 라벨처럼 글자 뒤에 색 띠가 있는 자막입니다. */
+  if (cap.bgColor) {
+    var padX = (cap.bgPadding || 20) * scaleRatio;
+    var padY = padX * 0.45;
+    var bgW = box.blockW + padX * 2;
+    var bgH = box.blockH + padY * 2;
+    var bgX = box.cx - bgW / 2;
+    var bgY = box.cy - bgH / 2;
+    ctx.fillStyle = cap.bgColor;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bgX, bgY, bgW, bgH, bgH / 2);
+    else ctx.rect(bgX, bgY, bgW, bgH);
+    ctx.fill();
+  }
   box.lines.forEach(function (line, i) {
     var ly = box.cy - box.blockH / 2 + box.lineHeight * (i + 0.5);
+    function clearShadow() {
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    }
+    /* 연애 예능처럼 부드러운 그림자를 두 겹으로 깔 때 씁니다. */
+    if (cap.shadow && cap.shadowDouble) {
+      ctx.shadowColor = cap.shadowColor;
+      ctx.shadowBlur = cap.shadowBlur * 2.2;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = cap.shadowOffsetY;
+      ctx.fillStyle = cap.color;
+      ctx.fillText(line, drawX, ly);
+      clearShadow();
+    }
     if (cap.shadow) {
       ctx.shadowColor = cap.shadowColor;
       ctx.shadowBlur = cap.shadowBlur;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = cap.shadowOffsetY;
     }
+    /* 효과 자막의 진한 바깥 테두리를 먼저 그리고 흰 테두리를 그 위에 얹습니다. */
+    if (cap.outlineOuterWidth > 0) {
+      ctx.strokeStyle = cap.outlineOuterColor;
+      ctx.lineWidth = cap.outlineOuterWidth * scaleRatio;
+      ctx.strokeText(line, drawX, ly);
+      clearShadow();
+    }
     if (cap.outline && cap.outlineWidth > 0) {
       ctx.strokeStyle = cap.outlineColor;
-      ctx.lineWidth = cap.outlineWidth * (box.size / Math.max(cap.size, 1));
+      ctx.lineWidth = cap.outlineWidth * scaleRatio;
       ctx.strokeText(line, drawX, ly);
-      ctx.shadowColor = "transparent";
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
+      clearShadow();
     }
     ctx.fillStyle = cap.color;
     ctx.fillText(line, drawX, ly);
-    ctx.shadowColor = "transparent";
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
+    clearShadow();
   });
   ctx.restore();
   return box;
@@ -1000,11 +1268,15 @@ function drawSceneToCanvas(ctx, w, h, st, img) {
   ctx.fillStyle = "#18181d";
   ctx.fillRect(0, 0, w, h);
   if (img) drawImageCoverContain(ctx, img, w, h, st.fitMode);
-  if (st.captions.some(function (c) { return c.bar; })) {
+  /* 검은 띠는 자막마다 위쪽만, 아래쪽만, 위아래 모두 중 하나로 그립니다.
+     릴스 제목 밴드는 위쪽만, 영화 자막은 위아래 모두 씁니다. */
+  st.captions.forEach(function (c) {
+    if (!c.bar) return;
+    var barH = h * clamp(c.barHeight || 0.13, 0.05, 0.3);
     ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, w, h * 0.13);
-    ctx.fillRect(0, h * 0.87, w, h * 0.13);
-  }
+    if (c.barMode !== "bottom") ctx.fillRect(0, 0, w, barH);
+    if (c.barMode !== "top") ctx.fillRect(0, h - barH, w, barH);
+  });
   var boxes = st.captions.map(function (cap) {
     var box = drawCaption(ctx, cap, w, h);
     box.id = cap.id;
@@ -1083,20 +1355,30 @@ function changed() {
   scheduleAutosave();
 }
 
-/* ===== 밈 템플릿 그리드 ===== */
-function renderTemplateGrid() {
-  var query = $("templateSearch").value.trim().toLowerCase();
-  var grid = $("templateGrid");
-  grid.innerHTML = "";
-  var visible = 0;
-  MEME_TEMPLATES.forEach(function (tpl) {
-    var hay = (tpl.name + " " + tpl.en + " " + tpl.tags).toLowerCase();
-    if (query && hay.indexOf(query) === -1) return;
-    visible++;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "template-card" + (state.templateId === tpl.id && !state.imageDataUrl ? " active" : "");
-    btn.setAttribute("aria-label", tpl.name + " 템플릿 적용하기");
+/* ===== 템플릿 그리드, 한국 자막과 해외 밈 두 묶음 ===== */
+function templateCard(tpl, isKorean) {
+  var active = isKorean
+    ? state.styleTemplateId === tpl.id
+    : state.templateId === tpl.id && !state.imageDataUrl;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "template-card" + (active ? " active" : "");
+  btn.setAttribute("aria-label", tpl.name + " 템플릿 적용하기");
+  if (isKorean) {
+    var preview = document.createElement("span");
+    preview.className = "template-preview";
+    preview.style.background = tpl.previewBg;
+    preview.setAttribute("aria-hidden", "true");
+    tpl.preview.forEach(function (line) {
+      var span = document.createElement("span");
+      span.className = "pv-line " + line.cls;
+      if (line.top) span.style.top = line.top;
+      if (line.bottom) span.style.bottom = line.bottom;
+      span.innerHTML = line.t;
+      preview.appendChild(span);
+    });
+    btn.appendChild(preview);
+  } else {
     var img = document.createElement("img");
     img.crossOrigin = "anonymous";
     img.loading = "lazy";
@@ -1108,17 +1390,47 @@ function renderTemplateGrid() {
       fallback.textContent = tpl.name + " 이미지를 불러오지 못했습니다";
       if (img.parentNode) img.parentNode.replaceChild(fallback, img);
     });
-    var name = document.createElement("span");
-    name.className = "name";
-    name.textContent = tpl.name;
-    var en = document.createElement("span");
-    en.className = "en";
-    en.textContent = tpl.en;
     btn.appendChild(img);
-    btn.appendChild(name);
-    btn.appendChild(en);
-    btn.addEventListener("click", function () { applyTemplate(tpl); });
-    grid.appendChild(btn);
+  }
+  var name = document.createElement("span");
+  name.className = "name";
+  name.textContent = tpl.name;
+  var en = document.createElement("span");
+  en.className = "en";
+  en.textContent = tpl.en;
+  btn.appendChild(name);
+  btn.appendChild(en);
+  btn.addEventListener("click", function () {
+    if (isKorean) applyKoreanTemplate(tpl);
+    else applyTemplate(tpl);
+  });
+  return btn;
+}
+function renderTemplateGrid() {
+  var query = $("templateSearch").value.trim().toLowerCase();
+  var wrap = $("templateGroups");
+  wrap.innerHTML = "";
+  var visible = 0;
+  [
+    { title: "한국 자막", items: KOREAN_TEMPLATES, isKorean: true },
+    { title: "해외 밈", items: MEME_TEMPLATES, isKorean: false }
+  ].forEach(function (group) {
+    var matched = group.items.filter(function (tpl) {
+      var hay = (tpl.name + " " + tpl.en + " " + tpl.tags).toLowerCase();
+      return !query || hay.indexOf(query) !== -1;
+    });
+    if (!matched.length) return;
+    visible += matched.length;
+    var title = document.createElement("h3");
+    title.className = "template-group-title";
+    title.textContent = group.title;
+    wrap.appendChild(title);
+    var grid = document.createElement("div");
+    grid.className = "template-grid";
+    matched.forEach(function (tpl) {
+      grid.appendChild(templateCard(tpl, group.isKorean));
+    });
+    wrap.appendChild(grid);
   });
   $("templateEmpty").hidden = visible > 0;
 }
@@ -1136,6 +1448,23 @@ function applyTemplate(tpl) {
     if (img) {
       showStatus(tpl.name + " 템플릿을 적용했습니다. 원래 자막 자리와 폰트와 효과가 고정돼 있으니 빈 칸에 문구만 입력해 보세요.", "ok");
     }
+  });
+}
+/* 한국 자막 템플릿은 사진을 바꾸지 않고 자막 자리와 폰트와 효과만 고정해 대입합니다.
+   사진이 아직 없으면 자막 미리보기를 보여 주고, 사진을 넣으면 그대로 얹힙니다. */
+function applyKoreanTemplate(tpl) {
+  state.styleTemplateId = tpl.id;
+  state.captions = koreanCaptions(tpl);
+  if (tpl.ratio) state.ratio = tpl.ratio;
+  selectedCaptionId = state.captions.length ? state.captions[0].id : null;
+  syncToolbar();
+  renderTemplateGrid();
+  renderCaptionCards();
+  ensureFonts().then(function () {
+    changed();
+    showStatus(currentImage
+      ? tpl.name + " 템플릿을 적용했습니다. 자막 자리와 폰트와 효과가 고정돼 있으니 빈 칸에 문구만 입력해 보세요."
+      : tpl.name + " 자막을 준비했습니다. 사진을 넣으면 이 자막이 그대로 얹힙니다. 빈 칸에 문구부터 입력해도 됩니다.", "ok");
   });
 }
 
@@ -1305,7 +1634,9 @@ $("saveTemplateBtn").addEventListener("click", function () {
   var input = $("myTemplateName");
   var name = input.value.trim();
   if (!name) {
-    var tpl = state.templateId ? templateById(state.templateId) : null;
+    var tpl = state.styleTemplateId
+      ? koreanTemplateById(state.styleTemplateId)
+      : (state.templateId ? templateById(state.templateId) : null);
     name = tpl ? tpl.name + " 내 버전" : "내 밈 템플릿";
   }
   var store = seedMyTemplatesIfNeeded();
@@ -2114,9 +2445,12 @@ function downloadBlob(blob, filename) {
 }
 function exportBlockedReason() {
   if (!currentImage) {
-    return state.templateId
-      ? "템플릿 이미지가 아직 준비되지 않았습니다. 이미지가 화면에 보인 뒤 저장해 주세요."
-      : "먼저 사진을 넣어 주세요. 빈 공간을 클릭하거나 왼쪽에서 밈 템플릿을 고르면 됩니다.";
+    if (state.templateId) {
+      return "템플릿 이미지가 아직 준비되지 않았습니다. 이미지가 화면에 보인 뒤 저장해 주세요.";
+    }
+    return state.styleTemplateId
+      ? "먼저 사진을 넣어 주세요. 고른 한국 자막 템플릿은 사진 위에 그대로 얹힙니다."
+      : "먼저 사진을 넣어 주세요. 빈 공간을 클릭하거나 왼쪽에서 템플릿을 고르면 됩니다.";
   }
   if (canvasTainted) {
     return "외부 이미지의 CORS 제한으로 캔버스를 파일로 내보낼 수 없습니다. 내 사진을 올리거나 다른 템플릿을 이용해 주세요.";
@@ -2214,7 +2548,14 @@ function normalizeCaption(raw) {
   cap.shadowColor = /^#[0-9a-fA-F]{6}$/.test(raw.shadowColor || "") ? raw.shadowColor : "#000000";
   cap.shadowBlur = clamp(numOr(raw.shadowBlur, 0), 0, 60);
   cap.shadowOffsetY = clamp(numOr(raw.shadowOffsetY, 6), -40, 40);
+  cap.shadowDouble = raw.shadowDouble === true;
+  cap.outlineOuterWidth = clamp(numOr(raw.outlineOuterWidth, 0), 0, 48);
+  cap.outlineOuterColor = /^#[0-9a-fA-F]{6}$/.test(raw.outlineOuterColor || "") ? raw.outlineOuterColor : "#000000";
+  cap.bgColor = /^#[0-9a-fA-F]{6}$/.test(raw.bgColor || "") ? raw.bgColor : "";
+  cap.bgPadding = clamp(numOr(raw.bgPadding, 20), 0, 60);
   cap.bar = raw.bar === true;
+  cap.barMode = ["top", "bottom", "both"].indexOf(raw.barMode) >= 0 ? raw.barMode : "both";
+  cap.barHeight = clamp(numOr(raw.barHeight, 0.13), 0.05, 0.3);
   cap.lineHeightRatio = clamp(numOr(raw.lineHeightRatio, 1.08), 1, 1.6);
   cap.maxWidthRatio = clamp(numOr(raw.maxWidthRatio, 0.94), 0.5, 1);
   cap.label = typeof raw.label === "string" ? raw.label.slice(0, 60) : "";
@@ -2265,6 +2606,7 @@ function normalizeState(raw) {
     ratio: RATIOS[raw.ratio] ? raw.ratio : "1:1",
     fitMode: raw.fitMode === "fit" ? "fit" : "fill",
     templateId: imageDataUrl ? null : templateId,
+    styleTemplateId: koreanTemplateById(raw.styleTemplateId) ? raw.styleTemplateId : null,
     imageDataUrl: imageDataUrl,
     imageName: typeof raw.imageName === "string" ? raw.imageName.slice(0, 120) : "",
     captions: captions
@@ -2443,11 +2785,22 @@ function runExtremeTests() {
     }
     var boxes9 = drawSceneToCanvas(ctx, 1080, 1080, many, currentImage);
     var drakeCaps = templateCaptions(templateById("drake"), "1:1");
+    var varietyCaps = koreanCaptions(koreanTemplateById("kr-variety"));
+    var effectCaps = koreanCaptions(koreanTemplateById("kr-effect"));
+    var breakingCaps = koreanCaptions(koreanTemplateById("kr-reels-breaking"));
     var templatesOk = MEME_TEMPLATES.length === 12 && drakeCaps.length === 2 &&
       drakeCaps[0].x > 0.5 && drakeCaps[0].y < 0.5 && drakeCaps[1].y > 0.5 &&
-      drakeCaps.every(function (c) { return c.text === "" && c.font === "impact"; });
+      drakeCaps.every(function (c) { return c.text === "" && c.font === "impact"; }) &&
+      KOREAN_TEMPLATES.length === 7 &&
+      KOREAN_TEMPLATES.every(function (t) {
+        return koreanCaptions(t).every(function (c) { return c.text === "" && c.placeholder; });
+      }) &&
+      varietyCaps[0].font === "blackhan" && varietyCaps[0].y > 0.8 &&
+      varietyCaps[1].color === "#ffd23f" &&
+      effectCaps[0].font === "jua" && effectCaps[0].outlineOuterWidth > effectCaps[0].outlineWidth &&
+      breakingCaps[1].font === "pretendard" && breakingCaps[1].weight === 600;
     record("자막 24개 동시 렌더링", boxes9.length === 24 && templatesOk,
-      "자막을 많이 얹어도 렌더링이 끊기지 않고, 밈 템플릿 12종의 고정 자막 자리가 대입됩니다.");
+      "자막을 많이 얹어도 렌더링이 끊기지 않고, 해외 밈 12종과 한국 자막 7종의 고정 자막 자리가 빈 칸으로 대입됩니다.");
   } catch (e) { record("자막 24개 동시 렌더링", false, String(e.message || e)); }
 
   try {
