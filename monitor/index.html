@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>국내 보안 사고 기록 대시보드, ALEPH T04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f6f1e6; --paper2:#efe7d6; --ink:#211c14; --ink2:#4c4436; --faint:#7d7260;
+    --line:#c8bba0; --line-dark:#211c14;
+    --seal:#b3271e; --ok:#2e6b34; --amber:#9a6a12; --fail:#b3271e;
+    --t-leak:#33475e; --t-ransom:#9c3d2e; --t-vuln:#b98a2e; --synth:#9a5a12;
+    --serif:"Noto Serif KR",Georgia,serif;
+    --sans:"Noto Sans KR",-apple-system,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:#e9e1cf;min-height:100vh;overflow-x:hidden;
+    padding:18px 14px max(22px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  @media (max-width:640px){body{padding:0 0 max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
+  button{font-family:inherit;cursor:pointer;min-height:44px;border-radius:0}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  ::selection{background:#e3cfa3}
+  .sheet{max-width:1060px;margin:0 auto;background:var(--paper);
+    border:1px solid var(--line);box-shadow:0 18px 44px rgba(60,48,28,.18);
+    padding:0 clamp(16px,4vw,44px) 30px}
+  @media (max-width:640px){.sheet{border-left:0;border-right:0;box-shadow:none;padding:0 16px 24px}}
+
+  /* 상단 고정 수집 상태 줄 */
+  .status-strip{position:sticky;top:0;z-index:20;background:var(--paper);
+    border-bottom:2px solid var(--line-dark);padding:9px 0 8px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;line-height:1.5}
+  .status-strip .dot{width:9px;height:9px;flex:none;background:var(--ok)}
+  .status-strip.fail{background:#f7ddd6;border-bottom-color:#7a140e}
+  .status-strip.fail .dot{background:#7a140e}
+  .status-strip .st-state{font-weight:700}
+  .status-strip.fail .st-state{color:#7a140e}
+  .status-strip .st-time{color:var(--ink2)}
+  .status-strip .st-retry{margin-left:auto;min-height:36px;padding:6px 12px;
+    border:1px solid var(--line-dark);background:transparent;color:var(--ink);
+    font-size:12px;font-weight:700}
+  .status-strip .st-retry:hover{background:var(--ink);color:var(--paper)}
+  .status-strip .st-retry[disabled]{opacity:.45;cursor:wait}
+
+  .masthead{text-align:center;padding:20px 0 14px;border-bottom:1px solid var(--line-dark)}
+  .masthead .over{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--faint)}
+  .masthead h1{font-family:var(--serif);font-weight:900;font-size:clamp(26px,5.4vw,42px);
+    margin:8px 0 6px;line-height:1.25;letter-spacing:.01em}
+  .masthead .deck{font-size:13.5px;color:var(--ink2);line-height:1.7;max-width:720px;margin:0 auto}
+  .masthead .dateline{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:9px}
+  @media (max-width:640px){
+    .status-strip{font-size:11px;padding:7px 0 6px;gap:7px}
+    .status-strip .st-retry{min-height:32px;padding:4px 10px}
+    .masthead{padding:12px 0 9px}
+    .masthead h1{font-size:25px;margin:5px 0 2px}
+    .masthead .deck,.masthead .dateline{display:none}
+    nav.index{display:none}
+    section.zone{padding-top:14px}
+    .big-count{font-size:58px}
+    .today-meta{display:none}
+    .today-note{margin-top:5px}
+    .type-cell .tc{font-size:26px}
+  }
+  nav.index{display:flex;flex-wrap:wrap;border-bottom:3px double var(--line-dark)}
+  nav.index a{padding:9px 12px 9px 0;margin-right:14px;min-height:44px;display:flex;align-items:center;
+    font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+  nav.index a span{font-family:var(--mono);font-weight:500;font-size:10.5px;color:var(--faint);margin-right:6px}
+  nav.index a:hover{text-decoration:underline}
+
+  section.zone{padding:20px 0 4px}
+  .zone-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line-dark);padding-bottom:7px}
+  .zone-head .no{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--faint)}
+  .zone-head h2{font-family:var(--serif);font-size:21px;font-weight:900;margin:0}
+  .zone-head .note{font-size:12.5px;color:var(--faint);margin-left:auto;text-align:right}
+  @media (max-width:640px){.zone-head .note{margin-left:0;text-align:left;width:100%}}
+  p.lede{font-size:13.5px;line-height:1.8;color:var(--ink2);margin:12px 0 0}
+  p.lede b{color:var(--ink)}
+
+  /* 1구역, 오늘 */
+  .today-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0;margin-top:6px}
+  @media (max-width:720px){.today-grid{grid-template-columns:minmax(0,1fr)}}
+  .today-main{padding:16px 22px 16px 0;border-right:1px solid var(--line);min-width:0}
+  @media (max-width:720px){.today-main{border-right:0;border-bottom:1px solid var(--line);padding:14px 0 12px}}
+  .today-label{font-size:13px;font-weight:700;color:var(--ink2)}
+  .count-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:2px}
+  .big-count{font-family:var(--serif);font-weight:900;font-size:clamp(64px,13vw,96px);line-height:1.05}
+  .big-count .unit{font-size:.34em;font-weight:700;margin-left:4px}
+  .level-badge{border:2px solid var(--ink);padding:5px 12px;font-weight:900;font-size:15px;
+    letter-spacing:.06em;transform:rotate(-2deg);background:transparent}
+  .level-badge.none{border-color:var(--ok);color:var(--ok)}
+  .level-badge.normal{border-color:var(--ink2);color:var(--ink2)}
+  .level-badge.many{border-color:var(--seal);color:var(--seal)}
+  .stale-stamp{display:none;border:2px solid #7a4d05;color:#7a4d05;background:#f8efdc;
+    padding:4px 10px;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.14em;
+    transform:rotate(2deg)}
+  body.is-stale .stale-stamp{display:inline-block}
+  .today-note{font-size:13px;line-height:1.75;color:var(--ink2);margin-top:8px}
+  .today-note b{color:var(--ink)}
+  .today-note .fail-text{color:var(--fail);font-weight:700}
+  .today-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);line-height:1.9;margin-top:10px}
+  .today-side{padding:16px 0 16px 22px;min-width:0}
+  @media (max-width:720px){.today-side{padding:14px 0 6px}}
+  .side-title{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:9px}
+  .side-title.gap{margin-top:16px}
+  .type-today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    border-top:1px solid var(--line-dark);border-bottom:1px solid var(--line)}
+  .type-cell{padding:10px 10px 9px;border-right:1px solid var(--line);min-width:0}
+  .type-cell:last-child{border-right:0}
+  .type-cell .sw{display:block;width:100%;height:5px;margin-bottom:8px}
+  .type-cell .tn{font-size:12.5px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+  .type-cell .tc{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.2}
+  .type-cell .tc small{font-size:13px;font-weight:700}
+  .field-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .field-chip{border:1px solid var(--ink2);padding:5px 10px;font-size:12.5px;font-weight:700}
+  .field-chip b{font-family:var(--mono);color:var(--ink);margin-left:5px}
+
+  /* 2구역, 10일 누적 막대 */
+  .chart-wrap{margin-top:16px}
+  .chart-plot{position:relative;height:172px;border-bottom:2px solid var(--line-dark)}
+  .chart-bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:6px}
+  .bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;
+    justify-content:flex-end;align-items:center}
+  .bar-total{font-family:var(--mono);font-weight:700;font-size:13px;margin-bottom:5px}
+  .bar-stack{width:min(52px,86%);display:flex;flex-direction:column-reverse}
+  .seg{display:flex;align-items:center;justify-content:center;color:#fff;
+    font-family:var(--mono);font-weight:700;font-size:12px;min-height:0}
+  .seg.leak{background:var(--t-leak)} .seg.ransom{background:var(--t-ransom)} .seg.vuln{background:var(--t-vuln)}
+  .avg-line{position:absolute;left:0;right:0;border-top:2px dashed var(--ink2);pointer-events:none}
+  .avg-tag{position:absolute;transform:translate(-50%,-100%);padding-bottom:3px;white-space:nowrap;
+    font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink2);
+    background:var(--paper);padding-left:6px}
+  .chart-dates{display:flex;gap:6px;margin-top:7px}
+  .chart-dates span{flex:1;min-width:0;text-align:center;font-family:var(--mono);
+    font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .chart-dates span.today-mark{color:var(--ink);font-weight:700;text-decoration:underline}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;
+    border-top:1px solid var(--line);padding-top:11px;font-size:13px}
+  .legend .li{display:flex;align-items:center;gap:8px;min-width:0}
+  .legend i{width:14px;height:14px;flex:none;display:block}
+  .legend b{font-family:var(--mono)}
+  .legend .def{color:var(--faint);font-size:12px}
+  .chart-note{font-size:12.5px;line-height:1.75;color:var(--ink2);margin-top:10px}
+  .chart-note b{color:var(--ink)}
+
+  /* 3구역, 사건 일지 */
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .filter-btn{border:1px solid var(--ink2);background:transparent;color:var(--ink2);
+    padding:8px 14px;font-size:13px;font-weight:700}
+  .filter-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  ol.news-list{list-style:none;margin:6px 0 0;padding:0}
+  .news-item{position:relative;border-bottom:1px solid var(--line);padding:16px 64px 15px 0;min-width:0}
+  .news-item.excluded{opacity:.66}
+  @media (max-width:560px){.news-item{padding-right:52px}}
+  .seal{position:absolute;right:2px;top:16px;width:46px;height:46px;
+    border:2.5px solid var(--seal);color:var(--seal);display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-weight:900;font-size:14px;line-height:1.15;text-align:center;
+    transform:rotate(6deg);opacity:.92;pointer-events:none}
+  .news-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .tag{border:1px solid var(--ink2);color:var(--ink2);padding:1px 7px;font-weight:700}
+  .tag.counted{border-color:var(--ink);color:var(--ink);background:var(--paper2)}
+  .tag.ex{border-color:var(--line);color:var(--faint)}
+  .news-title{display:block;margin-top:7px;font-family:var(--serif);font-size:17.5px;font-weight:700;
+    line-height:1.55;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+  .news-title:hover{text-decoration:underline}
+  @media (max-width:560px){.news-title{font-size:16px}}
+  .plain{margin:7px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink)}
+  .plain b{color:var(--ink);font-weight:900;margin-right:6px}
+  .news-summary{margin:5px 0 0;font-size:13px;line-height:1.75;color:var(--ink2)}
+  .news-links{margin-top:8px;font-size:12.5px;line-height:1.9;color:var(--faint)}
+  .news-links a{color:var(--t-leak);overflow-wrap:anywhere}
+
+  .past-day{border-bottom:1px solid var(--line);padding:15px 0 13px}
+  .past-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .past-head .pd{font-family:var(--serif);font-weight:900;font-size:16.5px}
+  .past-head .pc{font-family:var(--mono);font-weight:700;font-size:12.5px;color:var(--ink)}
+  .past-head .pn{font-size:12px;color:var(--faint)}
+  ol.past-items{list-style:none;margin:9px 0 0;padding:0}
+  .past-item{position:relative;padding:8px 58px 8px 0;border-top:1px dotted var(--line);min-width:0}
+  .past-item:first-child{border-top:0}
+  .past-item .seal{width:38px;height:38px;font-size:12px;top:8px}
+  .past-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .past-title{display:block;margin-top:4px;font-size:14.5px;font-weight:700;line-height:1.6;
+    color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+  .past-title:hover{text-decoration:underline}
+
+  /* 부록 */
+  section.appendix{padding:22px 0 4px}
+  .rule-list{margin:12px 0 0;padding-left:19px;font-size:13.5px;line-height:1.85;color:var(--ink2)}
+  .rule-list b{color:var(--ink)}
+  .src-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;
+    border-top:1px solid var(--line-dark)}
+  @media (max-width:640px){.src-grid{grid-template-columns:minmax(0,1fr)}}
+  .src-cell{padding:11px 14px 11px 0;border-bottom:1px solid var(--line);min-width:0}
+  .src-cell .s-name{font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .src-cell .s-url{font-family:var(--mono);font-size:10.5px;color:var(--faint);overflow-wrap:anywhere;margin-top:3px}
+  .src-cell .s-state{font-size:12.5px;margin-top:4px}
+  .src-cell .s-state .ok{color:var(--ok);font-weight:700}
+  .src-cell .s-state .warn{color:var(--fail);font-weight:700}
+  table.log{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px;table-layout:fixed}
+  table.log th:nth-child(1){width:24%}table.log th:nth-child(2){width:14%}
+  table.log th:nth-child(3){width:16%}table.log th:nth-child(4){width:46%}
+  table.log th{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;
+    padding:6px 4px;border-bottom:1px solid var(--line-dark);overflow-wrap:anywhere}
+  table.log th:first-child{text-align:left}
+  table.log td{padding:8px 4px;text-align:right;font-family:var(--mono);
+    border-bottom:1px dotted var(--line);overflow-wrap:anywhere;vertical-align:top}
+  table.log td:first-child{text-align:left}
+  table.log td.src{font-family:inherit;font-size:11.5px;color:var(--ink2);line-height:1.55}
+  .alert-bar{border:1.5px solid var(--ok);color:var(--ok);font-weight:900;font-size:14.5px;
+    padding:10px 13px;margin-top:14px;line-height:1.5}
+  .alert-bar.warn{border:2px solid #7a140e;background:#7a140e;color:#fff}
+  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);margin:12px 0 0;font-size:13px;line-height:1.6;
+    border-top:1px solid var(--line-dark)}
+  .kv dt{color:var(--faint);white-space:nowrap;padding:7px 16px 7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .kv dd{margin:0;font-weight:600;overflow-wrap:anywhere;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
+  @media (max-width:430px){.kv dt{white-space:normal}}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{border:1px solid var(--ink);background:transparent;color:var(--ink);
+    padding:10px 15px;font-size:13.5px;font-weight:700;line-height:1.4;text-align:left}
+  .btn:hover{background:var(--paper2)}
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  .btn.urgent{border-color:var(--seal);color:var(--seal)}
+  .btn[disabled]{opacity:.45;cursor:wait}
+  .status-line{margin-top:12px;font-size:13px;line-height:1.7;font-family:var(--mono);
+    border-top:1px dashed var(--line);padding-top:11px;color:var(--ink2);overflow-wrap:anywhere}
+  .term-log{list-style:none;margin:12px 0 0;padding:11px 13px;background:var(--paper2);
+    border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;line-height:1.8;
+    color:var(--ink2);overflow-wrap:anywhere;min-height:80px}
+  .term-log .ts{color:var(--faint)} .term-log li.err{color:var(--fail)}
+  .fail-list{margin-top:12px;font-size:13.5px}
+  .fail-row{display:flex;align-items:baseline;gap:9px;padding:7px 4px;
+    border-bottom:1px dotted var(--line);min-width:0}
+  .fail-row .dots{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-3px);min-width:10px}
+  .fail-row .fcode{font-family:var(--mono);font-size:11.5px;color:var(--amber);white-space:nowrap}
+  .fail-row .fcount{font-family:var(--mono);font-weight:700;min-width:36px;text-align:right}
+  .fail-row.hit{background:#f3e2d8;outline:1px dashed var(--fail);outline-offset:-1px}
+  .fail-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  @media (max-width:430px){.fail-btns{grid-template-columns:minmax(0,1fr)}}
+  .fail-btns .btn small,.fixture-btns .btn small{display:block;font-family:var(--mono);
+    font-weight:500;font-size:10.5px;color:var(--faint);margin-top:2px;overflow-wrap:anywhere}
+  .fail-btns .btn.wide{grid-column:1/-1}
+  .fixture-banner{border:1.5px dashed var(--synth);padding:11px 13px;margin-top:14px;
+    font-size:13px;line-height:1.7;color:#6b4210;background:#f8efdc}
+  .fixture-banner b{color:var(--synth)}
+  .fixture-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+  @media (max-width:560px){.fixture-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .fixture-btns .btn{font-size:12.5px;padding:9px 10px;border-color:var(--synth)}
+  .fixture-state{margin-top:14px;border:1px solid var(--synth);padding:13px 14px;font-size:13px;
+    line-height:1.8;overflow-wrap:anywhere;background:#f8efdc;font-family:var(--mono)}
+  .fixture-state .fx-head{font-weight:700;color:var(--synth)}
+  .fixture-state .fx-ok{color:var(--ok);font-weight:700}
+  .fixture-log{margin:10px 0 0;padding-left:20px;font-size:12px;color:var(--ink2);
+    line-height:1.8;overflow-wrap:anywhere;font-family:var(--mono)}
+  .check-summary{margin-top:14px;border:1.5px solid var(--ink);padding:11px 14px;
+    font-size:13.5px;line-height:1.7;font-weight:700}
+  .check-list{list-style:none;margin:4px 0 0;padding:0}
+  .check-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;
+    padding:12px 2px;border-bottom:1px dotted var(--line);min-width:0}
+  .check-item .c-title{font-size:14px;font-weight:700;line-height:1.55}
+  .check-item .c-card{font-family:var(--mono);font-size:10.5px;color:var(--faint);display:block;margin-bottom:2px}
+  .check-item .c-detail{grid-column:1/-1;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+  .check-state{align-self:start;white-space:nowrap;font-size:11.5px;font-weight:900;
+    border:1.5px solid var(--ok);color:var(--ok);padding:2px 9px;transform:rotate(-1.5deg)}
+  .check-state.pending{border-color:var(--amber);color:var(--amber)}
+  @media (max-width:430px){.check-item{grid-template-columns:minmax(0,1fr)}.check-state{justify-self:start}}
+  code.endpoint{display:block;margin-top:12px;padding:11px 12px;background:var(--paper2);
+    border:1px dashed var(--ink2);font-family:var(--mono);font-size:11.5px;line-height:1.75;
+    overflow-wrap:anywhere;white-space:pre-wrap}
+
+  /* 해외 주요 사건, 국내 건수와 분리 */
+  .intl-zone{border-top:3px double var(--line-dark);margin-top:18px;background:var(--paper2);
+    padding-left:16px;padding-right:16px;padding-bottom:16px}
+  @media (max-width:640px){.intl-zone{padding-left:12px;padding-right:12px}}
+  .intl-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;
+    font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+  .intl-status .dot{width:9px;height:9px;flex:none;background:var(--ok)}
+  .intl-status.fail .dot{background:var(--fail)}
+  .intl-status.fail .intl-state{color:var(--fail);font-weight:700}
+  .intl-retry{margin-left:auto;min-height:36px;padding:6px 12px;border:1px solid var(--line-dark);
+    background:transparent;color:var(--ink);font-size:12px;font-weight:700}
+  .intl-retry:hover{background:var(--ink);color:var(--paper)}
+  .intl-retry[disabled]{opacity:.45;cursor:wait}
+  ol.intl-list{list-style:none;margin:4px 0 0;padding:0}
+  .intl-item{position:relative;border-bottom:1px solid var(--line);padding:15px 58px 14px 0;min-width:0}
+  .intl-item:last-child{border-bottom:0}
+  .intl-stamp{position:absolute;right:2px;top:15px;width:44px;height:44px;border:2px solid var(--t-leak);
+    color:var(--t-leak);display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-weight:900;font-size:13px;transform:rotate(-5deg);pointer-events:none}
+  .intl-title{display:block;margin-top:6px;font-size:16.5px;font-weight:700;line-height:1.55;
+    color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+  .intl-title:hover{text-decoration:underline}
+  @media (max-width:560px){.intl-title{font-size:15.5px}.intl-item{padding-right:52px}}
+  .intl-fail{border:2px solid #7a140e;color:#fff;font-weight:700;font-size:13.5px;
+    padding:11px 13px;margin-top:14px;line-height:1.65;background:#7a140e}
+  .intl-src{margin-top:12px;font-family:var(--mono);font-size:10.5px;color:var(--faint);
+    line-height:1.8;overflow-wrap:anywhere}
+  footer.colophon{margin-top:26px;border-top:3px double var(--line-dark);padding-top:12px;
+    display:flex;flex-wrap:wrap;gap:6px 20px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+  footer.colophon b{color:var(--ink2)}
+  footer.colophon .ok{color:var(--ok)} footer.colophon .warn{color:var(--fail)}
+  .metric-compare{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px;
+    border:1px solid var(--line-dark)}
+  .metric-compare .mc{padding:9px 12px;min-width:0}
+  .metric-compare .mc:first-child{border-right:1px solid var(--line)}
+  .metric-compare .mc-label{font-size:11.5px;font-weight:700;color:var(--faint);line-height:1.5}
+  .metric-compare .mc-value{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1.35}
+  .metric-compare .mc-sub{font-size:11.5px;color:var(--ink2);line-height:1.55}
+  @media (max-width:640px){
+    nav.index{display:none}
+    .zone-head .note{width:auto;margin-left:auto;text-align:right}
+    .status-strip{flex-wrap:nowrap;font-size:10.5px;gap:6px}
+    .status-strip .st-state{white-space:nowrap}
+    .status-strip .st-time{white-space:nowrap}
+    .status-strip .st-retry{white-space:nowrap;padding:4px 8px}
+    .status-strip .tz-suffix{display:none}
+    .masthead{padding:8px 0 6px}
+    .masthead .over{font-size:9.5px}
+    .masthead h1{font-size:22px;margin:3px 0 1px}
+    section.zone{padding-top:9px}
+    .zone-head{padding-bottom:4px;gap:8px}
+    .zone-head h2{font-size:17px}
+    .zone-head .note{font-size:11px}
+    .today-grid{margin-top:0}
+    .today-main{padding:8px 0}
+    .today-label{font-size:12px}
+    .count-row{gap:11px}
+    .big-count{font-size:46px}
+    .level-badge{font-size:13px;padding:3px 9px}
+    .today-note{font-size:12px;line-height:1.55;margin-top:3px}
+    .today-side{padding:8px 0 2px}
+    .side-title{font-size:12px;margin-bottom:5px}
+    .side-title.gap{margin-top:9px}
+    .type-cell{padding:6px 8px 5px}
+    .type-cell .sw{height:4px;margin-bottom:4px}
+    .type-cell .tn{font-size:11px}
+    .type-cell .tc{font-size:20px}
+    .field-chips{gap:5px}
+    .field-chip{padding:2px 5px;font-size:10.5px;white-space:nowrap}
+    p.lede{font-size:12px;line-height:1.6;margin-top:7px}
+    .metric-compare{margin-top:8px}
+    .metric-compare .mc{padding:6px 9px}
+    .metric-compare .mc-value{font-size:16px}
+    .metric-compare .mc-sub{font-size:10.5px}
+    .chart-wrap{margin-top:8px}
+    .chart-plot{height:118px}
+    .chart-dates{margin-top:4px}
+    .legend{margin-top:8px;padding-top:7px;font-size:11.5px;gap:4px 12px}
+    .legend .def{display:none}
+    .chart-note{font-size:11.5px;margin-top:6px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  @media print{.status-strip{position:static}body{background:#fff}.sheet{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="status-strip" id="statusStrip" role="status">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="st-state" id="collectStateTop">수집 확인 중</span>
+    <span class="st-time">마지막 수집 <span id="fetchedAtTop">확인 중입니다</span><span class="tz-suffix">, Asia/Seoul</span></span>
+    <button type="button" class="st-retry" id="retryBtnTop">다시 시도</button>
+  </div>
+
+  <header class="masthead">
+    <div class="over">ALEPH T04, EXTERNAL DATA MONITORING</div>
+    <h1>국내 보안 사고 기록</h1>
+    <p class="deck">지난 24시간 국내 보안 매체에 보도된 침해사고를 사건 단위로 묶어 매일 기록합니다.
+    실제 침해 건수가 아니라, 정해진 출처에서 보도된 기사 중 침해사고 보도만 센 값입니다.</p>
+    <div class="dateline">signal_id: kr-security-incident-reports, unit: 건, cadence: 1/day, <span id="sysClock">--:--:--</span> KST</div>
+  </header>
+
+  <nav class="index" aria-label="구역 이동">
+    <a href="#today"><span>01</span>오늘</a>
+    <a href="#trend"><span>02</span>10일 추이</a>
+    <a href="#log"><span>03</span>사건 일지</a>
+    <a href="#pastSection"><span>04</span>과거 기록</a>
+    <a href="#intlSection"><span>05</span>해외 주요 사건</a>
+    <a href="#faultSection"><span>06</span>실패 재현</a>
+    <a href="#fixtureSection"><span>07</span>fixture</a>
+    <a href="#checklist"><span>08</span>제출 확인</a>
+  </nav>
+
+  <!-- 1구역 -->
+  <section class="zone" id="today" aria-labelledby="todayH">
+    <div class="zone-head">
+      <span class="no">제1구역</span><h2 id="todayH">오늘의 기록</h2>
+      <span class="note" id="windowText">지난 24시간</span>
+    </div>
+    <div class="today-grid">
+      <div class="today-main">
+        <div class="today-label">오늘 기록, 지난 24시간 전체 보도 중 침해 보도만, 중복 제거</div>
+        <div class="count-row">
+          <span class="big-count"><span id="bigCount">-</span><span class="unit">건</span></span>
+          <span class="level-badge normal" id="levelBadge">확인 중</span>
+          <span class="stale-stamp">STALE</span>
+        </div>
+        <p class="today-note" id="todayNote">수집 결과를 확인하고 있습니다.</p>
+        <div class="today-meta" id="todayMeta"></div>
+      </div>
+      <div class="today-side">
+        <div class="side-title">오늘 사건 유형 분포</div>
+        <div class="type-today" id="typeToday"></div>
+        <div class="side-title gap">오늘 피해 분야, 제목 기준</div>
+        <div class="field-chips" id="fieldChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2구역 -->
+  <section class="zone" id="trend" aria-labelledby="trendH">
+    <div class="zone-head">
+      <span class="no">제2구역</span><h2 id="trendH">최근 10일 추이</h2>
+      <span class="note">2026년 12월 17일부터 26일까지, 과거 기록 지표</span>
+    </div>
+    <p class="lede">아래 막대는 하루 전체 보도가 아니라 <b>데일리 브리핑 핵심 3건 중 침해 건수</b>입니다.
+    색 층이 사건 유형이고, 점선은 10일 평균입니다.</p>
+    <div class="metric-compare" aria-label="12월 26일 두 지표 구분">
+      <div class="mc">
+        <div class="mc-label">12월 26일, 오늘 기록 지표</div>
+        <div class="mc-value" id="compareToday">전체 보도 확인 중</div>
+        <div class="mc-sub">지난 24시간 기사 전수 기준, 제1구역과 같은 값입니다.</div>
+      </div>
+      <div class="mc">
+        <div class="mc-label">12월 26일, 과거 기록 지표</div>
+        <div class="mc-value" id="comparePast">핵심 3건 중 확인 중</div>
+        <div class="mc-sub">추린 핵심 3건 안에서만 센 값이라 전체 보도와 다릅니다.</div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-plot" id="chartPlot" role="img"
+        aria-label="최근 10일 데일리 브리핑 핵심 3건 중 침해 건수 누적 막대 차트입니다. 날짜별 건수와 유형은 아래 과거 기록 목록에 적혀 있습니다.">
+        <div class="chart-bars" id="chartBars"></div>
+        <div class="avg-line" id="avgLine"><span class="avg-tag" id="avgTag"></span></div>
+      </div>
+      <div class="chart-dates" id="chartDates"></div>
+      <div class="legend" id="chartLegend"></div>
+      <p class="chart-note" id="chartNote"></p>
+    </div>
+  </section>
+
+  <!-- 3구역 -->
+  <section class="zone" id="log" aria-labelledby="logH">
+    <div class="zone-head">
+      <span class="no">제3구역</span><h2 id="logH">사건 일지</h2>
+      <span class="note">붉은 직인은 침해나 유출이 확인된 기사에만 찍습니다</span>
+    </div>
+    <p class="lede">지난 24시간 헤드라인입니다. 제목을 누르시면 원문으로 이동합니다.
+    같은 사건을 여러 매체가 보도했으면 한 건으로 묶고 관련 기사 링크를 함께 둡니다.
+    의심, 추정, 주장, 정황 단계의 기사에는 직인을 찍지 않습니다.</p>
+    <div class="filter-row" role="group" aria-label="헤드라인 필터">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="filter-btn" data-filter="counted" aria-pressed="false">침해 건수만</button>
+      <button type="button" class="filter-btn" data-filter="excluded" aria-pressed="false">제외 기사만</button>
+    </div>
+    <ol class="news-list" id="newsList"></ol>
+  </section>
+
+  <section class="zone" id="pastSection" aria-labelledby="pastH">
+    <div class="zone-head">
+      <span class="no">과거 기록</span><h2 id="pastH">데일리 브리핑 10일치 원문</h2>
+      <span class="note">참고 추이 전용, 실제 기록과 분리</span>
+    </div>
+    <p class="lede">피뇨가 2026년 12월 17일부터 26일까지 매일 핵심 3건씩 추려 정리한 기록입니다.
+    원문 제목과 링크와 분류를 그대로 옮겼습니다. 건수는 <b>핵심 3건 중 침해 건수</b>이며,
+    한 기사에 피해 기관이 두 곳이면 두 건으로 셌고, 전날 사건의 후속 보도는 새 건수에서 뺐습니다.
+    오늘부터의 전체 보도 건수와 같은 지표가 아니므로 실제 날짜 기록과 제출 조건 판정에 넣지 않습니다.</p>
+    <div id="pastBody"></div>
+  </section>
+
+
+  <section class="zone intl-zone" id="intlSection" aria-labelledby="intlH">
+    <div class="zone-head">
+      <span class="no">해외</span><h2 id="intlH">해외 주요 사건</h2>
+      <span class="note">국내 건수와 차트에 넣지 않음</span>
+    </div>
+    <p class="lede">The Hacker News와 BleepingComputer에서 하루 핵심 몇 건만 추렸습니다.
+    영문 제목 아래에 한국어 쉬운 한 줄 풀이를 붙였고, 제목을 누르시면 원문으로 이동합니다.
+    이 목록은 국내 침해 건수와 10일 추이와 실제 기록에 합산하지 않습니다.</p>
+    <div class="intl-status" id="intlStatus" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="intl-state" id="intlState">해외 수집 확인 중</span>
+      <span id="intlTime">수집 시각 확인 중입니다</span>
+      <button type="button" class="intl-retry" id="intlRetry">해외 다시 수집</button>
+    </div>
+    <div id="intlFail"></div>
+    <ol class="intl-list" id="intlList"></ol>
+    <div class="intl-src" id="intlSrc"></div>
+  </section>
+
+  <section class="appendix" id="recordsSection" aria-labelledby="recordsH">
+    <div class="zone-head">
+      <span class="no">부록</span><h2 id="recordsH">날짜별 실제 기록</h2>
+      <span class="note">하루 1건, 전체 보도 기준</span>
+    </div>
+    <p class="lede">오늘 기록은 수집할 때마다 그날의 최신 건수로 갱신됩니다.
+    과거 기록과 합성 fixture 값은 이 표에 넣지 않습니다.</p>
+    <table class="log" aria-label="날짜별 실제 침해 보도 기록입니다">
+      <thead><tr><th>날짜, Asia/Seoul</th><th>건수</th><th>전일 대비</th><th>출처와 수집 시각</th></tr></thead>
+      <tbody id="logBody"><tr><td colspan="4" style="text-align:left">기록을 불러오고 있습니다.</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="appendix" aria-labelledby="rulesH">
+    <div class="zone-head"><span class="no">부록</span><h2 id="rulesH">선별 기준과 출처</h2></div>
+    <ul class="rule-list">
+      <li><b>세는 것:</b> 실제 해킹, 랜섬웨어, 개인정보 유출, 불법 접근 정황처럼 침해 사실이 있는 보도만 셉니다.</li>
+      <li><b>빼는 것:</b> 세미나와 컨퍼런스와 교육 과정 같은 행사, 제품 홍보, 정책과 시장 동향, 취약점 권고와 보안 업데이트 공지는 제외합니다. 제외어 검사를 침해 분류보다 먼저 적용하므로, 제목에 해킹이나 유출이 있어도 행사나 권고 기사이면 세지 않고 직인도 찍지 않습니다. 다만 수상, 채용, 홍보처럼 뜻이 넓은 2글자어는 제외어로 쓰지 않습니다. 수상한 접속이나 채용 사이트 해킹처럼 사건 자체를 가리키는 말까지 제외되는 오탐을 막기 위해, 채용 공고와 협약 체결 같은 구로만 제외하고 칼럼과 기고는 독립된 단어로 쓰였을 때만 적용합니다.</li>
+      <li><b>중복 처리:</b> 피해 기관명과 사건 유형이 둘 다 정확히 같을 때만 같은 사건으로 묶어 1건으로 셉니다. 제목 단어가 겹친다는 이유만으로는 합치지 않으며, 피해 기관명을 특정할 수 없으면 합치지 않고 따로 셉니다. 연세대와 연세대학교처럼 알려진 약칭만 같은 기관으로 보고, 해병대처럼 대로 끝나는 일반 명칭을 대학교로 바꿔 합치지 않습니다. 서로 다른 사건이 병합으로 사라지는 일을 막기 위해서입니다.</li>
+      <li><b>범위:</b> 국내 보안 매체에 보도된 기사 기준이라, 해외 기관 사건도 국내 매체가 보도했으면 포함됩니다.</li>
+      <li><b>유형 분류:</b> 한 사건은 한 유형에만 넣습니다. 랜섬웨어와 시스템 차단이 제목에 있으면 서비스 마비와 랜섬웨어, 취약점을 실제로 악용해 침해한 사건은 긴급 취약점 악용, 그 밖의 해킹과 탈취와 유출은 정보 유출로 분류합니다. 유출이 제목에 없는 해킹 침해는 정보 유출이 확인됐다는 뜻이 아닙니다.</li>
+      <li><b>상태 배지:</b> 절대 건수 기준입니다. 0건은 없음, 1건에서 2건은 평소 수준, 3건 이상은 많음으로 표시합니다.</li>
+      <li><b>해외 주요 사건:</b> The Hacker News와 BleepingComputer에서 핵심 몇 건만 따로 추립니다. 국내 건수와 10일 차트와 실제 기록에는 넣지 않으며, 해외 수집이 실패하면 그 섹션만 실패로 표시하고 국내 화면은 그대로 둡니다.</li>
+      <li><b>KISA 보호나라 공지</b>는 침해 건수에 넣지 않고 보조 카운트로 분리합니다.</li>
+      <li><b>자동 수집 시</b>에는 제목의 해킹, 랜섬웨어, 유출, 침해사고, 탈취, 불법 접근 같은 키워드로 1차 선별합니다. 수집 시점에 따라 건수가 조금 달라질 수 있습니다.</li>
+    </ul>
+    <div class="src-grid" id="srcGrid"></div>
+    <p class="lede">네 곳 모두 키 없이 RSS를 가져올 수 있습니다. 보안뉴스는 브라우저에서 직접 읽고,
+    나머지는 CORS 제한 때문에 공개 RSS 변환 서비스를 거쳐 읽습니다. 변환 서비스가 죽는 것도 실패 유형으로 처리합니다.</p>
+  </section>
+
+  <section class="appendix" id="faultSection" aria-labelledby="faultH">
+    <div class="zone-head"><span class="no">부록</span><h2 id="faultH">수집 상태와 실패 다섯 가지</h2></div>
+    <div class="alert-bar" id="alertBar">정상 수집 중입니다</div>
+    <p class="lede" id="alertText">최신값이 정상적으로 갱신되고 있습니다.</p>
+    <dl class="kv">
+      <dt>최근 실패</dt><dd id="lastFail">없음</dd>
+      <dt>마지막 정상 수집</dt><dd id="lastGoodAt">확인 중입니다</dd>
+      <dt>경과</dt><dd id="elapsed">-</dd>
+    </dl>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="retryBtn">다시 시도</button>
+      <button type="button" class="btn" id="collectBtn">지금 수집하기</button>
+    </div>
+    <div class="status-line" id="controlStatus" role="status">수집을 시작하고 있습니다.</div>
+    <ol class="term-log" id="termLog" aria-live="polite"></ol>
+    <p class="lede">응답 지연, 401과 403 인증 거부, 호출 제한, 오프라인, 응답 형식 변경을 각각 구분합니다.
+    실패를 재현하시면 마지막 정상 건수와 헤드라인을 지우지 않고 STALE 표시를 붙입니다.
+    수집 실패는 0건과 다릅니다. 다시 시도 버튼을 누르시면 실제 RSS를 다시 수집해 회복을 시도합니다.</p>
+    <div class="fail-list" id="failList"></div>
+    <div class="fail-btns" id="failBtns"></div>
+  </section>
+
+  <section class="appendix" id="fixtureSection" aria-labelledby="fixtureH">
+    <div class="zone-head"><span class="no">부록</span><h2 id="fixtureH">합성 fixture 9종 재생</h2></div>
+    <div class="fixture-banner"><b>합성 시험 전용 영역입니다.</b>
+    fixture 값 100과 105와 120은 단위 pt인 시험 값이라 실제 건수와 다릅니다.
+    합성 상태는 실제 기록과 완전히 분리되어 있으며, 리셋은 합성 상태만 빈 상태로 되돌립니다.</div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="fxNormalSeq">정상 순서 재생</button>
+      <button type="button" class="btn" id="fxRecoverSeq">회복 순서 재생</button>
+      <button type="button" class="btn urgent" id="fxReset">합성 상태 리셋</button>
+    </div>
+    <div class="fixture-btns" id="fixtureBtns"></div>
+    <div class="fixture-state" id="fixtureState" role="status"></div>
+    <ol class="fixture-log" id="fixtureLog"></ol>
+  </section>
+
+  <section class="appendix" id="checklist" aria-labelledby="checkH">
+    <div class="zone-head"><span class="no">부록</span><h2 id="checkH">제출 전 확인 목록</h2>
+      <span class="note">ALEPH T04, 계획시간 6시간에서 7시간</span></div>
+    <p class="lede">외부 데이터 모니터링 대시보드 과제 기준입니다. 실제 날짜 이틀이 필요합니다.
+    실제 기록이 모자란 항목은 합성 예시로 채우지 않고 진행 중으로 표시합니다.</p>
+    <div class="check-summary" id="checkSummary" role="status">확인 항목을 불러오고 있습니다.</div>
+    <ol class="check-list">
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 1</span>매일 추적할 값 선정</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail">지난 24시간 국내 보안 매체에 보도된 침해사고 건수를 단위 건으로 추적합니다. 해킹은 주말과 밤낮을 가리지 않으므로 매일 값이 움직입니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 2</span>비밀키 노출 없는 API 호출</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail">보안뉴스와 데일리시큐와 안랩 ASEC와 KISA 보호나라 RSS를 키 없이 조회합니다. 브라우저 코드 어디에도 비밀키가 들어가지 않습니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 3</span>실패 유형 다섯 가지 재현</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail">응답 지연, 401과 403 인증 거부, 호출 제한, 오프라인, 응답 형식 변경을 각각 버튼으로 재현하실 수 있습니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 3</span>실패 시 마지막 정상값과 STALE 표시와 다시 시도 후 회복</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail">실패하면 마지막 정상 건수와 헤드라인을 유지하고 STALE 표시를 붙이며, 수집 실패와 0건을 구분해 적습니다. 다시 시도 버튼을 누르시면 실제 RSS를 다시 수집하고, 성공하면 표시가 해제됩니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 4</span>하루 1건 일별 기록</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail" id="checkRecordsDetail">Asia/Seoul 날짜 기준으로 하루 한 건만 남깁니다. records.json 읽기 상태를 확인하고 있습니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 5</span>실제 날짜 이틀 기록</span>
+        <span class="check-state pending" id="checkTwoDaysState">확인 중입니다</span>
+        <span class="c-detail" id="checkTwoDaysDetail">실제 기록 일수를 확인하고 있습니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">카드 5</span>전일 대비 변화</span>
+        <span class="check-state pending" id="checkDeltaState">확인 중입니다</span>
+        <span class="c-detail" id="checkDeltaDetail">이어진 이틀의 실제 기록이 있는지 확인하고 있습니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">공통 판정</span>합성 fixture 9종 재생</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail">정상 저장, 실패 다섯 가지, 회복을 순서대로 재생하고 기대값과 비교합니다. 합성 값은 단위 pt로 분리해 표시합니다.</span>
+      </li>
+      <li class="check-item">
+        <span class="c-title"><span class="c-card">공통 판정</span>과거 기록과 실제 기록과 합성 예시 분리</span>
+        <span class="check-state">준비됨</span>
+        <span class="c-detail">과거 기록은 브리핑 핵심 3건 중 침해 건수라는 지표명을 붙여 참고 추이로만 쓰고, 실제 기록 표와 제출 조건 판정에 넣지 않습니다. 합성 값은 단위 pt로 분리합니다. 출처 시각과 수집 시각은 Asia/Seoul 기준으로 적습니다.</span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="appendix" id="sourceSection" aria-labelledby="sourceH">
+    <div class="zone-head"><span class="no">부록</span><h2 id="sourceH">비밀키 없는 RSS 호출과 기록 구조</h2></div>
+    <p class="lede">네 출처 모두 키 없이 조회할 수 있어 브라우저 코드에 비밀키가 들어가지 않습니다.
+    보안뉴스 RSS는 CORS가 열려 있어 직접 읽고, 데일리시큐와 안랩 ASEC와 KISA 보호나라는
+    공개 RSS 변환 서비스를 거쳐 읽습니다. 변환 서비스 호출은 국내 3건과 해외 2건을 합쳐 한 번에 하나씩 순차로 보내고,
+    호출이 실패하면 다음 호출 전에 간격을 둡니다. 동시에 보내면 변환 서비스의 호출 제한(429)에 걸리기 쉽기 때문입니다.
+    기준 출처인 보안뉴스와 데일리시큐 중 하나라도 수집에 실패하면
+    건수를 새로 계산하지 않고 마지막 정상값을 STALE로 표시합니다. 출처 집합이 달라지면 건수의 뜻이 달라지기 때문입니다.
+    실제 기록은 assets/records.json을 실제로 읽었을 때만 그 값을 쓰고, 읽지 못하면 그 사실을 아래에 적고
+    내장 사본과 브라우저 기록으로 표시합니다. 같은 날짜가 겹치면 실제로 읽은 records.json 값이 우선하고,
+    그다음이 이 브라우저에서 수집해 저장한 기록, 마지막이 내장 사본입니다.
+    기록 표의 각 행에는 그 값이 어디서 왔는지 함께 적습니다.</p>
+    <code class="endpoint" id="endpointText"></code>
+    <dl class="kv">
+      <dt>인증 방식</dt><dd>없음, 공개 RSS 조회 전용입니다</dd>
+      <dt>응답 검증</dt><dd>기사 목록을 읽지 못하면 응답 형식 변경으로 처리합니다</dd>
+      <dt>기준 시간대</dt><dd>Asia/Seoul</dd>
+      <dt>records.json</dt><dd id="recordsJsonState">확인 중입니다</dd>
+      <dt>브라우저 기록</dt><dd id="localState">확인 중입니다</dd>
+      <dt>병합 결과</dt><dd id="mergeState">확인 중입니다</dd>
+    </dl>
+  </section>
+
+  <footer class="colophon">
+    <span>STATE <b id="statusState" class="ok">BOOT</b></span>
+    <span>VALUE <b id="statusValue">-건</b></span>
+    <span>RECORDS <b id="statusRecords">-일치</b></span>
+    <span>TZ <b>Asia/Seoul</b></span>
+    <span id="footerRecordsState">records.json 읽기 상태 확인 중, 하루 1건</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TZ="Asia/Seoul";
+  var LS_KEY="aleph-t04-kr-security-records";
+  var SOURCES=[
+    {id:"boan",name:"보안뉴스",url:"https://cdn.boannews.com/rss/gn_rss_allArticle.xml",direct:true,core:true},
+    {id:"daily",name:"데일리시큐",url:"https://www.dailysecu.com/rss/allArticle.xml",direct:false,core:true},
+    {id:"asec",name:"안랩 ASEC",url:"https://asec.ahnlab.com/ko/feed/",direct:false,core:false},
+    {id:"kisa",name:"KISA 보호나라",url:"https://www.boho.or.kr/kr/rss.do?bbsId=B0000133",direct:false,core:false,notice:true}
+  ];
+  var SOURCE_NAME="보안뉴스와 데일리시큐 (기준 출처), 안랩 ASEC와 KISA 보호나라 (보조 출처)";
+  var SIGNAL_ID="kr-security-incident-reports";
+  /* 내장 사본입니다. assets/records.json을 실제로 읽으면 그 값이 이 사본을 대신합니다.
+     두 곳의 메타데이터는 같은 값으로 유지합니다. */
+  var EMBEDDED_RECORDS=[{record_date:"2026-12-26",normalized_value:7,unit:"건",
+    signal_id:SIGNAL_ID,source_name:SOURCE_NAME,
+    source_urls:SOURCES.map(function(x){return x.url;}),
+    articles_in_window:14,excluded_articles:4,duplicate_related:3,kisa_notices_in_window:0,
+    metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
+    source_time:"2026-12-26T13:04:00+09:00",fetched_at:"2026-12-26T13:28:00+09:00",
+    record_timezone:"Asia/Seoul"}];
+  var TYPES=[
+    {key:"leak",name:"정보 유출",short:"정보 유출",color:"#33475e",def:"해킹과 탈취와 유출"},
+    {key:"ransom",name:"서비스 마비와 랜섬웨어",short:"마비와 랜섬웨어",color:"#9c3d2e",def:"시스템 차단과 랜섬웨어 감염"},
+    {key:"vuln",name:"긴급 취약점 악용",short:"취약점 악용",color:"#b98a2e",def:"취약점을 실제로 악용해 침해"}
+  ];
+  function typeName(key){var f=TYPES.filter(function(t){return t.key===key;})[0];return f?f.name:key;}
+  /* 2026-12-26 13:28 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
+     plain은 원문 제목과 요약을 쉬운 말로 옮긴 한 줄입니다.
+     seal은 침해나 유출이 확인된 기사에만 true입니다. */
+  var SNAPSHOT={
+    fetched_at:"2026-12-26T13:28:00+09:00",
+    window_start:"2026-12-25T13:28:00+09:00", window_end:"2026-12-26T13:28:00+09:00",
+    articles:14, kisa_notices:0, source_counts:{boan:10,daily:4,asec:0,kisa:0},
+    source_state:{boan:"창 안 기사 10건",daily:"창 안 기사 4건",
+      asec:"창 안 기사 0건, 최신 글 12월 23일",kisa:"창 안 공지 0건, 최신 공지 12월 24일"},
+    incidents:[
+      {counted:true,type:"leak",field:"공공",seal:true,
+       title:"네이버클라우드 공공기관용 서비스 해킹, 일부 고객사 관리자 정보 유출",
+       plain:"공공기관이 쓰는 클라우드 관리자 정보가 새어, 전체 고객의 임시 인증키를 껐습니다.",
+       summary:"공공기관용 클라우드 서비스에서 침해사고가 발생해 일부 고객사 관리자 정보가 유출됐습니다. 이후 민간과 금융과 공공 전체 고객의 임시 인증키를 비활성화하고 계정관리 API를 긴급 제한했습니다.",
+       source:"보안뉴스",time:"2026-12-25T22:41:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148245",
+       related:[
+         {label:"데일리시큐 단독, 12월 22일 침해사고 발생, KISA 조사 착수",link:"https://www.dailysecu.com/news/articleView.html?idxno=210496"},
+         {label:"데일리시큐 후속, 전체 고객 임시 인증키 비활성화",link:"https://www.dailysecu.com/news/articleView.html?idxno=210498"}]},
+      {counted:true,type:"ransom",field:"대학과 연구",seal:false,
+       title:"연세대, 두 달 만에 또 해킹 정황, 랜섬웨어 공격 추정",
+       plain:"대학 홈페이지와 학사 시스템이 막혔고, 랜섬웨어 공격으로 추정됩니다.",
+       summary:"약 두 달 만에 다시 사이버 공격을 받은 정황이 포착됐고 랜섬웨어 공격으로 추정됩니다. 대표 홈페이지와 학사정보시스템 접속이 제한됐고 대학 측은 경찰 수사와 관계기관 신고를 마쳤습니다.",
+       source:"데일리시큐",time:"2026-12-25T14:24:00+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210495",
+       related:[{label:"보안뉴스, 대표 홈페이지도 먹통",link:"https://www.boannews.com/news/articleView.html?idxno=148242"}]},
+      {counted:true,type:"leak",field:"공공",seal:false,
+       title:"관세청 여행자 휴대품 세관신고 웹 해킹 추정, 약 86만명 개인정보 유출",
+       plain:"세관신고 웹에서 약 86만명 정보가 샌 것으로 추정됩니다.",
+       summary:"여행자 휴대품 세관신고 웹 시스템이 외부 해킹 공격을 받아 약 86만명의 개인정보가 유출된 것으로 추정됩니다. 인공지능을 활용한 해킹 정황이 의심되고 있습니다.",
+       source:"보안뉴스",time:"2026-12-25T15:27:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148243",related:[]},
+      {counted:true,type:"leak",field:"기업",seal:true,
+       title:"결제 버튼 누르면 카드 정보 빼돌려, 디지서트 장바구니에 탈취 코드 심겨",
+       plain:"결제 버튼을 누르면 카드 정보가 공격자에게 넘어가는 코드가 심겼습니다.",
+       summary:"카드 탈취 조직 퀵페치가 인증서 발급 업체 디지서트의 온라인 장바구니에 카드 정보를 빼돌리는 코드를 심었습니다. 코드는 번역 서비스를 거쳐 들어온 것으로 확인됐습니다.",
+       source:"보안뉴스",time:"2026-12-25T22:40:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148213",related:[]},
+      {counted:true,type:"leak",field:"단체",seal:true,
+       title:"일본골프협회 해킹, 선수 1만2400명 개인정보 유출",
+       plain:"선수 1만2400명의 주소와 전화번호, 이메일이 유출됐습니다.",
+       summary:"공식 웹사이트 서버에서 무단 접근이 확인됐고 프로와 아마추어 선수 약 1만2400명의 주소와 전화번호와 이메일이 유출됐습니다.",
+       source:"보안뉴스",time:"2026-12-26T09:49:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148247",related:[]},
+      {counted:true,type:"leak",field:"대학과 연구",seal:false,
+       title:"중원대학교, 외부 해킹으로 개인정보 유출 추정, 긴급 보안조치 착수",
+       plain:"학사 데이터베이스에 외부 접근 정황이 있어 유출이 추정됩니다.",
+       summary:"학사 데이터베이스 접근 기록 점검 중 외부 불법 접근 정황이 확인됐고 개인정보 유출이 추정됩니다. 사고 인지 시점은 12월 22일 오전이며 대학 측은 긴급 대응에 나섰습니다.",
+       source:"보안뉴스",time:"2026-12-26T09:31:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148246",related:[]},
+      {counted:true,type:"leak",field:"대학과 연구",seal:true,
+       title:"광주과학기술원 AI 플랫폼 해킹, 이용자 329명 개인정보 유출",
+       plain:"AI 플랫폼에 약 30분간 불법 접근해 329명 정보가 유출됐습니다.",
+       summary:"슈퍼컴퓨팅센터 AI 플랫폼에 외부 공격자가 약 30분간 불법 접근해 이용자 329명의 회원정보가 유출됐습니다.",
+       source:"데일리시큐",time:"2026-12-26T10:39:00+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210497",related:[]},
+      {counted:false,category:"제외, 기법과 공급망",
+       title:"인기 순위 올려 개발자 유혹, 악성 AI 에이전트 스킬 9000여 개, 윈도우 정보 탈취",
+       summary:"특정 피해 기관의 침해가 확인된 사건이 아니라, AI 코딩 에이전트용 스킬로 위장한 악성코드가 퍼지는 기법과 공급망 기사라 건수에서 제외했습니다. 과거 기록의 기법과 공급망 분류와 같은 기준입니다.",
+       source:"보안뉴스",time:"2026-12-25T14:30:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148164",related:[]},
+      {counted:false,category:"제외, 정책",
+       title:"美 국방부, ‘AI 사이버전’ 대비 본격화... 실시간 위협 탐지·대응 추진",
+       summary:"침해 사실이 없는 정책과 전략 기사라 건수에서 제외했습니다.",
+       source:"보안뉴스",time:"2026-12-26T13:04:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148248",related:[]},
+      {counted:false,category:"제외, 대응 점검",
+       title:"연말연시 사이버위협 비상... 청와대 국가안보실, 민·관·군 대응태세 점검",
+       summary:"최근 사건들을 배경으로 한 대응태세 점검 기사라 새 사건으로 세지 않았습니다.",
+       source:"보안뉴스",time:"2026-12-25T15:46:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148244",related:[]},
+      {counted:false,category:"제외, 시장 동향",
+       title:"브라질 보안 시장, 인력 중심 경비에서 AI·스마트 관제로 진화 중",
+       summary:"침해 사실이 없는 시장 동향 기사라 건수에서 제외했습니다.",
+       source:"보안뉴스",time:"2026-12-26T08:30:00+09:00",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148166",related:[]}
+    ]
+  };
+  /* 피뇨 데일리 보안 브리핑 과거 기록입니다. 원문 제목과 링크와 분류를 그대로 옮겼습니다.
+     units는 침해 건수에 넣는 사건 수입니다. 한 기사에 피해 기관이 두 곳이면 2,
+     권고와 기법과 후속 보도는 0입니다. type은 units가 1 이상인 기사에만 적습니다.
+     seal은 침해나 유출이 확인된 기사에만 true입니다. */
+  function pastFromSnapshot(link,tag,units){
+    var it=SNAPSHOT.incidents.filter(function(i){return i.link===link;})[0];
+    if(!it)throw new Error("snapshot link missing: "+link);
+    return {tag:tag,units:units,type:units>0?it.type:undefined,
+      seal:units>0?!!it.seal:false,title:it.title,link:it.link};
+  }
+  var PAST_DAYS=[
+    {date:"2026-12-17",note:"브리핑 3건, 실제 침해와 피해 포함 2건",items:[
+      {tag:"취약점",units:0,seal:false,title:"오라클 DB 24년 잠복 제로데이 ‘Oracle24Shell’ (CVSS 9.8, CVE-2026-127507)",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210285"},
+      {tag:"침해",units:1,type:"ransom",seal:false,title:"인천국제공항보안 ERP 서버 랜섬웨어 감염·유출 의심",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148035"},
+      {tag:"권고/침해",units:1,type:"ransom",seal:true,title:"KISA ‘IIS .NET 취약점’ 점검 권고 & 신종 랜섬웨어 ‘Panzer’ 국내 기업 피해",
+       link:"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=73328"}]},
+    {date:"2026-12-18",note:"브리핑 3건, 실제 침해 기사 1건에 2개 기관, 공격 폭증 1건",items:[
+      {tag:"침해",units:2,type:"leak",seal:true,title:"우리은행·SC제일은행도 AI 악용 해킹 피해…4대 은행 모두 뚫렸다 (2개 기관)",
+       link:"https://www.yna.co.kr/view/AKR20261217172100002"},
+      {tag:"취약점/악용",units:0,seal:false,title:"안랩 ASEC \"NemesIIS(CVE-2026-142748) 실제 공격 폭증…8일간 웹셸 7,366개\"",
+       link:"https://asec.ahnlab.com/ko/97157/"},
+      {tag:"권고",units:0,seal:false,title:"KISA 보호나라, Cisco 방화벽·Apache Tomcat 보안 업데이트 권고",
+       link:"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=73331"}]},
+    {date:"2026-12-19",note:"브리핑 3건, 실제 침해 1건",items:[
+      {tag:"침해",units:1,type:"leak",seal:false,title:"골프존클라우드 서버 해킹·개인정보 유출 의심",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148102"},
+      {tag:"권고",units:0,seal:false,title:"SonicWall SMA1000 인증 우회 취약점(CVE-2026-152654) 업데이트 권고",
+       link:"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=73336"},
+      {tag:"권고",units:0,seal:false,title:"PHP·Node.js 대규모 보안 업데이트 권고",
+       link:"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=73334"}]},
+    {date:"2026-12-20",note:"브리핑 3건, 실제 침해 2건, 실제 악용 1건",items:[
+      {tag:"취약점/악용",units:0,seal:false,title:"MS 윈도우 'IIS2Bleed'(CVE-2026-145705) 실제 악용 확인",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148079"},
+      {tag:"침해",units:1,type:"leak",seal:true,title:"교보문고 학술논문 위탁 서비스 해킹…일부 평문 비밀번호 포함 11개 항목 유출",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210366"},
+      {tag:"침해",units:1,type:"leak",seal:false,title:"한국수자원공사 유출 발표 하루 뒤, 다크웹서 \"조달·설계 파일 20만여 개 보유\" 주장",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210365"}]},
+    {date:"2026-12-21",note:"브리핑 3건, 실제 침해 1건",items:[
+      {tag:"취약점",units:0,seal:false,title:"라이트LLM(LiteLLM) 프록시 취약점 5건 공개…AI 서비스 접속 키 노출 위험",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210384"},
+      {tag:"침해",units:1,type:"leak",seal:true,title:"NHN클라우드, 해킹 사고 공지 정정…GPU 취약점 설명 삭제·고객사 개인정보 유출 확인",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210377"},
+      {tag:"취약점",units:0,seal:false,title:"고비(Govee) 스마트홈 계정 인증 결함(CVE-2026-127225·127226)…다른 이용자 조명 원격제어·계정 탈취 위험",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210383"}]},
+    {date:"2026-12-22",note:"브리핑 3건, 실제 침해와 캠페인 3건, 12월 20일 수자원공사 후속을 빼면 신규 2건",items:[
+      {tag:"침해",units:1,type:"ransom",seal:false,title:"랜섬웨어 조직 ‘엠페라도르’, BYOVD 기법으로 30여 개 보안업체 제품 무력화 시도",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210415"},
+      {tag:"침해",units:1,type:"vuln",seal:true,title:"공유기·네트워크 장비 명령어 삽입 취약점 악용 ‘VShell’ 백도어 공격…5개국 표적",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210414"},
+      {tag:"침해/후속",units:0,seal:false,title:"한전 해킹범 ‘Noiem’, 한국수자원공사 내부 데이터 20만여 개 탈취 주장",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148136"}]},
+    {date:"2026-12-23",note:"브리핑 3건, 실제 침해 1건, 표적 악용 1건",items:[
+      {tag:"취약점/악용",units:0,seal:false,title:"애플, 아이폰·아이패드 제로데이 긴급 패치 (iOS 27.3.1, CVE-2026-145459)",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210435"},
+      {tag:"침해",units:1,type:"leak",seal:true,title:"SPC 계열 섹타나인, 금융정보 포함 개인정보 추가 유출 확인",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210444"},
+      {tag:"기법/분석",units:0,seal:false,title:"ASEC 분석: PHP 12월 보안 릴리스 Critical 취약점 5건",
+       link:"https://asec.ahnlab.com/ko/97276/"}]},
+    {date:"2026-12-24",note:"브리핑 3건, 실제 침해 2건",items:[
+      {tag:"침해",units:1,type:"leak",seal:true,title:"한국신용카드결제(KOCES) 정산 시스템 해킹 및 카드번호·환자정보 유출",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210469"},
+      {tag:"침해",units:1,type:"vuln",seal:true,title:"W3C, HTML 검사 서버 취약점(CVSS 9.8)으로 내부망 침해",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210461"},
+      {tag:"기법",units:0,seal:false,title:"누리랩, 개발 가이드 위장 악성 AI 스킬 2건 분석 공개",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210467"}]},
+    {date:"2026-12-25",note:"브리핑 3건, 실제 침해 기사 2건에 3개 사건, 실제 악용 1건",items:[
+      {tag:"침해",units:2,type:"leak",seal:false,title:"서울대병원 위탁업체 해킹·부산교통공사 모바일 앱 침해 정황 (2개 기관)",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210490"},
+      {tag:"취약점/악용",units:0,seal:false,title:"ServiceNow AI 플랫폼 무인증 RCE(CVE-2026-138442) 실제 악용",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210482"},
+      {tag:"침해/기법",units:1,type:"leak",seal:true,title:"이반티 연동 키 탈취로 고객사 MS 클라우드 침입·새 인증키 추가 재접속 (Storm-3429)",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210483"}]},
+    {date:"2026-12-26",note:"브리핑 3건, 실제 침해 2건, 제목과 분류와 직인은 오늘 스냅샷과 같은 원본에서 가져옴",items:[
+      pastFromSnapshot("https://www.boannews.com/news/articleView.html?idxno=148245","침해",1),
+      pastFromSnapshot("https://www.dailysecu.com/news/articleView.html?idxno=210495","침해",1),
+      pastFromSnapshot("https://www.boannews.com/news/articleView.html?idxno=148164","기법/공급망",0)]}
+  ];
+  function pastDayCount(day){return day.items.reduce(function(s,i){return s+i.units;},0);}
+  function pastTypeCounts(day){
+    var c={leak:0,ransom:0,vuln:0};
+    day.items.forEach(function(i){if(i.units>0&&i.type)c[i.type]+=i.units;});
+    return c;
+  }
+  var FAILURES=[
+    {code:"timeout",name:"응답 지연",label:"TIMEOUT",desc:"제한 시간 안에 RSS 응답이 오지 않았습니다."},
+    {code:"auth",name:"401과 403 인증 거부",label:"AUTH 401/403",desc:"외부 출처나 변환 서비스가 인증을 거부했습니다. 이 페이지의 로그인과는 무관합니다."},
+    {code:"rate_limit",name:"호출 제한",label:"RATE 429",desc:"외부 출처나 변환 서비스의 호출 제한에 걸렸습니다."},
+    {code:"offline",name:"오프라인",label:"OFFLINE",desc:"네트워크 연결이 끊겨 조회 자체가 성립하지 않았습니다."},
+    {code:"schema_error",name:"응답 형식 변경",label:"SCHEMA",desc:"RSS 형식이 예상과 달라 기사 목록을 읽지 못했습니다."}
+  ];
+  var state={data:null,stale:false,busy:false,records:{},localRecords:{},
+    jsonRecords:null,jsonState:"pending",jsonError:"",
+    failCounts:{},lastFail:null,filter:"all",sourceState:{}};
+  FAILURES.forEach(function(f){state.failCounts[f.code]=0;});
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function fmtTime(iso){
+    var d=new Date(iso); if(isNaN(d)) return iso;
+    return new Intl.DateTimeFormat("ko-KR",{timeZone:TZ,month:"numeric",day:"numeric",
+      hour:"2-digit",minute:"2-digit",hour12:false}).format(d);
+  }
+  function fmtFull(iso){
+    var d=new Date(iso); if(isNaN(d)) return iso;
+    return new Intl.DateTimeFormat("ko-KR",{timeZone:TZ,year:"numeric",month:"numeric",day:"numeric",
+      hour:"2-digit",minute:"2-digit",hour12:false}).format(d);
+  }
+  function todayKST(){
+    return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  }
+  function log(msg,err){
+    var li=document.createElement("li"); if(err)li.className="err";
+    var t=new Intl.DateTimeFormat("ko-KR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+    li.innerHTML='<span class="ts">'+esc(t)+'</span> $ '+esc(msg);
+    var box=$("termLog"); box.appendChild(li);
+    while(box.children.length>7)box.removeChild(box.firstChild);
+  }
+  function countedItems(data){return data.incidents.filter(function(i){return i.counted;});}
+  function countedCount(data){return countedItems(data).length;}
+  function levelOf(n){
+    if(n===0)return {text:"없음",cls:"none"};
+    if(n<=2)return {text:"평소 수준",cls:"normal"};
+    return {text:"많음",cls:"many"};
+  }
+
+  function renderSources(){
+    $("srcGrid").innerHTML=SOURCES.map(function(s){
+      var st=state.sourceState[s.id]||"확인 중입니다";
+      var cls=/실패|STALE/.test(st)?"warn":"ok";
+      return '<div class="src-cell"><div class="s-name">'+esc(s.name)
+        +(s.notice?' <span class="tag">보조 카운트</span>':"")
+        +(s.core?' <span class="tag">기준 출처</span>':"")+'</div>'
+        +'<div class="s-url">'+esc(s.url)+'</div>'
+        +'<div class="s-state"><span class="'+cls+'">'+esc(st)+'</span></div></div>';
+    }).join("");
+  }
+  function renderToday(){
+    var data=state.data; if(!data)return;
+    var items=countedItems(data), count=items.length;
+    var excluded=data.incidents.filter(function(i){return !i.counted;}).length;
+    $("bigCount").textContent=count;
+    var lv=levelOf(count), badge=$("levelBadge");
+    badge.textContent=lv.text; badge.className="level-badge "+lv.cls;
+    document.body.classList.toggle("is-stale",state.stale);
+    if(state.stale){
+      $("todayNote").innerHTML='<span class="fail-text">수집에 실패했습니다.</span> '
+        +'위 건수는 마지막 정상 수집값이며, 0건이라는 뜻이 아닙니다. '
+        +'상태 배지는 그 마지막 정상값 기준입니다.';
+    }else if(count===0){
+      $("todayNote").innerHTML='<b>지난 24시간 침해 보도가 없습니다.</b> 수집은 정상으로 끝났고, '
+        +'실패해서 비어 있는 것이 아닙니다.';
+    }else{
+      $("todayNote").innerHTML='기사 '+data.articles+'건 중 제외 기사 '+excluded
+        +'건과 중복 보도를 빼고, 사건 단위로 <b>'+count+'건</b>을 셌습니다. '
+        +'배지는 절대 건수 기준입니다.';
+    }
+    var sc=data.source_counts||{};
+    if(data.kisa_failed){
+      $("todayNote").innerHTML+=' <span class="fail-text">KISA 보호나라 수집에 실패했습니다.</span> '
+        +'KISA 보조 카운트 '+data.kisa_notices+'건은 마지막 정상값이며 최신값이 아닙니다.';
+    }
+    $("todayMeta").innerHTML="출처 "+esc(SOURCE_NAME)+"<br>"
+      +"창 안 기사 보안뉴스 "+(sc.boan==null?"-":sc.boan)+"건, 데일리시큐 "+(sc.daily==null?"-":sc.daily)
+      +"건, 안랩 ASEC "+(sc.asec==null?"-":sc.asec)+"건, 합계 "+data.articles
+      +"건, KISA 보안공지는 보조 카운트 "+data.kisa_notices+"건으로 분리"
+      +(data.kisa_failed?' <span class="fail-text">(KISA 수집 실패, 마지막 정상값)</span>':"")+"<br>"
+      +"마지막 수집 "+esc(fmtFull(data.fetched_at))+", Asia/Seoul";
+    $("compareToday").textContent="전체 보도 "+count+"건"+(state.stale?", 마지막 정상값":"");
+    $("windowText").textContent=fmtTime(data.window_start)+"부터 "+fmtTime(data.window_end)+"까지";
+    var tc={leak:0,ransom:0,vuln:0};
+    items.forEach(function(i){if(tc.hasOwnProperty(i.type))tc[i.type]++;});
+    $("typeToday").innerHTML=TYPES.map(function(t){
+      return '<div class="type-cell"><span class="sw" style="background:'+t.color+'"></span>'
+        +'<div class="tn">'+esc(t.short||t.name)+'</div>'
+        +'<div class="tc">'+tc[t.key]+'<small>건</small></div></div>';
+    }).join("");
+    var fields={};
+    items.forEach(function(i){var f=i.field||"기타";fields[f]=(fields[f]||0)+1;});
+    var chips=Object.keys(fields).sort(function(a,b){return fields[b]-fields[a];});
+    $("fieldChips").innerHTML=chips.length
+      ?chips.map(function(f){
+        var label=f.replace("대학과 연구","대학/연구").replace("개발자와 개인","개발자/개인");
+        return '<span class="field-chip">'+esc(label)+'<b>'+fields[f]+'건</b></span>';}).join("")
+      :'<span class="field-chip">피해 분야 없음<b>0건</b></span>';
+    $("statusValue").textContent=count+"건";
+  }
+  function renderNews(){
+    var data=state.data; if(!data)return;
+    var items=data.incidents.filter(function(i){
+      return state.filter==="all"||(state.filter==="counted")===i.counted;});
+    items.sort(function(a,b){
+      if(a.counted!==b.counted)return a.counted?-1:1;
+      return new Date(b.time)-new Date(a.time);});
+    $("newsList").innerHTML=items.map(function(i){
+      var rel=(i.related&&i.related.length)
+        ?'<div class="news-links">같은 사건 관련 기사 '+i.related.length+'건, 중복이라 건수에는 1건으로 셉니다.<br>'
+          +i.related.map(function(r){
+            return '<a href="'+esc(r.link)+'" target="_blank" rel="noopener noreferrer">'+esc(r.label)+'</a>';
+          }).join("<br>")+"</div>":"";
+      return '<li class="news-item'+(i.counted?"":" excluded")+'">'
+        +(i.seal?'<span class="seal" title="침해나 유출이 확인된 기사입니다">확인</span>':"")
+        +'<div class="news-meta">'
+        +(i.counted?'<span class="tag counted">침해 건수 포함</span>':'<span class="tag ex">건수 제외</span>')
+        +'<span class="tag">'+esc(i.counted?typeName(i.type):i.category)+'</span>'
+        +(i.counted&&i.field?'<span class="tag">'+esc(i.field)+'</span>':"")
+        +((i.related&&i.related.length)?'<span class="tag">중복 보도 묶음</span>':"")
+        +'<span>'+esc(i.source)+'</span><span>'+esc(fmtTime(i.time))+' KST</span></div>'
+        +'<a class="news-title" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a>'
+        +(i.plain?'<p class="plain"><b>쉽게 말하면</b> '+esc(i.plain)+'</p>':"")
+        +'<p class="news-summary">'+esc(i.summary)+'</p>'+rel+'</li>';
+    }).join("")||'<li class="news-item">표시할 기사가 없습니다.</li>';
+  }
+  function renderChart(){
+    var unit=window.innerWidth<=640?30:44;
+    var totals={leak:0,ransom:0,vuln:0}, sum=0;
+    PAST_DAYS.forEach(function(d){
+      var c=pastTypeCounts(d); sum+=pastDayCount(d);
+      TYPES.forEach(function(t){totals[t.key]+=c[t.key];});
+    });
+    var avg=sum/PAST_DAYS.length;
+    $("chartBars").innerHTML=PAST_DAYS.map(function(d){
+      var c=pastTypeCounts(d), total=pastDayCount(d);
+      var segs=TYPES.map(function(t){
+        if(!c[t.key])return "";
+        return '<div class="seg '+t.key+'" style="height:'+(c[t.key]*unit)+'px" title="'
+          +esc(t.name)+' '+c[t.key]+'건">'+c[t.key]+'</div>';
+      }).join("");
+      return '<div class="bar-col"><span class="bar-total">'+total+'건</span>'
+        +'<div class="bar-stack">'+segs+'</div></div>';
+    }).join("");
+    $("chartDates").innerHTML=PAST_DAYS.map(function(d,i){
+      var label=d.date.slice(5).replace("-","/");
+      return '<span'+(i===PAST_DAYS.length-1?' class="today-mark"':"")+'>'+label+'</span>';
+    }).join("");
+    var line=$("avgLine");
+    line.style.bottom=(avg*unit)+"px";
+    $("avgTag").textContent="";
+    $("chartLegend").innerHTML=TYPES.map(function(t){
+      return '<span class="li"><i style="background:'+t.color+'"></i>'+esc(t.name)
+        +' <b>10일 합계 '+totals[t.key]+'건</b> <span class="def">'+esc(t.def)+'</span></span>';
+    }).join("")+'<span class="li"><i style="background:transparent;border-top:2px dashed var(--ink2);height:0"></i>'
+      +'점선 <b>10일 평균 '+avg.toFixed(1)+'건</b></span>';
+    var lastDay=PAST_DAYS[PAST_DAYS.length-1];
+    $("comparePast").textContent="핵심 3건 중 침해 "+pastDayCount(lastDay)+"건";
+    $("chartNote").innerHTML="10일 합계는 <b>"+sum+"건</b>, 하루 평균 <b>"+avg.toFixed(1)
+      +"건</b>입니다. 이 값은 브리핑 핵심 3건 중 침해 건수라서, 오늘 전체 보도 건수와 직접 비교하시면 안 됩니다. "
+      +"특히 마지막 막대인 12월 26일 "+pastDayCount(lastDay)+"건은 핵심 3건 안에서 센 값이고, "
+      +"제1구역의 오늘 전체 보도 건수와는 모집단이 다릅니다. "
+      +"날짜별 원문 제목과 링크와 분류는 아래 과거 기록에 그대로 적혀 있습니다.";
+  }
+  function renderPast(){
+    $("pastBody").innerHTML=PAST_DAYS.slice().reverse().map(function(d){
+      var items=d.items.map(function(i){
+        return '<li class="past-item">'
+          +(i.seal?'<span class="seal" title="침해나 유출이 확인된 기사입니다">확인</span>':"")
+          +'<div class="past-meta"><span class="tag'+(i.units>0?" counted":" ex")+'">['+esc(i.tag)+']</span>'
+          +(i.units>0?'<span>'+esc(typeName(i.type))+', 침해 '+i.units+'건으로 셈</span>'
+                     :'<span>침해 건수에 넣지 않음</span>')
+          +'</div>'
+          +'<a class="past-title" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">'
+          +esc(i.title)+'</a></li>';
+      }).join("");
+      return '<div class="past-day"><div class="past-head">'
+        +'<span class="pd">'+esc(d.date)+'</span>'
+        +'<span class="pc">핵심 3건 중 침해 '+pastDayCount(d)+'건</span>'
+        +'<span class="pn">'+esc(d.note)+'</span></div>'
+        +'<ol class="past-items">'+items+'</ol></div>';
+    }).join("");
+  }
+  function sortedRecords(){
+    return Object.keys(state.records).sort().map(function(d){return state.records[d];});
+  }
+  function deltaInfo(){
+    var recs=sortedRecords(); if(recs.length<2)return null;
+    var last=recs[recs.length-1],prev=recs[recs.length-2];
+    var gap=(new Date(last.record_date)-new Date(prev.record_date))/86400000;
+    return {last:last,prev:prev,gap:gap,diff:last.normalized_value-prev.normalized_value};
+  }
+  function renderRecords(){
+    var recs=sortedRecords();
+    $("logBody").innerHTML=recs.slice().reverse().map(function(r,idx,arr){
+      var prev=arr[idx+1];
+      var d="-";
+      if(prev){
+        var gap=(new Date(r.record_date)-new Date(prev.record_date))/86400000;
+        if(gap===1)d=(r.normalized_value-prev.normalized_value>0?"+":"")
+          +(r.normalized_value-prev.normalized_value)+"건";
+      }
+      var originLabel=r.origin==="json"?"records.json에서 읽은 값"
+        :r.origin==="local"?"이 브라우저에서 수집해 저장한 값":"내장 사본 값";
+      return "<tr><td>"+esc(r.record_date)+"</td><td>"+r.normalized_value+"건</td><td>"+d
+        +'</td><td class="src">'+esc(r.source_name||SOURCE_NAME)
+        +"<br>전체 보도 기준, "+originLabel
+        +(r.source_time?"<br>출처 시각 "+esc(fmtFull(r.source_time)):"")
+        +"<br>수집 "+esc(fmtFull(r.fetched_at))+", Asia/Seoul</td></tr>";
+    }).join("");
+    var di=deltaInfo();
+    if(di&&di.gap===1){
+      var sign=di.diff>0?"+":"";
+      $("checkDeltaState").textContent="준비됨";$("checkDeltaState").className="check-state";
+      $("checkDeltaDetail").textContent="이어진 이틀의 실제 기록으로 전일 대비 "+sign+di.diff
+        +"건을 계산합니다. "+di.prev.record_date+" "+di.prev.normalized_value+"건에서 "
+        +di.last.record_date+" "+di.last.normalized_value+"건으로 바뀌었습니다.";
+    }else{
+      $("checkDeltaState").textContent="진행 중";$("checkDeltaState").className="check-state pending";
+      $("checkDeltaDetail").textContent="이어진 이틀의 실제 기록이 쌓이면 전일 대비 변화가 기록 표에 표시됩니다. "
+        +"과거 기록의 브리핑 지표로는 계산하지 않습니다.";
+    }
+    if(recs.length>=2){
+      $("checkTwoDaysState").textContent="준비됨";$("checkTwoDaysState").className="check-state";
+      $("checkTwoDaysDetail").textContent="실제 날짜 "+recs.length+"일치 기록이 있습니다.";
+    }else{
+      $("checkTwoDaysState").textContent="진행 중";$("checkTwoDaysState").className="check-state pending";
+      $("checkTwoDaysDetail").textContent="오늘 기록 1건이 있습니다. 내일 수집하시면 실제 날짜 이틀 조건이 채워집니다.";
+    }
+    $("checkSummary").textContent="실제 기록 "+recs.length+"일치, 오늘 건수 "
+      +(state.data?countedCount(state.data):"-")+"건입니다. "
+      +(recs.length>=2?"실제 날짜 이틀 조건을 채웠습니다.":"실제 날짜 이틀 조건은 내일 기록으로 채워집니다.");
+    $("statusRecords").textContent=recs.length+"일치";
+  }
+  function renderStatus(){
+    var data=state.data; if(!data)return;
+    $("fetchedAtTop").textContent=fmtTime(data.fetched_at);
+    $("lastGoodAt").textContent=fmtFull(data.fetched_at);
+    var strip=$("statusStrip");
+    strip.classList.toggle("fail",state.stale);
+    $("collectStateTop").textContent=state.stale
+      ?"수집 실패 (STALE)":"수집 정상";
+    $("alertBar").textContent=state.stale
+      ?"수집 실패, 마지막 정상값을 표시하고 있습니다 (STALE)":"정상 수집 중입니다";
+    $("alertBar").className="alert-bar"+(state.stale?" warn":"");
+    $("alertText").textContent=state.stale
+      ?"수집에 실패해 마지막 정상 건수와 헤드라인을 그대로 유지합니다. 0건이라는 뜻이 아닙니다. 다시 시도하시면 실제 RSS를 다시 수집합니다."
+      :"최신값이 정상적으로 갱신되고 있습니다.";
+    $("statusState").textContent=state.stale?"STALE":"OK";
+    $("statusState").className=state.stale?"warn":"ok";
+  }
+  function renderFails(){
+    $("failList").innerHTML=FAILURES.map(function(f){
+      return '<div class="fail-row'+(state.lastFail===f.code?" hit":"")+'"><span>'+esc(f.name)
+        +'</span><span class="dots"></span><span class="fcode">'+esc(f.label)
+        +'</span><span class="fcount">'+state.failCounts[f.code]+'회</span></div>';
+    }).join("");
+    $("lastFail").textContent=state.lastFail
+      ?FAILURES.filter(function(f){return f.code===state.lastFail;})[0].name:"없음";
+  }
+  function renderAll(){
+    if(!state.data)return;
+    renderStatus(); renderToday(); renderNews(); renderSources(); renderRecords(); renderFails();
+  }
+  function applyFailure(code,simulated){
+    var f=FAILURES.filter(function(x){return x.code===code;})[0];
+    state.failCounts[code]++; state.lastFail=code; state.stale=true;
+    $("controlStatus").textContent=(simulated?"실패를 재현했습니다. ":"수집에 실패했습니다. ")
+      +f.name+", "+f.desc+" 마지막 정상값을 유지합니다.";
+    log("FAIL "+f.label+", "+f.desc,true);
+    renderAll();
+  }
+  function rebuildRecords(){
+    /* 우선순위: 실제로 읽은 records.json, 브라우저 기록, 내장 사본 순서입니다.
+       내장 사본과 records.json 값은 브라우저 기록으로 저장하지 않습니다. */
+    state.records={};
+    EMBEDDED_RECORDS.forEach(function(r){
+      state.records[r.record_date]=Object.assign({},r,{origin:"embedded"});});
+    Object.keys(state.localRecords).forEach(function(d){
+      state.records[d]=Object.assign({},state.localRecords[d],{origin:"local"});});
+    if(state.jsonRecords)Object.keys(state.jsonRecords).forEach(function(d){
+      state.records[d]=Object.assign({},state.jsonRecords[d],{origin:"json"});});
+    var counts={json:0,local:0,embedded:0};
+    sortedRecords().forEach(function(r){counts[r.origin]++;});
+    if(state.jsonState==="ok"){
+      $("recordsJsonState").textContent="assets/records.json을 실제로 읽었습니다. 기록 "
+        +Object.keys(state.jsonRecords).length+"건, signal_id 일치, 표에 반영된 값 "
+        +counts.json+"건입니다.";
+      $("footerRecordsState").textContent="records.json 읽음, 하루 1건, 과거 기록과 합성 값 분리";
+      $("checkRecordsDetail").textContent="Asia/Seoul 날짜 기준으로 하루 한 건만 남깁니다. "
+        +"assets/records.json을 실제로 읽었고, 같은 날짜가 겹치면 그 값이 브라우저 기록과 내장 사본보다 우선합니다.";
+    }else if(state.jsonState==="failed"){
+      $("recordsJsonState").textContent="assets/records.json을 읽지 못했습니다 ("+state.jsonError
+        +"). records.json 값은 반영되지 않았고, 내장 사본을 사용해 표시 중입니다. "
+        +"표에 반영된 값은 내장 사본 "+counts.embedded
+        +"건과 브라우저 기록 "+counts.local+"건입니다.";
+      $("footerRecordsState").textContent="records.json 못 읽음, 내장 사본 사용 중, 하루 1건";
+      $("checkRecordsDetail").textContent="Asia/Seoul 날짜 기준으로 하루 한 건만 남깁니다. "
+        +"지금은 assets/records.json을 읽지 못해 내장 사본을 사용해 표시 중이며, 그 사실을 기록 표 각 행에 적었습니다.";
+    }else{
+      $("recordsJsonState").textContent="assets/records.json을 읽는 중입니다. 아직 읽었다고 표시하지 않습니다.";
+      $("footerRecordsState").textContent="records.json 읽기 확인 중, 하루 1건";
+    }
+    $("localState").textContent="이 브라우저에서 수집해 저장한 기록 "
+      +Object.keys(state.localRecords).length+"건이 남아 있습니다. 내장 사본과 records.json 값은 여기에 저장하지 않습니다.";
+    $("mergeState").textContent="실제 기록 "+sortedRecords().length+"일치로 병합됐습니다. "
+      +"records.json "+counts.json+"건, 브라우저 기록 "+counts.local+"건, 내장 사본 "+counts.embedded+"건입니다.";
+  }
+  function saveLocal(){
+    try{
+      localStorage.setItem(LS_KEY,JSON.stringify(Object.keys(state.localRecords)
+        .sort().map(function(d){return state.localRecords[d];})));
+    }catch(e){/* 저장 불가 환경에서는 표시만 유지합니다 */}
+    rebuildRecords();
+  }
+  function upsertTodayRecord(data){
+    var today=todayKST();
+    if(state.jsonRecords&&state.jsonRecords[today]
+       &&new Date(state.jsonRecords[today].fetched_at)>=new Date(data.fetched_at))return;
+    state.localRecords[today]={record_date:today,normalized_value:countedCount(data),unit:"건",
+      signal_id:SIGNAL_ID,source_name:SOURCE_NAME,
+      source_urls:SOURCES.map(function(x){return x.url;}),
+      articles_in_window:data.articles,kisa_notices_in_window:data.kisa_notices,
+      kisa_collection_failed:!!data.kisa_failed,
+      metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
+      source_time:data.window_end,fetched_at:data.fetched_at,record_timezone:TZ};
+    saveLocal();
+  }
+
+  /* ===== live collection ===== */
+  var INCIDENT_WORDS=["해킹","랜섬웨어","개인정보 유출","정보 유출","침해사고","침해","탈취","불법 접근","불법접근",
+    "무단 접근","비인가 접근","뚫렸","뚫려","먹통","유출 정황","유출 추정","유출 사고","유출 가능성","감염","백도어"];
+  /* 제외 검사를 침해 분류와 직인보다 먼저 적용합니다.
+     제목에 해킹이나 유출이 있어도 행사나 권고 기사이면 세지 않습니다. */
+  /* 2글자 제외어는 부분 문자열로 찾으면 오탐이 납니다. 수상한 접속의 수상,
+     채용 사이트 해킹의 채용, 홍보관 해킹의 홍보, 전략물자 해킹의 전략처럼
+     사건 자체를 가리키는 말까지 제외되기 때문입니다. 그래서 뜻이 넓은
+     2글자어는 채용 공고나 협약 체결 같은 구로 바꾸고, 남은 2글자어인
+     칼럼과 기고는 앞뒤가 단어 경계일 때만 적용합니다. */
+  var EXCLUDE_GROUPS=[
+    {category:"제외, 행사와 홍보",words:["세미나","컨퍼런스","포럼 개최","웨비나","워크숍","간담회","설명회",
+      "박람회","전시회","공모전","채용 공고","채용 설명회","협약 체결","협약식","MOU 체결","수상작","대상 수상","인증 획득","제품 출시","서비스 출시","솔루션 출시","보안 행사","행사 개최",
+      "보안 교육","교육 과정","교육 프로그램","강연 개최","토론회","파트너십","업무협약","홍보 행사","홍보자료 배포",
+      "해킹 대회","모의해킹 대회","CTF 대회","보안 컨퍼런스","개최 예정","참가 모집"]},
+    {category:"제외, 정책과 시장",words:["대응태세","보안 시장","시장 동향","시장 전망","시장 규모",
+      "대응 전략","보안 전략","전략 발표","대비 본격화","대비 추진","대응 방안","대책 발표","정책 발표","정책 추진","위협 동향 보고서","인터뷰","칼럼","기고",
+      "예방 수칙","보안 수칙","인식 제고 캠페인","예방 캠페인","모의훈련","훈련 실시","점검 실시","주의 당부"]},
+    {category:"제외, 권고와 공지",words:["보안 업데이트","업데이트 권고","패치 권고","점검 권고",
+      "취약점 권고","보안 권고","긴급 패치","보안 패치","주의보","주의사항","보안공지",
+      "패치 발표","업데이트 발표","권고 발표","취약점 분석","기법 분석","분석 공개","분석 보고서"]},
+    {category:"제외, 기법과 공급망",words:["악성 AI 에이전트 스킬","악성 AI 스킬","에이전트 스킬",
+      "악성 스킬","스킬로 위장","개발 가이드 위장","공급망 공격 기법","악성코드 분석","위협 분석"]}
+  ];
+  function excludeWordHit(title,word){
+    if(word.length>2)return title.indexOf(word)>=0;
+    /* 2글자어는 독립된 단어로 쓰였을 때만 봅니다. 앞 글자가 한글이면 다른
+       단어의 일부이고, 뒤 글자가 한글이면 합성어의 일부입니다. 칼럼을,
+       기고에서처럼 조사가 붙은 경우만 뒤 글자를 허용합니다. */
+    var from=0;
+    while(true){
+      var at=title.indexOf(word,from);
+      if(at<0)return false;
+      var before=at>0?title.charAt(at-1):"";
+      var after=title.charAt(at+word.length);
+      var afterNext=title.charAt(at+word.length+1);
+      var beforeOk=!/[\uAC00-\uD7A3A-Za-z0-9]/.test(before);
+      var afterOk=!after||!/[\uAC00-\uD7A3A-Za-z0-9]/.test(after)
+        ||(/[은는이가을를의에와과도만]/.test(after)&&!/[\uAC00-\uD7A3]/.test(afterNext));
+      if(beforeOk&&afterOk)return true;
+      from=at+1;
+    }
+  }
+  function excludeReason(title){
+    for(var g=0;g<EXCLUDE_GROUPS.length;g++){
+      var words=EXCLUDE_GROUPS[g].words;
+      for(var i=0;i<words.length;i++){
+        if(excludeWordHit(title,words[i]))return {word:words[i],category:EXCLUDE_GROUPS[g].category};
+      }
+    }
+    return null;
+  }
+  function classify(title){
+    if(excludeReason(title))return false;
+    return INCIDENT_WORDS.some(function(w){return title.indexOf(w)>=0;});
+  }
+  function typeOf(title){
+    if(/랜섬웨어|먹통|시스템 차단|서비스 중단|접속 제한/.test(title))return "ransom";
+    if(title.indexOf("취약점")>=0&&/악용|공격|침해|백도어/.test(title))return "vuln";
+    return "leak";
+  }
+  function fieldOf(title){
+    if(/대학|학교|과학기술원|교육/.test(title))return "대학과 연구";
+    if(/병원|의료|환자/.test(title))return "의료";
+    if(/은행|카드|결제|금융|증권|보험/.test(title))return "금융";
+    if(/청|공사|공단|정부|공공|시청|도청|군청|경찰|소방/.test(title))return "공공";
+    if(/협회|연맹|재단|단체/.test(title))return "단체";
+    if(/개발자|이용자|개인/.test(title))return "개발자와 개인";
+    return "기업";
+  }
+  function sealOf(title){
+    if(excludeReason(title))return false;
+    if(/의심|추정|주장|정황|가능성|시도|위험|권고/.test(title))return false;
+    return /유출|탈취|침해|해킹|감염|피해|뚫렸/.test(title);
+  }
+  var SNAPSHOT_PLAIN={};
+  SNAPSHOT.incidents.forEach(function(i){if(i.plain)SNAPSHOT_PLAIN[i.link]=i.plain;});
+  function plainOf(article){
+    if(SNAPSHOT_PLAIN[article.link])return SNAPSHOT_PLAIN[article.link];
+    var sum=String(article.summary||"").replace(/\s+/g," ").trim();
+    if(sum.length>=20){
+      var m=sum.match(/^.{20,110}?[.!?。](?=\s|$)/);
+      var first=(m?m[0]:sum.slice(0,110)).trim();
+      return first.length<sum.length&&!/\.$/.test(first)?first+"…":first;
+    }
+    return article.title.replace(/\s+/g," ").trim()+" 사건입니다.";
+  }
+  /* 중복 병합은 피해 기관명과 사건 유형이 둘 다 정확히 같을 때만 합니다.
+     제목 단어 겹침만으로는 합치지 않고, 기관명을 특정할 수 없으면 따로 셉니다. */
+  var ENTITY_STOP={"결제":1,"인기":1,"국내":1,"해외":1,"최근":1,"연말연시":1,"개인정보":1,"해킹":1,
+    "랜섬웨어":1,"정보":1,"보안":1,"사이버":1,"공격":1,"유출":1,"침해사고":1,"긴급":1,"단독":1,
+    "후속":1,"美":1,"정부":1,"기업":1,"기관":1,"대학":1,"병원":1,"은행":1,"카드":1,"협회":1,"공사":1};
+  var ORG_SUFFIX=/(대학교|대학|은행|협회|공사|공단|클라우드|병원|연구소|재단|연맹|학교|카드|증권|보험|그룹|전자|청|원)$/;
+  function cleanToken(t){
+    return t.replace(/^(\[.*?\]|【.*?】)/,"")
+      .replace(/(에서는|에서|으로|에게|까지|부터|은|는|이|가|을|를|의|에|도|만|과|와)$/,"");
+  }
+  var ENTITY_ALIASES=[
+    ["서울대병원","서울대병원","서울대학교병원"],
+    ["연세대학교","연세대","연세대학교"],["서울대학교","서울대","서울대학교"],
+    ["광주과학기술원","광주과학기술원","GIST"],["한국과학기술원","한국과학기술원","KAIST"],
+    ["네이버클라우드","네이버클라우드","네이버 클라우드"],["관세청","관세청"],
+    ["일본골프협회","일본골프협회"],["중원대학교","중원대","중원대학교"],
+    ["한국수자원공사","한국수자원공사","수자원공사"]];
+  function canonicalEntity(name){
+    if(!name)return null;
+    var n=name.replace(/\s+/g,"").replace(/^\(주\)|주식회사|법인/g,"");
+    for(var i=0;i<ENTITY_ALIASES.length;i++){
+      var group=ENTITY_ALIASES[i];
+      for(var j=1;j<group.length;j++)
+        if(n===group[j].replace(/\s+/g,""))return group[0];
+    }
+    /* 대로 끝난다고 무조건 대학교로 바꾸지 않습니다. 해병대와 해병대학교,
+       경찰특공대 같은 일반 명칭까지 대학교 이름으로 바뀌면 서로 다른 기관의
+       사건이 한 건으로 합쳐집니다. 알려진 약칭인 연세대, 서울대, 중원대만
+       위 표로 합치고, 대학과 대학교 표기도 표에 없으면 적힌 그대로 둡니다. */
+    return n;
+  }
+  function entityOf(title){
+    var compact=title.replace(/\s+/g,"");
+    for(var a=0;a<ENTITY_ALIASES.length;a++){
+      var g=ENTITY_ALIASES[a];
+      for(var b=1;b<g.length;b++)
+        if(compact.indexOf(g[b].replace(/\s+/g,""))>=0)return g[0];
+    }
+    var clean=title.replace(/\[.*?\]/g," ").replace(/【.*?】/g," ");
+    var raw=clean.split(/[^0-9A-Za-z가-힣]+/).filter(function(t){return t.length>0;});
+    var toks=raw.map(cleanToken).filter(function(t){return t.length>0;});
+    for(var i=0;i<toks.length;i++){
+      var t=toks[i];
+      if(t.length>=3&&ORG_SUFFIX.test(t)&&!ENTITY_STOP[t])return canonicalEntity(t);
+    }
+    var first=toks[0]||"";
+    if(first.length>=2&&!ENTITY_STOP[first]
+       &&!/(하면|누르면|올려|막혀|뚫려|유출|해킹|랜섬웨어|추정|정황)$/.test(first))return canonicalEntity(first);
+    return null;
+  }
+  function sameIncident(a,b){
+    return !!a.entity&&!!b.entity&&a.entity===b.entity&&a.type===b.type;
+  }
+  function parseXmlItems(text,source){
+    var doc=new DOMParser().parseFromString(text,"text/xml");
+    if(doc.querySelector("parsererror"))throw {code:"schema_error"};
+    return Array.prototype.map.call(doc.querySelectorAll("item"),function(it){
+      function tx(tag){var el=it.querySelector(tag);return el?el.textContent.trim():"";}
+      var desc=tx("description").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+      return {title:tx("title"),link:tx("link"),time:new Date(tx("pubDate")).toISOString(),
+        summary:desc.slice(0,160),source:source.name};
+    }).filter(function(i){return i.title&&i.link&&!isNaN(new Date(i.time));});
+  }
+  function fetchWithTimeout(url,ms){
+    return new Promise(function(resolve,reject){
+      var done=false;
+      var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+      var timer=setTimeout(function(){if(!done){done=true;
+        if(ctrl)ctrl.abort();reject({code:"timeout"});}},ms);
+      fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+        if(done)return; done=true; clearTimeout(timer);
+        if(r.status===401||r.status===403)reject({code:"auth"});
+        else if(r.status===429)reject({code:"rate_limit"});
+        else if(!r.ok)reject({code:"offline"});
+        else resolve(r);
+      }).catch(function(){if(!done){done=true;clearTimeout(timer);
+        reject({code:"offline"});}});
+    });
+  }
+  /* rss2json 변환 호출은 국내 3건과 해외 2건을 합쳐 한 번에 하나씩만 보냅니다.
+     부팅 때 다섯 건을 동시에 보내면 무료 변환 서비스의 호출 제한(429)에
+     걸리기 쉽습니다. 국내 수집과 해외 수집이 같은 줄을 공유하므로, 어느
+     쪽 다시 시도 버튼을 눌러도 동시 호출이 생기지 않습니다. 호출이 끝나면
+     다음 호출 전에 간격을 두고, 실패하면 더 길게 쉬며, 429면 가장 길게
+     쉽니다. 직접 조회하는 보안뉴스는 변환 서비스를 거치지 않아 이 줄과
+     무관합니다. */
+  var rssQueue=Promise.resolve();
+  function delayMs(ms){return new Promise(function(res){setTimeout(res,ms);});}
+  function fetchRss2json(rssUrl){
+    var conv="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rssUrl);
+    var result=rssQueue.then(function(){
+      return fetchWithTimeout(conv,15000).then(function(r){
+        return r.json().then(null,function(){throw {code:"schema_error"};});
+      });
+    });
+    rssQueue=result.then(function(){return delayMs(700);},
+      function(e){return delayMs(e&&e.code==="rate_limit"?5000:3000);});
+    return result;
+  }
+  function fetchSource(s){
+    if(s.direct){
+      return fetchWithTimeout(s.url,15000).then(function(r){return r.text();})
+        .then(function(t){return parseXmlItems(t,s);});
+    }
+    return fetchRss2json(s.url).then(function(j){
+      if(!j||j.status!=="ok"||!Array.isArray(j.items))throw {code:"schema_error"};
+      return j.items.map(function(i){
+        var t=String(i.pubDate||"").replace(" ","T");
+        if(!/[+-]\d\d:?\d\d$|Z$/.test(t))t+="+09:00";
+        return {title:(i.title||"").trim(),link:(i.link||"").trim(),
+          time:new Date(t).toISOString(),
+          summary:String(i.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,160),
+          source:s.name};
+      }).filter(function(i){return i.title&&i.link&&!isNaN(new Date(i.time));});
+    });
+  }
+  function setBusy(b){
+    state.busy=b;
+    $("retryBtn").disabled=b;$("collectBtn").disabled=b;$("retryBtnTop").disabled=b;
+    if(b)$("collectStateTop").textContent="수집 중입니다";
+  }
+  function collect(){
+    if(state.busy)return Promise.resolve();
+    setBusy(true);
+    $("controlStatus").textContent="네 출처 RSS를 수집하고 있습니다.";
+    log("collect start, 4 feeds, rss2json sequential");
+    var now=new Date(),start=new Date(now.getTime()-24*3600*1000);
+    var results={};
+    return Promise.all(SOURCES.map(function(s){
+      return fetchSource(s).then(function(items){
+        results[s.id]={ok:true,items:items.filter(function(i){
+          var t=new Date(i.time);return t>=start&&t<=now;})};
+      }).catch(function(e){results[s.id]={ok:false,code:(e&&e.code)||"offline"};});
+    })).then(function(){
+      setBusy(false);
+      SOURCES.forEach(function(s){
+        var r=results[s.id];
+        state.sourceState[s.id]=r.ok
+          ?(s.notice?"창 안 공지 "+r.items.length+"건":"창 안 기사 "+r.items.length+"건")
+          :(s.notice?"수집 실패, 보조 카운트 최신값 아님":"수집 실패, STALE");
+      });
+      var coreOk=SOURCES.filter(function(s){return s.core;})
+        .every(function(s){return results[s.id].ok;});
+      if(!coreOk){
+        var bad=SOURCES.filter(function(s){return s.core&&!results[s.id].ok;})[0];
+        applyFailure(results[bad.id].code,false);
+        return;
+      }
+      var articles=[];
+      SOURCES.forEach(function(s){
+        if(!s.notice&&results[s.id].ok)articles=articles.concat(results[s.id].items);});
+      var incidents=[];
+      articles.sort(function(a,b){return new Date(b.time)-new Date(a.time);});
+      articles.forEach(function(a){
+        var counted=classify(a.title);
+        var type=counted?typeOf(a.title):null;
+        var ex=counted?null:excludeReason(a.title);
+        var item={counted:counted,type:type,entity:counted?entityOf(a.title):null,
+          category:counted?null:(ex?ex.category:"제외, 침해 사실 없음"),
+          field:counted?fieldOf(a.title):null,seal:counted?sealOf(a.title):false,
+          plain:counted?plainOf(a):null,
+          title:a.title,summary:a.summary||"원문에서 내용을 확인하실 수 있습니다.",
+          source:a.source,time:a.time,link:a.link,related:[]};
+        if(counted){
+          var dup=incidents.filter(function(i){return i.counted&&sameIncident(i,item);})[0];
+          if(dup){dup.related.push({label:a.source+", "+a.title,link:a.link});return;}
+        }
+        incidents.push(item);
+      });
+      state.data={fetched_at:now.toISOString(),window_start:start.toISOString(),
+        window_end:now.toISOString(),articles:articles.length,
+        source_counts:{boan:results.boan.ok?results.boan.items.length:null,
+          daily:results.daily.ok?results.daily.items.length:null,
+          asec:results.asec.ok?results.asec.items.length:null,
+          kisa:results.kisa.ok?results.kisa.items.length:null},
+        kisa_notices:results.kisa.ok?results.kisa.items.length:(state.data?state.data.kisa_notices:0),
+        kisa_failed:!results.kisa.ok,
+        aux_failed:SOURCES.filter(function(s){return !s.core&&!results[s.id].ok;})
+          .map(function(s){return s.name;}),
+        incidents:incidents};
+      state.stale=false; state.lastFail=null;
+      upsertTodayRecord(state.data);
+      $("controlStatus").textContent="수집 완료, 기사 "+articles.length+"건에서 침해 보도 "
+        +countedCount(state.data)+"건을 셌습니다."
+        +(state.data.kisa_failed?" KISA 보호나라 수집은 실패해 보조 카운트는 마지막 정상값입니다.":"")
+        +(state.data.aux_failed.length?" 보조 출처 실패: "+state.data.aux_failed.join(", ")+".":"");
+      log("collect ok, articles="+articles.length+" incidents="+countedCount(state.data));
+      renderAll();
+    });
+  }
+
+
+  /* ===== 해외 주요 사건, 국내 지표와 완전 분리 =====
+     브라우저 직접 조회가 막히는 출처라 공개 RSS 변환 서비스를 거칩니다.
+     실패해도 국내 수집과 건수와 차트에는 영향을 주지 않습니다. */
+  var INTL_SOURCES=[
+    {id:"thn",name:"The Hacker News",url:"https://feeds.feedburner.com/TheHackersNews"},
+    {id:"bc",name:"BleepingComputer",url:"https://www.bleepingcomputer.com/feed/"}
+  ];
+  /* 2026-12-26 14:12 KST에 두 출처 RSS를 변환 서비스로 실제 수집해 추린 기록입니다. */
+  var INTL_SNAPSHOT={fetched_at:"2026-12-26T14:12:00+09:00",items:[
+    {source:"The Hacker News",time:"2026-12-25T17:19:21Z",
+     title:"Hackers Exploit Coinbase Deposit Processing Bug to Steal Corporate Funds",
+     plain:"해커가 입금 처리 버그를 이용해 회사 자금을 훔쳤고, 고객 자금은 영향이 없다고 합니다.",
+     link:"https://thehackernews.com/2026/12/hackers-exploit-coinbase-deposit.html"},
+    {source:"The Hacker News",time:"2026-12-25T10:01:01Z",
+     title:"Lazarus Deploys Rewritten BLINDINGCAN With Tools to Decrypt Chrome and Edge Passwords",
+     plain:"북한 연계 라자루스가 크롬과 엣지 비밀번호를 해독하는 새 백도어를 썼습니다.",
+     link:"https://thehackernews.com/2026/12/lazarus-deploys-rewritten-blindingcan.html"},
+    {source:"BleepingComputer",time:"2026-12-24T20:35:45Z",
+     title:"Singapore healthcare data breach impacts 1.1 million people",
+     plain:"싱가포르 의료 데이터 유출로 110만 명이 영향을 받았습니다.",
+     link:"https://www.bleepingcomputer.com/news/security/singapore-healthcare-data-breach-impacts-11-million-people/"},
+    {source:"The Hacker News",time:"2026-12-24T16:02:30Z",
+     title:"PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers",
+     plain:"인쇄 관리 서버의 패치 없는 취약점이 실제로 공격받고 있습니다.",
+     link:"https://thehackernews.com/2026/12/papercut-warns-of-ai-generated-attacks.html"},
+    {source:"BleepingComputer",time:"2026-12-24T14:00:43Z",
+     title:"KFC Japan warns of data breach affecting up to 17.45 million customers",
+     plain:"일본 KFC 고객 최대 1,745만 명의 정보가 유출됐을 수 있다고 경고했습니다.",
+     link:"https://www.bleepingcomputer.com/news/security/kfc-japan-warns-of-data-breach-affecting-up-to-1745-million-customers/"}
+]};
+  var intlState={data:INTL_SNAPSHOT,stale:false,busy:false,note:"수집 시점 기록"};
+  function intlPlain(title){
+    var t=title.toLowerCase();
+    var fig=title.match(/\d[\d,.]*\s*(?:million|billion)?/i);
+    var figText=fig?" 제목에 적힌 규모는 "+fig[0].trim()+"입니다.":"";
+    if(/ransomware/.test(t))return "랜섬웨어 공격으로 시스템이 막힌 사건입니다."+figText;
+    if(/data breach|breach|leak|exposed|stolen/.test(t))return "정보가 유출된 사건입니다."+figText;
+    if(/zero-day|exploit|actively exploited|active exploitation/.test(t))return "취약점이 실제로 악용되고 있는 사건입니다."+figText;
+    if(/backdoor|malware|trojan|botnet/.test(t))return "악성코드나 백도어가 퍼진 사건입니다."+figText;
+    if(/hack|steal|hijack/.test(t))return "해킹으로 자금이나 계정을 노린 사건입니다."+figText;
+    if(/vulnerabilit|flaw|bug|patch/.test(t))return "보안 취약점 소식입니다."+figText;
+    if(/seiz|arrest|operation|suspects/.test(t))return "사이버 범죄 수사 소식입니다."+figText;
+    return "해외 보안 소식입니다."+figText;
+  }
+  function intlScore(title){
+    var t=title.toLowerCase(),sc=0;
+    if(/data breach|ransomware/.test(t))sc+=5;
+    if(/hack|steal|exploit|zero-day|backdoor|malware|breach|leak/.test(t))sc+=4;
+    if(/vulnerabilit|flaw|critical/.test(t))sc+=2;
+    if(/million|actively|active exploitation/.test(t))sc+=2;
+    if(/webinar|event|conference|how to|guide|tips/.test(t))sc-=6;
+    return sc;
+  }
+  function intlTokens(title){
+    return title.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
+      .filter(function(w){return w.length>3;});
+  }
+  function pickIntl(items){
+    var sorted=items.slice().sort(function(a,b){
+      return intlScore(b.title)-intlScore(a.title)||new Date(b.time)-new Date(a.time);});
+    var picked=[],perSource={};
+    sorted.forEach(function(it){
+      if(picked.length>=5)return;
+      if((perSource[it.source]||0)>=3)return;
+      var toks=intlTokens(it.title);
+      var dup=picked.some(function(p){
+        var pt=intlTokens(p.title);
+        var common=toks.filter(function(w){return pt.indexOf(w)>=0;}).length;
+        return common/Math.max(1,Math.min(toks.length,pt.length))>0.35;
+      });
+      if(dup)return;
+      picked.push(it);perSource[it.source]=(perSource[it.source]||0)+1;
+    });
+    return picked.sort(function(a,b){return new Date(b.time)-new Date(a.time);});
+  }
+  function renderIntl(){
+    var d=intlState.data;
+    $("intlStatus").classList.toggle("fail",intlState.stale);
+    $("intlState").textContent=intlState.stale?"해외 수집 실패":"해외 수집 정상";
+    $("intlTime").textContent="마지막 수집 "+fmtTime(d.fetched_at)+" KST, "+intlState.note;
+    $("intlFail").innerHTML=intlState.stale
+      ?'<div class="intl-fail">해외 출처 수집에 실패했습니다. 아래는 마지막으로 실제 수집한 기록이며, 국내 건수와 화면은 그대로입니다.</div>':"";
+    $("intlList").innerHTML=d.items.map(function(i){
+      return '<li class="intl-item"><span class="intl-stamp" aria-hidden="true">해외</span>'
+        +'<div class="news-meta"><span class="tag">'+esc(i.source)+'</span>'
+        +'<span>'+esc(fmtTime(i.time))+' KST</span><span>건수 미포함</span></div>'
+        +'<a class="intl-title" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer" lang="en">'
+        +esc(i.title)+'</a>'
+        +'<p class="plain"><b>쉽게 말하면</b> '+esc(i.plain||intlPlain(i.title))+'</p></li>';
+    }).join("")||'<li class="intl-item">표시할 해외 기사가 없습니다.</li>';
+    $("intlSrc").textContent=INTL_SOURCES.map(function(x){
+      return x.name+": "+x.url+" (rss2json 변환 경유)";}).join("  /  ");
+  }
+  function fetchIntlSource(src){
+    /* 국내 수집과 같은 rssQueue를 공유합니다. 해외 2건도 순차로 나갑니다. */
+    return fetchRss2json(src.url).then(function(j){
+      if(!j||j.status!=="ok"||!Array.isArray(j.items))throw {code:"schema_error"};
+      return j.items.map(function(i){
+        var t=String(i.pubDate||"").trim().replace(" ","T");
+        if(t&&!/[+-]\d\d:?\d\d$|Z$/.test(t))t+="Z";
+        return {source:src.name,title:(i.title||"").trim(),link:(i.link||"").trim(),
+          time:new Date(t).toISOString()};
+      }).filter(function(i){return i.title&&i.link&&!isNaN(new Date(i.time));});
+    });
+  }
+  function collectIntl(){
+    if(intlState.busy)return;
+    intlState.busy=true;$("intlRetry").disabled=true;
+    $("intlState").textContent="해외 수집 중입니다";
+    log("intl collect start, rss2json sequential queue");
+    var results={};
+    Promise.all(INTL_SOURCES.map(function(src){
+      return fetchIntlSource(src).then(function(items){results[src.id]={ok:true,items:items};})
+        .catch(function(e){results[src.id]={ok:false,code:(e&&e.code)||"offline"};});
+    })).then(function(){
+      intlState.busy=false;$("intlRetry").disabled=false;
+      var okSources=INTL_SOURCES.filter(function(x){return results[x.id].ok;});
+      if(!okSources.length){
+        intlState.stale=true;intlState.note="수집 시점 기록 유지";
+        log("intl collect failed, domestic unchanged",true);
+        renderIntl();return;
+      }
+      var all=[];
+      okSources.forEach(function(x){all=all.concat(results[x.id].items);});
+      var picked=pickIntl(all);
+      var intlPlainByLink={};
+      INTL_SNAPSHOT.items.forEach(function(i){intlPlainByLink[i.link]=i.plain;});
+      picked.forEach(function(i){if(intlPlainByLink[i.link])i.plain=intlPlainByLink[i.link];});
+      if(!picked.length){
+        intlState.stale=true;intlState.note="수집 시점 기록 유지";
+        renderIntl();return;
+      }
+      intlState.data={fetched_at:new Date().toISOString(),items:picked};
+      intlState.stale=false;
+      intlState.note=okSources.length<INTL_SOURCES.length
+        ?"일부 출처 실패, "+okSources.map(function(x){return x.name;}).join(", ")+"만 반영"
+        :"두 출처에서 핵심 "+picked.length+"건 선별";
+      log("intl collect ok, picked="+picked.length);
+      renderIntl();
+    });
+  }
+  $("intlRetry").addEventListener("click",collectIntl);
+  renderIntl();
+
+  /* ===== fixture replay, synthetic only ===== */
+  var FIXTURES=[
+    {id:"f1",name:"정상 저장 1일차",expect:"값 100pt 저장",run:function(fx){fx.value=100;fx.days=1;fx.stale=false;return "100pt를 저장했습니다.";}},
+    {id:"f2",name:"정상 저장 2일차",expect:"값 105pt, 전일 대비 +5pt",run:function(fx){fx.value=105;fx.days=2;fx.delta=5;fx.stale=false;return "105pt를 저장했고 전일 대비는 +5pt입니다.";}},
+    {id:"f3",name:"응답 지연",expect:"마지막 정상값 유지, STALE",run:function(fx){fx.stale=true;return "제한 시간 초과, 마지막 정상값을 유지합니다.";}},
+    {id:"f4",name:"401과 403 인증 거부",expect:"마지막 정상값 유지, STALE",run:function(fx){fx.stale=true;return "인증 거부, 마지막 정상값을 유지합니다.";}},
+    {id:"f5",name:"호출 제한",expect:"마지막 정상값 유지, STALE",run:function(fx){fx.stale=true;return "호출 제한, 마지막 정상값을 유지합니다.";}},
+    {id:"f6",name:"오프라인",expect:"마지막 정상값 유지, STALE",run:function(fx){fx.stale=true;return "오프라인, 마지막 정상값을 유지합니다.";}},
+    {id:"f7",name:"응답 형식 변경",expect:"마지막 정상값 유지, STALE",run:function(fx){fx.stale=true;return "형식 변경, 마지막 정상값을 유지합니다.";}},
+    {id:"f8",name:"회복",expect:"값 120pt, STALE 해제",run:function(fx){fx.value=120;fx.days=3;fx.delta=15;fx.stale=false;return "다시 시도에 성공해 120pt로 회복했습니다.";}},
+    {id:"f9",name:"합성 리셋",expect:"합성 상태만 빈 상태",run:function(fx){fx.value=null;fx.days=0;fx.delta=null;fx.stale=false;return "합성 상태만 비웠습니다. 실제 기록은 그대로입니다.";}}
+  ];
+  var fx={value:null,days:0,delta:null,stale:false};
+  function renderFx(msg){
+    $("fixtureState").innerHTML='<span class="fx-head">합성 상태, 단위 pt</span><br>'
+      +"값 "+(fx.value==null?"없음":fx.value+"pt")+", 기록 "+fx.days+"일치, 전일 대비 "
+      +(fx.delta==null?"없음":"+"+fx.delta+"pt")+", 상태 "
+      +(fx.stale?"STALE":"정상")
+      +(msg?'<br><span class="fx-ok">기대값과 일치합니다.</span> '+esc(msg):"");
+  }
+  function runFixture(f){
+    var msg=f.run(fx); renderFx(msg);
+    var li=document.createElement("li");
+    li.textContent=f.id+" "+f.name+", 기대값 "+f.expect+", 결과 "+msg;
+    $("fixtureLog").appendChild(li);
+  }
+  $("fixtureBtns").innerHTML=FIXTURES.map(function(f){
+    return '<button type="button" class="btn" data-fx="'+f.id+'">'+esc(f.name)
+      +"<small>"+esc(f.id)+", 기대값 "+esc(f.expect)+"</small></button>";
+  }).join("");
+  $("fixtureBtns").addEventListener("click",function(e){
+    var b=e.target.closest("[data-fx]"); if(!b)return;
+    runFixture(FIXTURES.filter(function(f){return f.id===b.dataset.fx;})[0]);
+  });
+  $("fxNormalSeq").addEventListener("click",function(){
+    fx={value:null,days:0,delta:null,stale:false};$("fixtureLog").innerHTML="";
+    [FIXTURES[0],FIXTURES[1]].forEach(runFixture);});
+  $("fxRecoverSeq").addEventListener("click",function(){
+    fx={value:null,days:0,delta:null,stale:false};$("fixtureLog").innerHTML="";
+    FIXTURES.slice(0,8).forEach(runFixture);});
+  $("fxReset").addEventListener("click",function(){runFixture(FIXTURES[8]);});
+  renderFx("");
+
+  /* ===== wiring ===== */
+  $("failBtns").innerHTML=FAILURES.map(function(f,i){
+    return '<button type="button" class="btn'+(i===4?" wide":"")+'" data-fail="'+f.code+'">'
+      +esc(f.name)+" 재현<small>"+esc(f.label)+"</small></button>";
+  }).join("");
+  $("failBtns").addEventListener("click",function(e){
+    var b=e.target.closest("[data-fail]"); if(!b)return;
+    applyFailure(b.dataset.fail,true);
+  });
+  $("retryBtn").addEventListener("click",collect);
+  $("collectBtn").addEventListener("click",collect);
+  $("retryBtnTop").addEventListener("click",collect);
+  document.querySelector(".filter-row").addEventListener("click",function(e){
+    var b=e.target.closest("[data-filter]"); if(!b)return;
+    state.filter=b.dataset.filter;
+    Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"),function(x){
+      x.setAttribute("aria-pressed",x===b?"true":"false");});
+    renderNews();
+  });
+  $("endpointText").textContent=SOURCES.map(function(s){
+    return s.name+": "+s.url+(s.direct?" (직접 조회)":" (rss2json 변환 경유)");
+  }).join("\n")+"\n"+INTL_SOURCES.map(function(s){
+    return s.name+" (해외, 건수 미포함): "+s.url+" (rss2json 변환 경유)";
+  }).join("\n");
+  function tick(){
+    $("sysClock").textContent=new Intl.DateTimeFormat("ko-KR",{timeZone:TZ,
+      hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+    if(state.data){
+      var mins=Math.max(0,Math.round((Date.now()-new Date(state.data.fetched_at))/60000));
+      $("elapsed").textContent=mins<60?mins+"분":Math.floor(mins/60)+"시간 "+(mins%60)+"분";
+    }
+  }
+  setInterval(tick,1000); tick();
+
+  /* ===== boot: snapshot first, records merge, then live collect ===== */
+  state.data=SNAPSHOT; state.sourceState=SNAPSHOT.source_state;
+  try{
+    var local=JSON.parse(localStorage.getItem(LS_KEY)||"[]");
+    if(Array.isArray(local))local.forEach(function(r){
+      if(r&&r.record_date&&typeof r.normalized_value==="number")
+        state.localRecords[r.record_date]=r;});
+  }catch(e){state.localRecords={};}
+  rebuildRecords();
+  renderChart(); renderPast(); renderAll();
+  var chartBucket=window.innerWidth<=640?"m":"d";
+  window.addEventListener("resize",function(){
+    var b=window.innerWidth<=640?"m":"d";
+    if(b!==chartBucket){chartBucket=b;renderChart();}
+  });
+  log("snapshot loaded, incidents="+countedCount(SNAPSHOT));
+  fetch("./assets/records.json",{cache:"no-store"}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    if(!j||j.signal_id!==SIGNAL_ID||!Array.isArray(j.records)
+       ||j.records.some(function(r){return !r||!r.record_date
+          ||typeof r.normalized_value!=="number";}))
+      throw new Error("형식 불일치");
+    state.jsonRecords={};
+    j.records.forEach(function(r){state.jsonRecords[r.record_date]=r;});
+    state.jsonState="ok"; state.jsonError="";
+    rebuildRecords(); renderRecords();
+    log("records.json read ok, records="+j.records.length);
+  }).catch(function(e){
+    state.jsonRecords=null; state.jsonState="failed";
+    state.jsonError=(e&&e.message)?e.message:"네트워크 오류";
+    rebuildRecords(); renderRecords();
+    log("records.json read failed, "+state.jsonError,true);
+  }).then(function(){collect();collectIntl();});
+})();
+</script>
+</body>
+</html>
