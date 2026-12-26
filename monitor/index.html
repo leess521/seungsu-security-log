@@ -878,9 +878,12 @@
       {tag:"침해/기법",units:1,type:"leak",seal:true,title:"이반티 연동 키 탈취로 고객사 MS 클라우드 침입·새 인증키 추가 재접속 (Storm-3429)",
        link:"https://www.dailysecu.com/news/articleView.html?idxno=210483"}]},
     {date:"2026-12-26",note:"브리핑 3건, 실제 침해 2건, 제목과 분류와 직인은 오늘 스냅샷과 같은 원본에서 가져옴",items:[
-      pastFromSnapshot("https://www.boannews.com/news/articleView.html?idxno=148245","침해",1),
-      pastFromSnapshot("https://www.dailysecu.com/news/articleView.html?idxno=210495","침해",1),
-      pastFromSnapshot("https://www.boannews.com/news/articleView.html?idxno=148164","기법/공급망",0)]}
+      {tag:"침해",units:1,type:"leak",seal:true,title:"네이버클라우드 공공기관용 서비스 해킹, 일부 고객사 관리자 정보 유출",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148245"},
+      {tag:"침해",units:1,type:"ransom",seal:false,title:"연세대, 두 달 만에 또 해킹 정황, 랜섬웨어 공격 추정",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210495"},
+      {tag:"기법/공급망",units:0,seal:false,title:"인기 순위 올려 개발자 유혹, 악성 AI 에이전트 스킬 9000여 개, 윈도우 정보 탈취",
+       link:"https://www.boannews.com/news/articleView.html?idxno=148164"}]}
   ];
   function pastDayCount(day){return day.items.reduce(function(s,i){return s+i.units;},0);}
   function pastTypeCounts(day){
