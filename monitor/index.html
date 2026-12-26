@@ -426,14 +426,14 @@
     </div>
     <p class="lede">아래 막대는 하루 전체 보도가 아니라 <b>데일리 브리핑 핵심 3건 중 침해 건수</b>입니다.
     색 층이 사건 유형이고, 점선은 10일 평균입니다.</p>
-    <div class="metric-compare" aria-label="12월 26일 두 지표 구분">
+    <div class="metric-compare" aria-label="12월 27일 오늘 지표와 12월 26일 과거 기록 지표 구분">
       <div class="mc">
-        <div class="mc-label">12월 26일, 오늘 기록 지표</div>
+        <div class="mc-label">12월 27일, 오늘 기록 지표</div>
         <div class="mc-value" id="compareToday">전체 보도 확인 중</div>
         <div class="mc-sub">지난 24시간 기사 전수 기준, 제1구역과 같은 값입니다.</div>
       </div>
       <div class="mc">
-        <div class="mc-label">12월 26일, 과거 기록 지표</div>
+        <div class="mc-label">12월 26일, 과거 기록 지표(최근 과거 기록)</div>
         <div class="mc-value" id="comparePast">핵심 3건 중 확인 중</div>
         <div class="mc-sub">추린 핵심 3건 안에서만 센 값이라 전체 보도와 다릅니다.</div>
       </div>
@@ -675,6 +675,13 @@
     articles_in_window:23,excluded_articles:5,duplicate_related:4,kisa_notices_in_window:0,
     metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
     source_time:"2026-12-26T21:32:00+09:00",fetched_at:"2026-12-26T21:32:00+09:00",
+    record_timezone:"Asia/Seoul"},
+  {record_date:"2026-12-27",normalized_value:13,unit:"건",
+    signal_id:SIGNAL_ID,source_name:SOURCE_NAME,
+    source_urls:SOURCES.map(function(x){return x.url;}),
+    articles_in_window:23,excluded_articles:7,duplicate_related:3,kisa_notices_in_window:0,
+    metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
+    source_time:"2026-12-27T06:33:00+09:00",fetched_at:"2026-12-27T06:33:00+09:00",
     record_timezone:"Asia/Seoul"}];
   var TYPES=[
     {key:"leak",name:"정보 유출",short:"정보 유출",color:"#33475e",def:"해킹과 탈취와 유출"},
@@ -682,14 +689,14 @@
     {key:"vuln",name:"긴급 취약점 악용",short:"취약점 악용",color:"#b98a2e",def:"취약점을 실제로 악용해 침해"}
   ];
   function typeName(key){var f=TYPES.filter(function(t){return t.key===key;})[0];return f?f.name:key;}
-  /* 2026-12-26 21:32 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
+  /* 2026-12-27 06:33 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
      plain은 원문 제목과 요약을 쉬운 말로 옮긴 한 줄입니다.
      seal은 침해나 유출이 확인된 기사에만 true입니다. */
   var SNAPSHOT={
-    fetched_at:"2026-12-26T21:32:00+09:00",
-    window_start:"2026-12-25T21:32:00+09:00", window_end:"2026-12-26T21:32:00+09:00",
-    articles:23, kisa_notices:0, source_counts:{boan:8,daily:15,asec:0,kisa:0},
-    source_state:{boan:"창 안 기사 8건",daily:"창 안 기사 15건",
+    fetched_at:"2026-12-27T06:33:00+09:00",
+    window_start:"2026-12-26T06:33:00+09:00", window_end:"2026-12-27T06:33:00+09:00",
+    articles:23, kisa_notices:0, source_counts:{boan:6,daily:17,asec:0,kisa:0},
+    source_state:{boan:"창 안 기사 6건",daily:"창 안 기사 17건",
       asec:"창 안 기사 0건, 최신 글 12월 23일",kisa:"창 안 공지 0건, 최신 공지 12월 24일"},
     incidents:[
       {counted:true,type:"leak",field:"기업",seal:true,
@@ -761,21 +768,25 @@
       {counted:true,type:"leak",field:"금융",seal:true,
        title:"[단독 후속-1] 네이버클라우드 해킹 이후 민간·금융·공공 전체 고객 임시 인증키 비활성화…계정관리 API 긴급 제한",
        plain:"네이버클라우드 해킹 이후 회사가 민간·금융·공공 전체 고객의 임시 인증키를 끄고 계정관리 API를 긴급 제한했습니다.",
-       summary:"네이버클라우드가 민간·금융·공공 클라우드 전체 고객을 대상으로 기존에 발급된 임시 인증키를 모두 비활성화하고 계정관리 관련 API를 긴급 제한하는 보안조치에 나선 것으로 확인됐습니다. 보안뉴스가 전한 공공기관용 서비스 해킹·관리자 정보 유출 보도와 같은 사건입니다.",
+       summary:"데일리시큐가 단독 보도한 네이버클라우드 해킹 사건과 관련해 네이버클라우드가 민간·금융·공공 클라우드 전체 고객을 대상으로 기존에 발급된 임시 인증키를 모두 비활성화하고 계정관리 관련 API를 긴급 제한하는 보안조치에 나선 것으로 확인됐습니다.",
        source:"데일리시큐",time:"2026-12-26T12:16:18+09:00",
-       link:"https://www.dailysecu.com/news/articleView.html?idxno=210498",related:[{label:"보안뉴스, 네이버클라우드 공공기관용 서비스 해킹... 일부 고객사 관리자 정보 유출",link:"https://www.boannews.com/news/articleView.html?idxno=148245"}]},
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210498",related:[]},
       {counted:true,type:"leak",field:"단체",seal:true,
        title:"일본골프협회 해킹... 선수 1만2400명 개인정보 유출",
        plain:"일본골프협회 서버가 뚫려 선수 1만2400명의 주소·전화번호·이메일이 유출됐습니다.",
        summary:"일본골프협회가 사이버 공격을 받아 프로·아마추어 골프 선수 약 1만2400명의 개인정보가 유출됐습니다. 교도통신에 따르면 공식 웹사이트 서버에서 무단 접근이 확인됐습니다.",
        source:"보안뉴스",time:"2026-12-26T09:49:48+09:00",
        link:"https://www.boannews.com/news/articleView.html?idxno=148247",related:[]},
-      {counted:true,type:"leak",field:"금융",seal:true,
-       title:"결제 버튼 누르면 카드 정보 빼돌려... 디지서트 장바구니에 탈취 코드 심겨",
-       plain:"결제 버튼을 누르면 카드 정보가 공격자에게 넘어가는 코드가 디지서트 장바구니에 심겼습니다.",
-       summary:"카드 탈취 조직 퀵페치(QuickFetch)가 인증서 발급 업체 디지서트(DigiCert)의 온라인 장바구니에 카드 정보를 빼돌리는 코드를 심었습니다. 전자상거래 보안 기업 샌섹이 22일 발견했고, 코드는 번역 서비스를 거쳐 들어온 것으로 확인됐습니다.",
-       source:"보안뉴스",time:"2026-12-25T22:40:59+09:00",
-       link:"https://www.boannews.com/news/articleView.html?idxno=148213",related:[]},
+      {counted:false,category:"제외, 침해 사실 없음",
+       title:"2027년 사이버보안 대전환…AI 자율성 통제·비인간 신원 보호·양자내성암호가 핵심",
+       summary:"팔로알토 네트웍스가 유닛42 연구 결과를 바탕으로 내놓은 2027년 보안 전망 기사로, 특정 기관의 침해 사실이 확인되지 않아 건수에서 제외했습니다.",
+       source:"데일리시큐",time:"2026-12-26T22:44:52+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210513",related:[]},
+      {counted:false,category:"제외, 침해 사실 없음",
+       title:"2027년 AI 보안 8대 전망…‘AI 에이전트의 접근 권한’이 기업 보안 최대 과제로",
+       summary:"체크포인트가 발표한 2027년 AI 보안 8대 전망 기사로, 실제 침해 사례가 확인되지 않아 건수에서 제외했습니다.",
+       source:"데일리시큐",time:"2026-12-26T22:16:00+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210512",related:[]},
       {counted:false,category:"제외, 침해 사실 없음",
        title:"DB 관리도구 어드미너, 로그인 전 서버 코드 실행 취약점 수정…CVSS 9.8",
        summary:"취약점 발견과 수정판 공개 소식으로 실제 침해 사례가 확인되지 않아 건수에서 제외했습니다.",
@@ -877,7 +888,7 @@
        link:"https://www.dailysecu.com/news/articleView.html?idxno=210482"},
       {tag:"침해/기법",units:1,type:"leak",seal:true,title:"이반티 연동 키 탈취로 고객사 MS 클라우드 침입·새 인증키 추가 재접속 (Storm-3429)",
        link:"https://www.dailysecu.com/news/articleView.html?idxno=210483"}]},
-    {date:"2026-12-26",note:"브리핑 3건, 실제 침해 2건, 제목과 분류와 직인은 오늘 스냅샷과 같은 원본에서 가져옴",items:[
+    {date:"2026-12-26",note:"브리핑 3건, 실제 침해 2건, 제목과 분류와 직인은 그날 스냅샷과 같은 원본에서 가져옴",items:[
       {tag:"침해",units:1,type:"leak",seal:true,title:"네이버클라우드 공공기관용 서비스 해킹, 일부 고객사 관리자 정보 유출",
        link:"https://www.boannews.com/news/articleView.html?idxno=148245"},
       {tag:"침해",units:1,type:"ransom",seal:false,title:"연세대, 두 달 만에 또 해킹 정황, 랜섬웨어 공격 추정",
@@ -1509,8 +1520,12 @@
     {id:"thn",name:"The Hacker News",url:"https://feeds.feedburner.com/TheHackersNews"},
     {id:"bc",name:"BleepingComputer",url:"https://www.bleepingcomputer.com/feed/"}
   ];
-  /* 2026-12-26 21:32 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
-  var INTL_SNAPSHOT={fetched_at:"2026-12-26T21:32:00+09:00",items:[
+  /* 2026-12-27 06:33 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
+  var INTL_SNAPSHOT={fetched_at:"2026-12-27T06:33:00+09:00",items:[
+    {source:"BleepingComputer",time:"2026-12-26T15:32:34Z",
+     title:"Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
+     plain:"가상화폐 거래소 코인베이스가 크리스마스날 플랫폼 취약점을 악용당해 회사 자금이 빠져나갔다고 확인했습니다. 의심 출금은 8,600만 달러가 넘습니다.",
+     link:"https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/"},
     {source:"BleepingComputer",time:"2026-12-24T20:35:45Z",
      title:"Singapore healthcare data breach impacts 1.1 million people",
      plain:"싱가포르 의료 데이터 유출로 110만 명이 영향을 받았습니다.",
@@ -1523,10 +1538,6 @@
      title:"Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw",
      plain:"공격자들이 Trellix HX의 치명적 취약점 3건(CVSS 10.0 명령 실행 결함 포함)을 실제로 악용하고 있습니다.",
      link:"https://thehackernews.com/2026/12/attackers-exploit-3-critical-trellix-hx.html"},
-    {source:"BleepingComputer",time:"2026-12-23T20:56:29Z",
-     title:"Casio says Yotpo breach exposed 1.35 million customer records",
-     plain:"카시오 온라인몰 후기 위탁사 요트포(Yotpo) 침해로 고객 기록 135만 건이 유출됐다고 카시오가 밝혔습니다.",
-     link:"https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records/"},
     {source:"BleepingComputer",time:"2026-12-23T13:54:39Z",
      title:"Game marketplace itch.io discloses data breach affecting early users",
      plain:"게임 마켓플레이스 itch.io가 초기 이용자 정보가 유출된 침해 사고를 공개했습니다.",
