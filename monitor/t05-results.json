@@ -1,8 +1,8 @@
 {
   "title": "T05 AI B 검사 결과",
-  "target_commit": "03c0e38fdfedfb518f409658d6be9db432f012a2",
+  "target_commit": "a83d0c8ebf9cdf4ea40edfacb06626d2a1b5332a",
   "handoff_commit": "03c0e38fdfedfb518f409658d6be9db432f012a2",
-  "generated_at": "2026-12-27T23:29:35+09:00",
+  "generated_at": "2026-12-27T23:32:15+09:00",
   "script": "monitor/t05_checks.py",
   "runtime": "python playwright chromium headless, local 127.0.0.1 server, external fetch stubbed",
   "checks": [
@@ -11,7 +11,7 @@
       "input": "오늘 기록 있음",
       "expect": "상단 숫자가 오늘 기록값과 같다",
       "passed": true,
-      "elapsed_s": 5.68,
+      "elapsed_s": 5.83,
       "evidence": {
         "judged_state": "수집 완료 후(빈 RSS 모의)",
         "today_record_value": 17,
@@ -32,7 +32,7 @@
       "input": "오늘 기록 없음",
       "expect": "안내에 오늘 기록이 아직 없다는 문구가 있다",
       "passed": true,
-      "elapsed_s": 0.57,
+      "elapsed_s": 0.55,
       "evidence": {
         "todayNote": "오늘 기록은 아직 없습니다. 위 숫자는 마지막 기록인 2026-12-27의 17건 기준이며, 오늘 수집이 끝나면 갱신됩니다.",
         "bigCount": "17",
@@ -46,7 +46,7 @@
       "input": "오늘 기록 없음",
       "expect": "안내에 마지막 기록 날짜가 있다",
       "passed": true,
-      "elapsed_s": 0.57,
+      "elapsed_s": 0.55,
       "evidence": {
         "last_record_date": "2026-12-27",
         "todayNote": "오늘 기록은 아직 없습니다. 위 숫자는 마지막 기록인 2026-12-27의 17건 기준이며, 오늘 수집이 끝나면 갱신됩니다.",
@@ -85,7 +85,7 @@
       "input": "기록 1일",
       "expect": "전일 대비는 계산하지 않는다",
       "passed": false,
-      "elapsed_s": 4.59,
+      "elapsed_s": 4.52,
       "evidence": {
         "fixture": "records.json 1건(2026-12-27, 17건)만",
         "recordsJsonState": "assets/records.json을 실제로 읽었습니다. 기록 1건, signal_id 일치, 표에 반영된 값 1건입니다.",
@@ -129,7 +129,7 @@
       "input": "수집 실패",
       "expect": "마지막 정상값과 STALE 표시",
       "passed": true,
-      "elapsed_s": 0.63,
+      "elapsed_s": 0.65,
       "evidence": {
         "method": "페이지의 실패 재현 버튼(data-fail=timeout, 응답 지연) 클릭",
         "bigCount_before": "17",
@@ -154,7 +154,7 @@
       "input": "0건 정상 수집",
       "expect": "없음 배지, 실패 문구 없음",
       "passed": true,
-      "elapsed_s": 2.23,
+      "elapsed_s": 2.29,
       "evidence": {
         "method": "시계 2026-12-28 고정 + 네 출처 RSS 빈 응답 모의 → collect() 성공(기사 0건) 경로",
         "levelBadge": "없음",
@@ -177,7 +177,7 @@
       "input": "과거 기록",
       "expect": "핵심 3건 기준 지표명 표시",
       "passed": true,
-      "elapsed_s": 0.51,
+      "elapsed_s": 0.56,
       "evidence": {
         "metric_compare_labels": [
           "12월 27일, 오늘 기록 지표",
@@ -202,7 +202,7 @@
       "input": "합성 fixture",
       "expect": "실제 기록과 분리 표시",
       "passed": true,
-      "elapsed_s": 0.6,
+      "elapsed_s": 0.59,
       "evidence": {
         "fixture_banner_has_separation_notice": true,
         "fixtureState_before": "합성 상태, 단위 pt\n값 없음, 기록 0일치, 전일 대비 없음, 상태 정상",
@@ -224,7 +224,7 @@
       "input": "모바일 390px",
       "expect": "가로 오버플로 없음",
       "passed": true,
-      "elapsed_s": 0.8,
+      "elapsed_s": 0.81,
       "evidence": {
         "vw": 390,
         "innerWidth": 390,
@@ -241,5 +241,38 @@
     "passed": 9,
     "failed": 1,
     "execution_errors": []
+  },
+  "live": {
+    "page": {
+      "url": "https://leess521.github.io/seungsu-security-log/monitor/",
+      "status": 200,
+      "has_ai_a_notice_branch": true,
+      "bytes": 130694
+    },
+    "records": {
+      "url": "https://leess521.github.io/seungsu-security-log/monitor/assets/records.json",
+      "status": 200,
+      "records_equal_repo": true,
+      "record_dates": [
+        "2026-12-26",
+        "2026-12-27"
+      ],
+      "values": [
+        14,
+        17
+      ]
+    },
+    "report_md": {
+      "url": "https://leess521.github.io/seungsu-security-log/monitor/T05-AI-B-REPORT.md",
+      "status": 200,
+      "bytes": 17593,
+      "has_title": true
+    },
+    "report_html": {
+      "url": "https://leess521.github.io/seungsu-security-log/monitor/T05-AI-B-REPORT.html",
+      "status": 200,
+      "bytes": 31440,
+      "has_title": true
+    }
   }
 }
