@@ -682,6 +682,13 @@
     articles_in_window:23,excluded_articles:3,duplicate_related:3,kisa_notices_in_window:0,
     metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
     source_time:"2026-12-27T21:32:00+09:00",fetched_at:"2026-12-27T21:32:00+09:00",
+    record_timezone:"Asia/Seoul"},
+  {record_date:"2026-12-28",normalized_value:26,unit:"건",
+    signal_id:SIGNAL_ID,source_name:SOURCE_NAME,
+    source_urls:SOURCES.map(function(x){return x.url;}),
+    articles_in_window:31,excluded_articles:2,duplicate_related:3,kisa_notices_in_window:0,
+    metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
+    source_time:"2026-12-28T06:32:00+09:00",fetched_at:"2026-12-28T06:32:00+09:00",
     record_timezone:"Asia/Seoul"}];
   var TYPES=[
     {key:"leak",name:"정보 유출",short:"정보 유출",color:"#33475e",def:"해킹과 탈취와 유출"},
@@ -689,16 +696,70 @@
     {key:"vuln",name:"긴급 취약점 악용",short:"취약점 악용",color:"#b98a2e",def:"취약점을 실제로 악용해 침해"}
   ];
   function typeName(key){var f=TYPES.filter(function(t){return t.key===key;})[0];return f?f.name:key;}
-  /* 2026-12-27 21:32 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
+  /* 2026-12-28 06:32 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
      plain은 원문 제목과 요약을 쉬운 말로 옮긴 한 줄입니다.
      seal은 침해나 유출이 확인된 기사에만 true입니다. */
   var SNAPSHOT={
-    fetched_at:"2026-12-27T21:32:00+09:00",
-    window_start:"2026-12-26T21:32:00+09:00", window_end:"2026-12-27T21:32:00+09:00",
-    articles:23, kisa_notices:0, source_counts:{boan:8,daily:15,asec:0,kisa:0},
-    source_state:{boan:"창 안 기사 8건",daily:"창 안 기사 15건",
+    fetched_at:"2026-12-28T06:32:00+09:00",
+    window_start:"2026-12-27T06:32:00+09:00", window_end:"2026-12-28T06:32:00+09:00",
+    articles:31, kisa_notices:0, source_counts:{boan:8,daily:23,asec:0,kisa:0},
+    source_state:{boan:"창 안 기사 8건",daily:"창 안 기사 23건",
       asec:"창 안 기사 0건, 최신 글 12월 23일",kisa:"창 안 공지 0건, 최신 공지 12월 24일"},
     incidents:[
+      {counted:true,type:"leak",field:"기업",seal:true,
+       title:"[단독] 게임사 웹젠, ‘뮤 모나크’ 이어 글로벌 ‘뮤 온라인’도 해킹…계정 아이디·이메일 유출 확인",
+       plain:"게임사 웹젠이 ‘뮤 모나크’에 이어 글로벌 ‘뮤 온라인’에서도 해킹을 당해 이용자의 계정 아이디와 이메일 주소가 유출됐습니다.",
+       summary:"국내 게임기업 웹젠(WEBZEN)이 모바일 게임 ‘뮤 모나크’에 이어 글로벌 온라인 게임 ‘뮤 온라인(MU Online)’에서도 외부 해킹 공격으로 이용자 개인정보가 유출된 사실을 확인했습니다. 웹젠은 12월 초 외부인의 비인가 접근으로 침해사고가 발생했고 25일 일부 이용자의 계정 아이디와 이메일 주소 2개 항목이 유출된 것을 확인해 공지를 게시했습니다. 비밀번호·인증 토큰·결제정보가 유출됐다는 증거는 발견되지 않았고 침입 경로와 전체 피해 이용자 수는 공개되지 않았습니다. 앞서 17일에는 뮤 모나크 운영관리 서버에서도 비정상 접근으로 내부 계정번호·캐릭터 정보·접속기록 등이 반출됐습니다.",
+       source:"데일리시큐",time:"2026-12-28T06:29:20+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210538",related:[]},
+      {counted:true,type:"leak",field:"개발자와 개인",seal:false,
+       title:"한국수산회 수산식품 수출지원 플랫폼 침해…28일간 개인정보 유출 가능성",
+       plain:"한국수산회의 수산식품 수출지원 플랫폼이 외부 침입을 당해 28일 동안 이용자의 이름·휴대전화번호·이메일이 유출됐을 가능성이 있습니다.",
+       summary:"국내 수산식품 기업의 해외시장 진출과 수출을 지원하는 한국수산회의 수산식품 수출지원 플랫폼에서 외부 침입 정황이 확인됐습니다. 한국수산회는 23일 서버 점검 중 침입 정황을 발견했고 25일 공지사항으로 개인정보 유출 가능성을 안내했습니다. 유출 의심 기간은 11월 26일부터 12월 23일까지 28일간이며 이름·휴대전화번호·이메일 주소 3개 항목이 유출될 수 있지만 실제 반출 여부와 피해 인원은 아직 확인되지 않았습니다. 회사는 외부 접근 차단과 긴급 보안 조치를 한 뒤 한국인터넷진흥원(KISA)에 신고했습니다.",
+       source:"데일리시큐",time:"2026-12-28T06:21:03+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210537",related:[]},
+      {counted:true,type:"leak",field:"기업",seal:true,
+       title:"영화·드라마 소품 렌탈업체 더프롭 해킹…고객정보에 근무자 출근기록·근무표까지 유출",
+       plain:"영화·드라마 촬영 소품 렌탈업체 더프롭이 해킹당해 고객 대여 정보와 근무자의 출근기록·근무표까지 유출됐습니다.",
+       summary:"영화와 드라마, 광고 등에 쓰이는 촬영 소품 전문 렌탈기업 더프롭이 렌탈 관리 시스템의 보안 설정 미흡으로 외부 비인가 접근을 받아 고객정보가 유출됐다고 안내했습니다. 사고는 12월 21일 오후 11시 53분부터 약 5분간 이어졌고 회사는 24일 오후 9시 50분경 인지한 뒤 37분 만에 외부 접근을 차단했습니다. 유출 항목은 담당자 이름·업체 및 작품명·전화번호·대여 품목·기간·금액·메모 등이며 근무자의 이름·출근기록·근무표·재고조사 기록도 포함됐습니다. 주민등록번호와 계좌번호, 신용카드 정보는 유출 항목에 포함되지 않았습니다.",
+       source:"데일리시큐",time:"2026-12-28T06:19:36+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210536",related:[]},
+      {counted:true,type:"leak",field:"기업",seal:true,
+       title:"서울전차 운영사 위라이드, 홈페이지 침해사고…6개월 전부터 비인가 파일 설치 흔적",
+       plain:"서울 도심 관광 트램 ‘서울전차’를 운영하는 위라이드가 홈페이지 서버 침해를 당해 이용자 개인정보가 유출됐을 가능성이 있습니다.",
+       summary:"서울 도심 관광 서비스 서울전차(Seoul Tram)를 운영하는 위라이드가 12월 4일 홈페이지 서버 점검 중 허가받지 않은 파일 설치를 확인했습니다. 가장 이른 설치 흔적은 올해 6월 무렵이며 일부 파일은 실제 서버에서 실행된 흔적도 있었지만 회원정보 데이터를 외부로 내려받은 기록은 아직 확인되지 않았습니다. 유출 가능 항목은 이름·이메일 주소·전화번호·암호화된 비밀번호 등이고 회사는 7일부터 안내문을 게시하며 예약 취소 고객에게 전액 환불을 안내했습니다. 위라이드는 4일 한국인터넷진흥원(KISA)에 침해사고를 신고했습니다.",
+       source:"데일리시큐",time:"2026-12-28T06:17:06+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210535",related:[]},
+      {counted:true,type:"leak",field:"기업",seal:true,
+       title:"블루칩스 기프트코인, 1년 넘게 세 차례 침해…회원 거래내역·매장 비밀키 유출",
+       plain:"선결제·기프트카드 관리 플랫폼 기프트코인을 운영하는 블루칩스가 1년 넘게 세 차례 침해를 당해 회원 거래내역과 매장 비밀키 등이 유출됐습니다.",
+       summary:"카페와 음식점의 선결제 및 기프트카드 관리 플랫폼 기프트코인(GiftCoin)을 운영하는 블루칩스가 2025년 9월부터 2026년 12월까지 세 차례 외부인의 부정 접속을 당했다고 26일 공지했습니다. 12월 23일에는 회원 검색·매장 조회 기능을 악용해 최대 약 930명분의 회원정보가 유출된 것으로 추정되고, 11월 8일에는 과거 관리자 계정으로 회원 약 1,435명의 거래내역 파일이 내려받아졌습니다. 별명·이메일·휴대전화번호·거래내역과 매장명·주소·포인트 잔액·암호화된 비밀키 등이 노출됐으며 회사는 2단계 인증을 적용하고 한국인터넷진흥원(KISA)과 개인정보보호위원회에 신고했습니다.",
+       source:"데일리시큐",time:"2026-12-28T06:15:16+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210534",related:[]},
+      {counted:true,type:"leak",field:"개발자와 개인",seal:true,
+       title:"LG CNS, 기업용 챗GPT·스마트팩토리 기술지원 시스템 해킹…개인정보 유출 우려",
+       plain:"LG CNS가 기업용 챗GPT와 스마트팩토리 등 IT 서비스의 기술지원 시스템이 침해를 당해 이용자 사번과 이름이 유출됐거나 유출됐을 가능성이 있습니다.",
+       summary:"LG CNS가 기업용 인공지능과 스마트팩토리 등 6개 서비스군(팩토바·데브온·라이프케어·EAP·DAP-MLDL·챗GPT 엔터프라이즈)의 기술지원 문의응대 시스템에서 외부 비인가 접근 정황을 확인했습니다. 12월 19일경 시스템이 관리하던 사번과 이름 등 일부 개인정보가 유출됐거나 유출됐을 가능성이 있다고 안내했으며 피해 기업 명단과 전체 피해 인원은 공개되지 않았습니다. 오픈AI 자체 시스템이나 고객의 AI 대화 내용, 제조시설 운영정보가 유출됐다는 사실은 확인되지 않았고 회사는 의심 경로를 차단하고 접속기록과 보안 로그를 조사하고 있습니다.",
+       source:"데일리시큐",time:"2026-12-28T06:04:53+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210533",related:[]},
+      {counted:true,type:"leak",field:"개발자와 개인",seal:false,
+       title:"티맥스티베로·티맥스소프트 개인정보 유출 가능성…관계사 시스템 침해 여파 주목",
+       plain:"데이터베이스 기업 티맥스티베로의 사내 업무시스템이 비인가 DB 조회를 당해 임직원·협력사 계정정보가 유출됐을 가능성이 있고, 관계사 티맥스소프트도 같은 시점의 침해 가능성을 안내했습니다.",
+       summary:"국내 데이터베이스관리시스템(DBMS) 전문기업 티맥스티베로(TmaxTibero)가 지난 24일 사내 업무용 시스템 GTIMS에서 비인가 데이터베이스 조회 정황이 확인돼 임직원과 협력사 계정정보가 유출됐을 가능성이 있다고 밝혔습니다. 의심 시점은 12월 21일 오후 11시 3분경 웹 서비스 검색 기능을 통한 비인가 DB 조회이며, 이름·사번·회사 이메일·휴대전화번호·비밀번호 5개 항목이 티맥스소프트 공지와 일치합니다. 티맥스티베로는 이번 사고가 자사 제품과 고객사 시스템과는 관련이 없다고 밝혔고 실제 유출 여부와 피해 규모는 조사 중입니다.",
+       source:"데일리시큐",time:"2026-12-27T22:48:31+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210531",related:[]},
+      {counted:true,type:"leak",field:"개발자와 개인",seal:false,
+       title:"티맥스소프트, 관계사 시스템 침해로 개인정보 유출 가능성…사번·비밀번호 등 5개 항목",
+       plain:"티맥스소프트가 관계사가 운영하는 서비스의 데이터베이스가 비인가 조회를 당해 사번·이메일·전화번호 등이 유출됐을 가능성이 있다고 밝혔습니다.",
+       summary:"국내 기업용 소프트웨어 전문기업 티맥스소프트(TmaxSoft)가 관계사가 운영하는 웹 서비스의 검색 기능을 통해 데이터베이스가 비인가 조회돼 개인정보가 유출됐을 가능성이 있다고 24일 공식 안내했습니다. 의심 시점은 12월 21일 오후 11시 3분경이고 회사는 22일 오후 9시경 관계사로부터 통보받았습니다. 유출 가능 항목은 이름·사번·회사 이메일·휴대전화번호·단방향 해시 처리된 비밀번호 5개이며 회사는 관련 사이트 운영을 중단하고 DB 접근 권한 회수와 비밀번호 변경 조치 후 한국인터넷진흥원(KISA)에 신고했습니다.",
+       source:"데일리시큐",time:"2026-12-27T22:04:42+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210530",related:[]},
+      {counted:true,type:"leak",field:"개발자와 개인",seal:false,
+       title:"스펙트라 해킹 여파 교원웰스까지…카카오 상담 고객 개인정보 유출 가능성",
+       plain:"생활가전 렌탈 업체 교원웰스가 상담 솔루션 업체 스펙트라의 해킹 여파로 카카오 채팅상담 고객의 개인정보가 유출됐을 가능성이 있다고 안내했습니다.",
+       summary:"생활가전 렌탈 브랜드 교원웰스(Wells)가 고객 상담 솔루션 위탁업체 스펙트라(Spectra)의 해킹 사고로 고객 개인정보 유출 가능성을 공식 안내했습니다. 교원웰스는 12월 9일 스펙트라로부터 침해사고를 통보받고 11일 안내문을 게시했으며, 영향 대상은 공식 카카오 채팅상담을 이용한 고객이고 유출 가능 항목은 암호화된 고객 성명입니다. 실제 외부 반출 여부와 피해 규모는 아직 확인되지 않았고, 스펙트라는 12월 2일 서버 비인가 접근을 확인해 한국인터넷진흥원(KISA)에 신고한 바 있습니다.",
+       source:"데일리시큐",time:"2026-12-27T21:55:38+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210529",related:[]},
       {counted:true,type:"leak",field:"기업",seal:false,
        title:"[단독] 네이버·야놀자·여기어때 연계 숙박관리업체 스테이매니지먼트 해킹…예약정보 유출 가능성",
        plain:"숙박 예약·판매를 대신 관리하는 스테이매니지먼트가 해킹당해 고객 예약정보가 샜을 가능성이 있습니다.",
@@ -801,21 +862,16 @@
        summary:"미국 법무부는 알렉산더 구레비치가 2022년 8월 1일께 가상자산 브리지 노매드(Nomad Bridge)의 스마트 계약을 악용해 인증 없이 거래 4건을 실행하고 289만 달러어치 가상자산을 빼돌린 혐의로 자금세탁 3건의 유죄를 인정했다고 밝혔습니다. 그는 랩드비트코인 103개와 랩드이더 300개를 빼낸 뒤 여러 주소를 거쳐 자금을 숨겼습니다. 선고는 2027년 3월 22일로 예정됐으며 혐의마다 최고 징역 20년까지 받을 수 있습니다.",
        source:"보안뉴스",time:"2026-12-27T09:29:49+09:00",
        link:"https://www.boannews.com/news/articleView.html?idxno=148216",related:[]},
+      {counted:false,category:"제외, 정책과 시장",
+       title:"[이혁중 CISO 칼럼-금융보안] 제1부. 과거의 유산: ‘철옹성’과 ‘규제’가 만든 금융보안의 기원(1)",
+       summary:"데일리시큐가 이혁중 신한ez손해보험 CISO의 금융보안 전문 칼럼을 총 4부 12회에 걸쳐 연재하는 첫 회(제1부 1회 ‘메인프레임에서 공인인증서까지’)입니다. 제목에 ‘칼럼’이 있어 자동 제외 기준에 걸려 건수에서 제외했습니다.",
+       source:"데일리시큐",time:"2026-12-28T05:50:22+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210532",related:[]},
       {counted:false,category:"제외, 침해 사실 없음",
        title:"레디스, 개발 시스템에서 노출된 인증정보로 무단 접속 확인",
        summary:"레디스가 개발 시스템 침해 때 노출된 인증정보 일부가 실제 무단 접속에 사용됐다고 밝힌 후속 기사입니다. 제목에 ‘무단 접속’으로 적혀 있어 현재 자동 분류 기준(무단 접근·해킹·유출 등)에 걸리지 않아 건수에서는 제외했습니다.",
        source:"데일리시큐",time:"2026-12-27T15:59:50+09:00",
-       link:"https://www.dailysecu.com/news/articleView.html?idxno=210520",related:[]},
-      {counted:false,category:"제외, 침해 사실 없음",
-       title:"2027년 사이버보안 대전환…AI 자율성 통제·비인간 신원 보호·양자내성암호가 핵심",
-       summary:"팔로알토 네트웍스가 유닛42 연구 결과를 바탕으로 내놓은 2027년 보안 전망 기사로, 특정 기관의 침해 사실이 확인되지 않아 건수에서 제외했습니다.",
-       source:"데일리시큐",time:"2026-12-26T22:44:52+09:00",
-       link:"https://www.dailysecu.com/news/articleView.html?idxno=210513",related:[]},
-      {counted:false,category:"제외, 침해 사실 없음",
-       title:"2027년 AI 보안 8대 전망…‘AI 에이전트의 접근 권한’이 기업 보안 최대 과제로",
-       summary:"체크포인트가 발표한 2027년 AI 보안 8대 전망 기사로, 실제 침해 사례가 확인되지 않아 건수에서 제외했습니다.",
-       source:"데일리시큐",time:"2026-12-26T22:16:00+09:00",
-       link:"https://www.dailysecu.com/news/articleView.html?idxno=210512",related:[]}
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210520",related:[]}
     ]
   };
   /* 피뇨 데일리 보안 브리핑 과거 기록입니다. 원문 제목과 링크와 분류를 그대로 옮겼습니다.
@@ -1534,8 +1590,12 @@
     {id:"thn",name:"The Hacker News",url:"https://feeds.feedburner.com/TheHackersNews"},
     {id:"bc",name:"BleepingComputer",url:"https://www.bleepingcomputer.com/feed/"}
   ];
-  /* 2026-12-27 21:32 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
-  var INTL_SNAPSHOT={fetched_at:"2026-12-27T21:32:00+09:00",items:[
+  /* 2026-12-28 06:32 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
+  var INTL_SNAPSHOT={fetched_at:"2026-12-28T06:32:00+09:00",items:[
+    {source:"BleepingComputer",time:"2026-12-27T16:40:59Z",
+     title:"Vodafone data breach exposes banking details of some UK customers",
+     plain:"영국 통신사 보다폰이 시스템 무단 접근을 당해 고객 2만5천 명 미만의 이메일·연락처, 일부 카드 정보, 계좌번호·정렬코드가 유출됐을 수 있다고 확인했습니다.",
+     link:"https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/"},
     {source:"BleepingComputer",time:"2026-12-26T15:32:34Z",
      title:"Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
      plain:"가상화폐 거래소 코인베이스가 크리스마스날 플랫폼 취약점을 악용당해 회사 자금이 빠져나갔다고 확인했습니다. 의심 출금은 8,600만 달러가 넘습니다.",
@@ -1551,11 +1611,7 @@
     {source:"The Hacker News",time:"2026-12-24T09:24:16Z",
      title:"Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw",
      plain:"공격자들이 Trellix HX의 치명적 취약점 3건(CVSS 10.0 명령 실행 결함 포함)을 실제로 악용하고 있습니다.",
-     link:"https://thehackernews.com/2026/12/attackers-exploit-3-critical-trellix-hx.html"},
-    {source:"BleepingComputer",time:"2026-12-23T13:54:39Z",
-     title:"Game marketplace itch.io discloses data breach affecting early users",
-     plain:"게임 마켓플레이스 itch.io가 초기 이용자 정보가 유출된 침해 사고를 공개했습니다.",
-     link:"https://www.bleepingcomputer.com/news/security/game-marketplace-itchio-discloses-data-breach-affecting-early-users/"}
+     link:"https://thehackernews.com/2026/12/attackers-exploit-3-critical-trellix-hx.html"}
   ]};
   var intlState={data:INTL_SNAPSHOT,stale:false,busy:false,note:"수집 시점 기록"};
   function intlPlain(title){
