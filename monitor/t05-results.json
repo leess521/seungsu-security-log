@@ -1,0 +1,245 @@
+{
+  "title": "T05 AI B 검사 결과",
+  "target_commit": "03c0e38fdfedfb518f409658d6be9db432f012a2",
+  "handoff_commit": "03c0e38fdfedfb518f409658d6be9db432f012a2",
+  "generated_at": "2026-12-27T23:29:35+09:00",
+  "script": "monitor/t05_checks.py",
+  "runtime": "python playwright chromium headless, local 127.0.0.1 server, external fetch stubbed",
+  "checks": [
+    {
+      "id": "T05-01",
+      "input": "오늘 기록 있음",
+      "expect": "상단 숫자가 오늘 기록값과 같다",
+      "passed": true,
+      "elapsed_s": 5.68,
+      "evidence": {
+        "judged_state": "수집 완료 후(빈 RSS 모의)",
+        "today_record_value": 17,
+        "bigCount": "17",
+        "levelBadge": "많음",
+        "todayNote": "오늘 기록은 정해진 수집 시각에 전체 기사를 세어 남긴 17건입니다. 브라우저에서 다시 수집하면 변환 서비스 제한으로 일부만 보일 수 있어, 위 숫자는 기록값을 씁니다. 배지는 절대 건수 기준입니다.",
+        "fixture_today_21_bigCount": "21",
+        "fixture_today_21_note": "오늘 기록은 정해진 수집 시각에 전체 기사를 세어 남긴 21건입니다. 브라우저에서 다시 수집하면 변환 서비스 제한으로 일부만 보일 수 있어, 위 숫자는 기록값을 씁니다. 배지는 절대 건수 기준입니다.",
+        "pre_collect_observation": {
+          "note": "수집 완료 전(records.json 반영 후, collect() 진행 중) 같은 fixture 21건 상태의 값",
+          "bigCount": "17",
+          "todayNote": "오늘 기록은 아직 없습니다. 위 숫자는 마지막 기록인 2026-12-27의 17건 기준이며, 오늘 수집이 끝나면 갱신됩니다."
+        }
+      }
+    },
+    {
+      "id": "T05-02",
+      "input": "오늘 기록 없음",
+      "expect": "안내에 오늘 기록이 아직 없다는 문구가 있다",
+      "passed": true,
+      "elapsed_s": 0.57,
+      "evidence": {
+        "todayNote": "오늘 기록은 아직 없습니다. 위 숫자는 마지막 기록인 2026-12-27의 17건 기준이며, 오늘 수집이 끝나면 갱신됩니다.",
+        "bigCount": "17",
+        "is_stale": false,
+        "clock": "2026-12-28 KST",
+        "today_has_record": false
+      }
+    },
+    {
+      "id": "T05-03",
+      "input": "오늘 기록 없음",
+      "expect": "안내에 마지막 기록 날짜가 있다",
+      "passed": true,
+      "elapsed_s": 0.57,
+      "evidence": {
+        "last_record_date": "2026-12-27",
+        "todayNote": "오늘 기록은 아직 없습니다. 위 숫자는 마지막 기록인 2026-12-27의 17건 기준이며, 오늘 수집이 끝나면 갱신됩니다.",
+        "contains_last_date": true
+      }
+    },
+    {
+      "id": "T05-04",
+      "input": "기록 2일, 14건에서 17건",
+      "expect": "전일 대비 +3건",
+      "passed": true,
+      "elapsed_s": 0.55,
+      "evidence": {
+        "record_rows": [
+          [
+            "2026-12-27",
+            "17건",
+            "+3건"
+          ],
+          [
+            "2026-12-26",
+            "14건",
+            "-"
+          ]
+        ],
+        "row_2026_12_27_delta_cell": "+3건",
+        "row_2026_12_26_delta_cell": "-",
+        "checkDeltaState": "준비됨",
+        "checkDeltaDetail": "이어진 이틀의 실제 기록으로 전일 대비 +3건을 계산합니다. 2026-12-26 14건에서 2026-12-27 17건으로 바뀌었습니다.",
+        "checkTwoDaysState": "준비됨",
+        "checkTwoDaysDetail": "실제 날짜 2일치 기록이 있습니다."
+      }
+    },
+    {
+      "id": "T05-05",
+      "input": "기록 1일",
+      "expect": "전일 대비는 계산하지 않는다",
+      "passed": false,
+      "elapsed_s": 4.59,
+      "evidence": {
+        "fixture": "records.json 1건(2026-12-27, 17건)만",
+        "recordsJsonState": "assets/records.json을 실제로 읽었습니다. 기록 1건, signal_id 일치, 표에 반영된 값 1건입니다.",
+        "record_rows": [
+          [
+            "2026-12-27",
+            "17건",
+            "+3건"
+          ],
+          [
+            "2026-12-26",
+            "14건",
+            "-"
+          ]
+        ],
+        "row_count": 2,
+        "delta_cell_dash": false,
+        "checkDeltaState": "준비됨",
+        "checkDeltaDetail": "이어진 이틀의 실제 기록으로 전일 대비 +3건을 계산합니다. 2026-12-26 14건에서 2026-12-27 17건으로 바뀌었습니다.",
+        "checkTwoDaysState": "준비됨",
+        "delta_calculated": true,
+        "cause": "내장 EMBEDDED_RECORDS(2026-12-26:14, 2026-12-27:17)가 병합되어 1일 fixture여도 2일치가 된다"
+      },
+      "sub_check_t05_05b": {
+        "how": "index.html을 변형하지 않고 넘기면 내장 EMBEDDED_RECORDS가 2026-12-26·2026-12-27 2일치라 1일 fixture가 병합된다. 이 보조 검사는 EMBEDDED_RECORDS도 1일치로 맞춘 HTML 사본에서 계산 로직만 본다.",
+        "record_rows": [
+          [
+            "2026-12-27",
+            "17건",
+            "-"
+          ]
+        ],
+        "checkDeltaState": "진행 중",
+        "checkDeltaDetail": "이어진 이틀의 실제 기록이 쌓이면 전일 대비 변화가 기록 표에 표시됩니다. 과거 기록의 브리핑 지표로는 계산하지 않습니다.",
+        "checkTwoDaysState": "진행 중",
+        "passed": true
+      }
+    },
+    {
+      "id": "T05-06",
+      "input": "수집 실패",
+      "expect": "마지막 정상값과 STALE 표시",
+      "passed": true,
+      "elapsed_s": 0.63,
+      "evidence": {
+        "method": "페이지의 실패 재현 버튼(data-fail=timeout, 응답 지연) 클릭",
+        "bigCount_before": "17",
+        "bigCount_after": "17",
+        "is_stale_before": false,
+        "stale_stamp": {
+          "text": "STALE",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "alertBar": "수집 실패, 마지막 정상값을 표시하고 있습니다 (STALE)",
+        "alertBar_class": "alert-bar warn",
+        "statusState": "STALE",
+        "collectStateTop": "수집 실패 (STALE)",
+        "todayNote": "수집에 실패했습니다. 위 건수는 마지막 정상 수집값이며, 0건이라는 뜻이 아닙니다. 상태 배지는 그 마지막 정상값 기준입니다.",
+        "controlStatus": "실패를 재현했습니다. 응답 지연, 제한 시간 안에 RSS 응답이 오지 않았습니다. 마지막 정상값을 유지합니다.",
+        "lastGoodAt": "2026. 12. 27. 21:32"
+      }
+    },
+    {
+      "id": "T05-07",
+      "input": "0건 정상 수집",
+      "expect": "없음 배지, 실패 문구 없음",
+      "passed": true,
+      "elapsed_s": 2.23,
+      "evidence": {
+        "method": "시계 2026-12-28 고정 + 네 출처 RSS 빈 응답 모의 → collect() 성공(기사 0건) 경로",
+        "levelBadge": "없음",
+        "levelBadge_class": "level-badge none",
+        "bigCount": "0",
+        "todayNote": "지난 24시간 침해 보도가 없습니다. 수집은 정상으로 끝났고, 실패해서 비어 있는 것이 아닙니다.",
+        "todayNote_fail_text_elements": 0,
+        "todayNote_contains_negation_word": true,
+        "alertBar": "정상 수집 중입니다",
+        "alertBar_class": "alert-bar",
+        "statusState": "OK",
+        "collectStateTop": "수집 정상",
+        "is_stale": false,
+        "controlStatus": "수집 완료, 기사 0건에서 침해 보도 0건을 셌습니다.",
+        "recordsJsonState": "assets/records.json을 실제로 읽었습니다. 기록 2건, signal_id 일치, 표에 반영된 값 2건입니다."
+      }
+    },
+    {
+      "id": "T05-08",
+      "input": "과거 기록",
+      "expect": "핵심 3건 기준 지표명 표시",
+      "passed": true,
+      "elapsed_s": 0.51,
+      "evidence": {
+        "metric_compare_labels": [
+          "12월 27일, 오늘 기록 지표",
+          "12월 26일, 과거 기록 지표(최근 과거 기록)"
+        ],
+        "compareToday": "전체 보도 17건",
+        "comparePast": "핵심 3건 중 침해 2건",
+        "past_day_count": 10,
+        "past_metric_header_count": 10,
+        "past_metric_header_sample": [
+          "핵심 3건 중 침해 2건",
+          "핵심 3건 중 침해 3건",
+          "핵심 3건 중 침해 2건"
+        ],
+        "trend_lede_has_metric_name": true,
+        "chartNote_has_metric_name": true,
+        "past_section_note": "참고 추이 전용, 실제 기록과 분리"
+      }
+    },
+    {
+      "id": "T05-09",
+      "input": "합성 fixture",
+      "expect": "실제 기록과 분리 표시",
+      "passed": true,
+      "elapsed_s": 0.6,
+      "evidence": {
+        "fixture_banner_has_separation_notice": true,
+        "fixtureState_before": "합성 상태, 단위 pt\n값 없음, 기록 0일치, 전일 대비 없음, 상태 정상",
+        "fixtureState_after_recoverSeq": "합성 상태, 단위 pt\n값 120pt, 기록 3일치, 전일 대비 +15pt, 상태 정상\n기대값과 일치합니다. 다시 시도에 성공해 120pt로 회복했습니다.",
+        "fixtureState_after_reset": "합성 상태, 단위 pt\n값 없음, 기록 0일치, 전일 대비 없음, 상태 정상\n기대값과 일치합니다. 합성 상태만 비웠습니다. 실제 기록은 그대로입니다.",
+        "fixtureLog_count_after_recoverSeq": 8,
+        "fixtureLog_count_after_reset": 9,
+        "record_table_rows_before_after": [
+          2,
+          2
+        ],
+        "record_table_unchanged": true,
+        "record_table_contains_pt_or_synthetic": false,
+        "localState": "이 브라우저에서 수집해 저장한 기록 0건이 남아 있습니다. 내장 사본과 records.json 값은 여기에 저장하지 않습니다."
+      }
+    },
+    {
+      "id": "T05-10",
+      "input": "모바일 390px",
+      "expect": "가로 오버플로 없음",
+      "passed": true,
+      "elapsed_s": 0.8,
+      "evidence": {
+        "vw": 390,
+        "innerWidth": 390,
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "passed": 9,
+    "failed": 1,
+    "execution_errors": []
+  }
+}
