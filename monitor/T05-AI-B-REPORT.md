@@ -114,7 +114,7 @@
 
 ### 3-2. 수정 후 재실행 근거 (커밋 `cd2509a`, 2026-12-28 00:14 KST)
 
-검사 방법: 3-1과 같다. 차이는 대상 `monitor/index.html`이 커밋 `cd2509a`(T05-05 수정 1줄: `rebuildRecords()`의 `if(state.jsonState!=="ok")EMBEDDED_RECORDS.forEach(...)`)라는 점뿐이고, 고정 검사 10개의 입력·기대값·판정 기준은 1차와 동일하다. 전체 원본 수치는 `monitor/t05-results.json`(`target_commit` = `cd2509a244172fb7e11c7cd12054ed0eb3052717`, `handoff_commit` = `03c0e38…`, `generated_at` = 2026-12-28T00:14:29+09:00, `summary` = 통과 10 / 실패 0 / 실행 오류 0)에 있다.
+검사 방법: 3-1과 같다. 차이는 대상 `monitor/index.html`이 커밋 `cd2509a`(T05-05 수정 1줄: `rebuildRecords()`의 `if(state.jsonState!=="ok")EMBEDDED_RECORDS.forEach(...)`)라는 점뿐이고, 고정 검사 10개의 입력·기대값·판정 기준은 1차와 동일하다. 전체 원본 수치는 `monitor/t05-results.json`에 있다(`summary` = 통과 10 / 실패 0 / 실행 오류 0). 결과 파일의 `target_commit`은 검사 실행 시점의 저장소 HEAD이고, 그 시점의 `monitor/index.html`은 수정 커밋 `cd2509a244172fb7e11c7cd12054ed0eb3052717`과 내용이 같다(그 뒤 커밋은 검사 스크립트·보고서·결과 파일만 바꾼다).
 
 | ID | 결과 | 실행 시간 | 2차 핵심 근거 |
 |---|---|---|---|
