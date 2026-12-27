@@ -1195,7 +1195,7 @@
     /* 우선순위: 실제로 읽은 records.json, 브라우저 기록, 내장 사본 순서입니다.
        내장 사본과 records.json 값은 브라우저 기록으로 저장하지 않습니다. */
     state.records={};
-    EMBEDDED_RECORDS.forEach(function(r){
+    if(state.jsonState!=="ok")EMBEDDED_RECORDS.forEach(function(r){
       state.records[r.record_date]=Object.assign({},r,{origin:"embedded"});});
     Object.keys(state.localRecords).forEach(function(d){
       state.records[d]=Object.assign({},state.localRecords[d],{origin:"local"});});
