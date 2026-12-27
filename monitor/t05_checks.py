@@ -3,7 +3,9 @@
 """
 T05 AI B 검사 스크립트 — T05-HANDOFF.md의 고정 검사 10개(T05-01 ~ T05-10)를 실행한다.
 
-대상: 이 저장소의 monitor/index.html (AI A 종료 커밋 03c0e38fdfedfb518f409658d6be9db432f012a2)
+대상: 이 저장소의 monitor/index.html
+  - 1차: AI A 종료 커밋 03c0e38fdfedfb518f409658d6be9db432f012a2 (9/10 통과, T05-05 실패)
+  - 2차 재검증: T05-05 수정 커밋 cd2509a244172fb7e11c7cd12054ed0eb3052717 (10/10 통과)
 실행:
     python3 monitor/t05_checks.py                      # 로컬 검사 10개 실행, 결과를 monitor/t05-results.json에 기록
     python3 monitor/t05_checks.py --live               # 위 결과에 공개 주소 접근 확인 추가
@@ -47,6 +49,10 @@ LIVE_PAGE = "https://leess521.github.io/seungsu-security-log/monitor/"
 LIVE_RECORDS = LIVE_PAGE + "assets/records.json"
 LIVE_REPORT_MD = LIVE_PAGE + "T05-AI-B-REPORT.md"
 LIVE_REPORT_HTML = LIVE_PAGE + "T05-AI-B-REPORT.html"
+# 공개 페이지에 반영됐는지 확인할 표식
+LIVE_PAGE_FIX_MARK = 'if(state.jsonState!=="ok")EMBEDDED_RECORDS'  # T05-05 수정(cd2509a) 코드
+LIVE_REPORT_RERUN_MARK = "수정 후 재실행"                        # 2차 재검증 절 제목
+LIVE_REPORT_PASS_MARK = "통과 10 / 10"                          # 2차 판정 요약
 
 SIGNAL_ID = "kr-security-incident-reports"
 SOURCE_NAME = "보안뉴스와 데일리시큐 (기준 출처), 안랩 ASEC와 KISA 보호나라 (보조 출처)"
@@ -352,14 +358,42 @@ def check_t05_05(browser, base, real_records):
         ctx2.close()
         ok_b, calc_b, one_row_b, dash_b = judge(rows2, ds2, dd2, ts2)
         ev_b = {
-            "how": "index.html을 변형하지 않고 넘기면 내장 EMBEDDED_RECORDS가 2026-12-26·2026-12-27 2일치라 "
-                   "1일 fixture가 병합된다. 이 보조 검사는 EMBEDDED_RECORDS도 1일치로 맞춘 HTML 사본에서 계산 로직만 본다.",
+            "how": "보조 검사(계산 로직 확인): EMBEDDED_RECORDS도 1일치로 맞춘 HTML 사본에서도 기록 1일이 "
+                   "1행·'-'·'진행 중'으로 표시되는지 본다. 1차(03c0e38)에는 내장 EMBEDDED_RECORDS"
+                   "(2026-12-26·2026-12-27 2일치)가 병합되어 1일 fixture가 2일치가 되어 이 보조 검사가 "
+                   "필요했다. 수정본(cd2509a)에서는 jsonState가 ok일 때 내장 사본을 넣지 않아 본 검사 "
+                   "T05-05만으로 1일 상태가 재현된다.",
             "record_rows": [[r[0], r[1], r[2]] for r in rows2],
             "checkDeltaState": ds2,
             "checkDeltaDetail": dd2,
             "checkTwoDaysState": ts2,
             "passed": ok_b,
         }
+
+    # 보조(T05-05c, 회귀 확인): records.json을 읽지 못하면 내장 사본으로 되돌아가는지
+    ctx3 = browser.new_context(viewport={"width": 1280, "height": 900})
+    page3 = ctx3.new_page()
+    page3.add_init_script(script=FETCH_INIT.replace("__MOCK_EMPTY__", "false"))
+    page3.add_init_script(script=CLOCK_INIT.replace("__ISO__", json.dumps(DAY_TODAY)))
+    page3.route("**/assets/records.json", lambda route: route.fulfill(status=404, body="not found"))
+    page3.goto(base + "/index.html", wait_until="load")
+    page3.wait_for_function(
+        "() => { var t = document.getElementById('recordsJsonState').textContent;"
+        " return t.indexOf('실제로 읽었습니다') >= 0 || t.indexOf('읽지 못했습니다') >= 0; }",
+        timeout=10000)
+    json_state_404 = txt(page3, "#recordsJsonState")
+    rows_404 = rows_of(page3)
+    ctx3.close()
+    ok_c = ("읽지 못했습니다" in json_state_404 and "내장 사본" in json_state_404
+            and len(rows_404) == 2
+            and any(len(r) > 2 and r[0] == "2026-12-27" and r[2] == "+3건" for r in rows_404))
+    ev_c = {
+        "how": "records.json 응답을 HTTP 404로 가로채, 읽기 실패 시에는 내장 사본 2일치가 그대로 "
+               "쓰이고 전일 대비가 계산되는지 확인한다(수정으로 인한 회귀 확인).",
+        "recordsJsonState": json_state_404,
+        "record_rows": [[r[0], r[1], r[2]] for r in rows_404],
+        "passed": ok_c,
+    }
 
     return {
         "passed": ok_main,
@@ -377,6 +411,7 @@ def check_t05_05(browser, base, real_records):
                       if not ok_main else None),
         },
         "sub_check_t05_05b": ev_b,
+        "sub_check_t05_05c": ev_c,
     }
 
 
@@ -617,6 +652,7 @@ def live_check(real_records):
         st, body = get(LIVE_PAGE)
         out["page"] = {"url": LIVE_PAGE, "status": st,
                        "has_ai_a_notice_branch": ("오늘 기록은 아직 없습니다" in body),
+                       "has_t05_05_fix": (LIVE_PAGE_FIX_MARK in body),
                        "bytes": len(body.encode("utf-8"))}
     except Exception as e:
         out["page"] = {"url": LIVE_PAGE, "error": str(e)}
@@ -633,7 +669,9 @@ def live_check(real_records):
         try:
             st, body = get(url)
             out[key] = {"url": url, "status": st, "bytes": len(body.encode("utf-8")),
-                        "has_title": ("T05 AI B" in body)}
+                        "has_title": ("T05 AI B" in body),
+                        "has_rerun_result": (LIVE_REPORT_RERUN_MARK in body
+                                             and LIVE_REPORT_PASS_MARK in body)}
         except Exception as e:
             out[key] = {"url": url, "error": str(e)}
     return out
@@ -672,6 +710,8 @@ def main():
             item["error"] = r["error"]
         if r.get("sub_check_t05_05b"):
             item["sub_check_t05_05b"] = r["sub_check_t05_05b"]
+        if r.get("sub_check_t05_05c"):
+            item["sub_check_t05_05c"] = r["sub_check_t05_05c"]
         checks.append(item)
 
     passed_n = sum(1 for c in checks if c["passed"])
