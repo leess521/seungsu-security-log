@@ -977,7 +977,11 @@
       $("todayNote").innerHTML='<b>지난 24시간 침해 보도가 없습니다.</b> 수집은 정상으로 끝났고, '
         +'실패해서 비어 있는 것이 아닙니다.';
     }else{
-      $("todayNote").innerHTML=todayRec
+      var lastRec=sortedRecords().slice(-1)[0];
+      $("todayNote").innerHTML=!todayRec&&lastRec
+        ?'<b>오늘 기록은 아직 없습니다.</b> 위 숫자는 마지막 기록인 '+esc(lastRec.record_date)
+          +'의 '+lastRec.normalized_value+'건 기준이며, 오늘 수집이 끝나면 갱신됩니다.'
+        :todayRec
         ?'오늘 기록은 정해진 수집 시각에 전체 기사를 세어 남긴 <b>'+displayCount+'건</b>입니다. '
           +'브라우저에서 다시 수집하면 변환 서비스 제한으로 일부만 보일 수 있어, 위 숫자는 기록값을 씁니다. '
           +'배지는 절대 건수 기준입니다.'
