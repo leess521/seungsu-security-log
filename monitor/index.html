@@ -696,6 +696,13 @@
     articles_in_window:53,excluded_articles:31,duplicate_related:6,kisa_notices_in_window:2,
     metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
     source_time:"2026-12-29T21:32:00+09:00",fetched_at:"2026-12-29T21:32:00+09:00",
+    record_timezone:"Asia/Seoul"},
+  {record_date:"2026-12-30",normalized_value:15,unit:"건",
+    signal_id:SIGNAL_ID,source_name:SOURCE_NAME,
+    source_urls:SOURCES.map(function(x){return x.url;}),
+    articles_in_window:52,excluded_articles:32,duplicate_related:5,kisa_notices_in_window:0,
+    metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
+    source_time:"2026-12-30T06:32:00+09:00",fetched_at:"2026-12-30T06:32:00+09:00",
     record_timezone:"Asia/Seoul"}];
   var TYPES=[
     {key:"leak",name:"정보 유출",short:"정보 유출",color:"#33475e",def:"해킹과 탈취와 유출"},
@@ -703,15 +710,15 @@
     {key:"vuln",name:"긴급 취약점 악용",short:"취약점 악용",color:"#b98a2e",def:"취약점을 실제로 악용해 침해"}
   ];
   function typeName(key){var f=TYPES.filter(function(t){return t.key===key;})[0];return f?f.name:key;}
-  /* 2026-12-29 21:32 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
+  /* 2026-12-30 06:32 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
      plain은 원문 제목과 요약을 쉬운 말로 옮긴 한 줄입니다.
      seal은 침해나 유출이 확인된 기사에만 true입니다. */
   var SNAPSHOT={
-    fetched_at:"2026-12-29T21:32:00+09:00",
-    window_start:"2026-12-28T21:32:00+09:00", window_end:"2026-12-29T21:32:00+09:00",
-    articles:53, kisa_notices:2, source_counts:{boan:37,daily:16,asec:0,kisa:2},
-    source_state:{boan:"창 안 기사 37건",daily:"창 안 기사 16건",
-      asec:"창 안 기사 0건, 최신 글 12월 28일",kisa:"창 안 공지 2건"},
+    fetched_at:"2026-12-30T06:32:00+09:00",
+    window_start:"2026-12-29T06:32:00+09:00", window_end:"2026-12-30T06:32:00+09:00",
+    articles:52, kisa_notices:0, source_counts:{boan:37,daily:15,asec:0,kisa:0},
+    source_state:{boan:"창 안 기사 37건",daily:"창 안 기사 15건",
+      asec:"창 안 기사 0건, 최신 글 12월 28일",kisa:"창 안 공지 0건, 최신 공지 12월 29일"},
     incidents:[
       {counted:true,type:"leak",field:"개발자와 개인",seal:false,
        title:"법무부 K-ETA·비자포털·하이코리아 잇단 해킹…외국인 개인정보 39만8000건 유출 추정",
@@ -760,7 +767,7 @@
        plain:"콜센터 솔루션사 매트릭스클라우드 침해 여파로 오뚜기에서 고객 개인정보 1621건(오뚜기 1023건, 오뚜기라면 598건)이 유출됐습니다.",
        summary:"오뚜기는 29일 매트릭스클라우드 서버 해킹으로 25일 오뚜기 1023건, 오뚜기라면 598건 등 총 1621건의 개인정보가 유출됐다고 밝혔습니다. 유출 항목은 전화번호·통화 식별번호·통화 날짜 3개이며 고객 이름·주소·상담 내용·통화 녹음 음성은 유출되지 않았습니다. 매트릭스클라우드는 25일 오전 서버 웹 프로그램 취약점을 이용한 침입으로 음성콜백 녹음 파일 이름 목록이 탈취됐고 파일명에 전화번호가 포함돼 있었다고 밝혔습니다. 오뚜기는 유출 고객에게 문자로 개별 통지하고 추가 유출 모니터링을 하고 있습니다. 앞서 보도된 매트릭스클라우드 관련 기사 2건이 같은 사고로 묶여 있습니다.",
        source:"보안뉴스",time:"2026-12-29T15:15:29+09:00",
-       link:"https://www.boannews.com/news/articleView.html?idxno=148320",related:[{label:"보안뉴스, ‘콜센터 솔루션’ 기업 매트릭스클라우드 서버 해킹... 공급망 여파",link:"https://www.boannews.com/news/articleView.html?idxno=148301"},{label:"데일리시큐, 콜센터 솔루션 기업 매트릭스클라우드 해킹…금융·공공기관 등 고객사 추가 피해 우려",link:"https://www.dailysecu.com/news/articleView.html?idxno=210573"}]},
+       link:"https://www.boannews.com/news/articleView.html?idxno=148320",related:[{label:"보안뉴스, ‘콜센터 솔루션’ 기업 매트릭스클라우드 서버 해킹... 공급망 여파",link:"https://www.boannews.com/news/articleView.html?idxno=148301"}]},
       {counted:true,type:"leak",field:"의료",seal:true,
        title:"의료인 커뮤니티 플랫폼 ‘메디스태프’, 외부 공격으로 개인정보 유출",
        plain:"의료인 커뮤니티 플랫폼 메디스태프가 외부 공격자의 시스템 취약점 악용으로 회원 정보가 대량 조회되며 개인정보가 유출됐습니다.",
@@ -803,12 +810,11 @@
        summary:"GS25 가맹점주들이 이용하는 온라인 교육 플랫폼 ‘GS클래스’에서 회원들의 아이디·이름·휴대전화번호·수강 신청 내역 등이 유출됐습니다. GS클래스를 운영하는 겟스마트가 13일 외부 공격자가 관리자 사이트 보안 취약점을 이용해 무단 접근, 회원 정보를 내려받은 데 따른 공급망 보안 사고이며, 겟스마트는 외부 클라우드 관리 서비스의 보안 사고로 클라우드 접근 키가 유출돼 공격에 악용된 것으로 파악했습니다. 겟스마트는 공격 경로 차단과 취약점 수정, 관리자 세션 종료와 인증 키 교체를 완료했다고 밝혔습니다.",
        source:"보안뉴스",time:"2026-12-29T10:05:03+09:00",
        link:"https://www.boannews.com/news/articleView.html?idxno=148306",related:[]},
-      {counted:true,type:"leak",field:"대학과 연구",seal:false,
-       title:"세이브더칠드런 부모 교육 사이트 개인정보 유출…외부 무단 접근·파일 전송 정황 확인",
-       plain:"국제아동권리 비정부기구 세이브더칠드런의 부모 교육 프로그램 홈페이지가 외부의 무단 접근을 받아 일부 개인정보가 유출됐을 가능성이 있어 이용자에게 유출 항목 조회를 안내했습니다.",
-       summary:"세이브더칠드런은 부모 교육 프로그램 ‘긍정적으로 아이키우기(PDEP)’ 홈페이지에서 지난 12월 1일 새벽 외부가 일부 파일에 무단 접근해 전송한 정황을 발견하고 12월 4일 첫 공지와 21일 추가 공지를 게시했습니다. 이용자는 홈페이지 개인정보 유출 조회 페이지에서 이름과 이메일 또는 휴대전화번호로 자신의 유출 항목을 확인할 수 있습니다. 단체는 관계기관에 신고하고 외부 접근 경로 차단과 파일 접근권한 검증 강화 등의 조치를 했다고 밝혔지만, 전체 피해 인원과 구체적인 유출 항목, 최초 침입 경로는 공개하지 않았습니다. 부모와 아동 관련 개인정보가 어느 범위까지 유출됐는지는 확인되지 않았습니다.",
-       source:"데일리시큐",time:"2026-12-29T01:40:17+09:00",
-       link:"https://www.dailysecu.com/news/articleView.html?idxno=210574",related:[]},
+      {counted:false,category:"제외, 정책과 시장",
+       title:"[김승주 교수 칼럼] AI 해킹, 공포를 조장할 때가 아니라 대비할 때다",
+       summary:"김승주 고려대 정보보호대학원 교수가 AI 해킹을 둘러싼 과도한 공포 조성(FUD)을 비판하고, 취약점 발견과 실제 시스템 장악은 다른 차원의 문제이며 방어 기술도 함께 발전한다고 짚은 칼럼입니다. 칼럼 기사로 침해 사실이 없어 제외했습니다.",
+       source:"데일리시큐",time:"2026-12-30T01:31:49+09:00",
+       link:"https://www.dailysecu.com/news/articleView.html?idxno=210592",related:[]},
       {counted:false,category:"제외, 침해 사실 없음",
        title:"넷스카우트, 패킷 분석 기반 양자내성암호 전환 지원…숨은 암호화 보안 위험 식별",
        summary:"넷스카우트가 양자내성암호(PQC) 전환을 지원하는 패킷 기반 네트워크 인텔리전스 제품을 소개했습니다. 제품·기술 소개 기사로 침해 사실이 없어 제외했습니다.",
@@ -1682,24 +1688,24 @@
     {id:"thn",name:"The Hacker News",url:"https://feeds.feedburner.com/TheHackersNews"},
     {id:"bc",name:"BleepingComputer",url:"https://www.bleepingcomputer.com/feed/"}
   ];
-  /* 2026-12-29 21:32 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
-  var INTL_SNAPSHOT={fetched_at:"2026-12-29T21:32:00+09:00",items:[
-    {source:"BleepingComputer",time:"2026-12-29T12:28:42Z",
-     title:"Red Hat takes Ansible Galaxy offline following security breach",
-     plain:"레드햇이 자동화 허브 Ansible Galaxy에서 제로데이 취약점이 실제로 악용되자 서비스를 오프라인으로 내리고 세션 무효화·자격 증명 교체에 들어갔습니다.",
-     link:"https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/"},
-    {source:"The Hacker News",time:"2026-12-29T07:50:25Z",
-     title:"Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages",
-     plain:"바이트댄스의 오픈소스 AI 에이전트 UI-TARS에서 위험도 10.0 만점 취약점이 실제 공격에 쓰이고 있는데, npm 패키지 3개에는 아직 패치가 배포되지 않았습니다.",
-     link:"https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html"},
+  /* 2026-12-30 06:32 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
+  var INTL_SNAPSHOT={fetched_at:"2026-12-30T06:32:00+09:00",items:[
+    {source:"BleepingComputer",time:"2026-12-29T20:36:45Z",
+     title:"PaperCut patches seven flaws exploited in zero-day attacks",
+     plain:"페이퍼컷이 인쇄 관리 소프트웨어 NG·MF의 결함 7건을 고치는 긴급 패치를 냈는데, 공격자들이 인터넷에 열린 서버에서 최대 4개 결함을 이어 붙여 원격 코드 실행까지 노렸습니다.",
+     link:"https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/"},
+    {source:"BleepingComputer",time:"2026-12-29T19:17:32Z",
+     title:"Hackers exploit critical RCE flaw in ByteDance AI agent",
+     plain:"바이트댄스의 오픈소스 AI 에이전트 UI-TARS에서 인증 없이 명령을 실행할 수 있는 위험도 10.0 만점 결함(CVE-2026-81735)이 실제 공격에 쓰이고 있는데, 깃허브에는 고쳐졌어도 npm 패키지에는 패치가 배포되지 않았습니다.",
+     link:"https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/"},
+    {source:"The Hacker News",time:"2026-12-29T12:03:05Z",
+     title:"CISA Warns of Active Attacks Exploiting SonicWall, Movable Type, and Rocket Software Flaws",
+     plain:"미국 CISA가 소닉월 SMA 1000 인증 우회, 무버블 타입 코드 주입, 로켓 터미널 에뮬레이터 인증 누락 결함 3건이 실제 공격에 악용됐다며 필수 패치 목록(KEV)에 올렸습니다.",
+     link:"https://thehackernews.com/2026/12/cisa-warns-of-active-exploitation-of.html"},
     {source:"The Hacker News",time:"2026-12-28T16:27:40Z",
      title:"React2Shell Attacker Steals LiteLLM Master Key, Creates Virtual Key With $1 Million Budget",
      plain:"공격자들이 AI 서비스용 프록시 LiteLLM을 노려 마스터 키를 빼내고 100만 달러 한도의 가짜 가상 키를 만든 사례가 확인됐습니다. AI 게이트웨이는 회사 클라우드와 연결돼 있어 표적이 되고 있습니다.",
      link:"https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html"},
-    {source:"BleepingComputer",time:"2026-12-27T16:40:59Z",
-     title:"Vodafone data breach exposes banking details of some UK customers",
-     plain:"영국 통신사 보다폰이 시스템 무단 접근을 당해 고객 2만5천 명 미만의 이메일·연락처, 일부 카드 정보, 계좌번호·정렬코드가 유출됐을 수 있다고 확인했습니다.",
-     link:"https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/"},
     {source:"The Hacker News",time:"2026-12-24T16:02:30Z",
      title:"PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers",
      plain:"인쇄 관리 서버의 패치 없는 취약점이 실제로 공격받고 있습니다.",
