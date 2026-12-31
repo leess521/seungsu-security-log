@@ -1,0 +1,16 @@
+# ALEPH T06 카테고리 퀴즈 복습 · Cloudflare Workers + D1
+# 계정 연결 후 database_id를 실제 값으로 바꾼 뒤 배포한다. 순서는 DEPLOY.md 참고.
+
+name = "t06-plan-do-see"
+main = "src/worker.js"
+compatibility_date = "2026-12-28"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "t06-plan-do-see"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
