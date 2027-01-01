@@ -717,6 +717,13 @@
     articles_in_window:26,excluded_articles:10,duplicate_related:3,kisa_notices_in_window:0,
     metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
     source_time:"2027-01-01T21:33:00+09:00",fetched_at:"2027-01-01T21:33:00+09:00",
+    record_timezone:"Asia/Seoul"},
+  {record_date:"2027-01-02",normalized_value:13,unit:"건",
+    signal_id:SIGNAL_ID,source_name:SOURCE_NAME,
+    source_urls:SOURCES.map(function(x){return x.url;}),
+    articles_in_window:26,excluded_articles:10,duplicate_related:3,kisa_notices_in_window:0,
+    metric:"지난 24시간 전체 보도 중 침해 보도만 사건 단위로 중복 제거",
+    source_time:"2027-01-02T06:32:00+09:00",fetched_at:"2027-01-02T06:32:00+09:00",
     record_timezone:"Asia/Seoul"}];
   var TYPES=[
     {key:"leak",name:"정보 유출",short:"정보 유출",color:"#33475e",def:"해킹과 탈취와 유출"},
@@ -724,12 +731,12 @@
     {key:"vuln",name:"긴급 취약점 악용",short:"취약점 악용",color:"#b98a2e",def:"취약점을 실제로 악용해 침해"}
   ];
   function typeName(key){var f=TYPES.filter(function(t){return t.key===key;})[0];return f?f.name:key;}
-  /* 2027-01-01 21:33 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
+  /* 2027-01-02 06:32 KST에 네 출처 RSS를 직접 수집해 선별한 마지막 정상 스냅샷입니다.
      plain은 원문 제목과 요약을 쉬운 말로 옮긴 한 줄입니다.
      seal은 침해나 유출이 확인된 기사에만 true입니다. */
   var SNAPSHOT={
-    fetched_at:"2027-01-01T21:33:00+09:00",
-    window_start:"2026-12-31T21:33:00+09:00", window_end:"2027-01-01T21:33:00+09:00",
+    fetched_at:"2027-01-02T06:32:00+09:00",
+    window_start:"2027-01-01T06:32:00+09:00", window_end:"2027-01-02T06:32:00+09:00",
     articles:26, kisa_notices:0, source_counts:{boan:9,daily:17,asec:0,kisa:0},
     source_state:{boan:"창 안 기사 9건",daily:"창 안 기사 17건",
       asec:"창 안 기사 0건, 최신 글 12월 30일",kisa:"창 안 공지 0건, 최신 공지 12월 31일"},
@@ -1580,8 +1587,8 @@
     {id:"thn",name:"The Hacker News",url:"https://feeds.feedburner.com/TheHackersNews"},
     {id:"bc",name:"BleepingComputer",url:"https://www.bleepingcomputer.com/feed/"}
   ];
-  /* 2027-01-01 21:33 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
-  var INTL_SNAPSHOT={fetched_at:"2027-01-01T21:33:00+09:00",items:[
+  /* 2027-01-02 06:32 KST에 두 출처 RSS를 직접 수집해 추린 기록입니다. */
+  var INTL_SNAPSHOT={fetched_at:"2027-01-02T06:32:00+09:00",items:[
     {source:"The Hacker News",time:"2027-01-01T11:30:00.000Z",
      title:"AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count",
      plain:"보안업체 브리치락이 기고한 글로, 지난해 CISA가 실제 악용됐다고 지정한 취약점 중 26%만 조치됐다는 베리즌 2026 보고서를 근거로 연간 침투 테스트만으로는 최신 취약점을 따라잡기 어렵다며, 2027년에는 AI 에이전트가 검증과 조치까지 맡는 자율 침투 테스트와 재현 가능한 악용 증명이 중요해진다고 주장합니다.",
